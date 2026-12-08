@@ -10,7 +10,7 @@
  *   'user'      => utilisateur connecté (first_name, last_name, type, photo) ou null
  *   'csrf'      => jeton CSRF de la session (formulaire de déconnexion)
  *   'active'    => entrée principale active : 'home', 'profile', 'dons' ou 'back'
- *   'dons_sub'  => sous-page Dons active : 'don', 'categorie', 'mine' ou null
+ *   'dons_sub'  => sous-page Dons active : 'don', 'categorie' ou null
  *   'overview'  => true sur la page Dons complète (toutes les sections à la suite) :
  *                  la sous-page en corail suit alors le défilement
  */
@@ -42,9 +42,6 @@ $sbDonsPages = [
     ['key' => 'don',       'label' => 'Dons',       'icon' => 'fas fa-hand-holding-heart', 'href' => $sbDons . '?page=don&action=index'],
     ['key' => 'categorie', 'label' => 'Catégories', 'icon' => 'fas fa-tags',               'href' => $sbDons . '?page=categorie&action=index'],
 ];
-if ($sbUser) {
-    $sbDonsPages[] = ['key' => 'mine', 'label' => 'Mes dons', 'icon' => 'fas fa-user-check', 'href' => $sbDons . '?page=don&action=index&mine=1'];
-}
 ?>
 <aside class="left-sidebar" id="medlink-sidebar">
   <a href="<?= $sbE($sbRoot . '/views/FrontOffice/index.php') ?>" class="sidebar-logo-box" aria-label="MEDLINK">

@@ -27,9 +27,7 @@ $sharedSidebar = USERS_APP && is_file(dirname(ROOT_PATH) . '/views/FrontOffice/_
     : null;
 if ($pageNow === 'categorie') {
     $donsSub = 'categorie';
-} elseif ($pageNow === 'don' && !empty($_GET['mine'])) {
-    $donsSub = 'mine';
-} elseif ($pageNow === 'don') {
+} elseif ($pageNow === 'don') { // y compris « Mes dons » (?mine=1), sans entrée propre dans la barre
     $donsSub = 'don';
 } else {
     $donsSub = null;
@@ -148,9 +146,6 @@ $langOptions = [
                     <ul class="submenu">
                         <li><a href="<?= e(url('front', 'don')) ?>" class="<?= $pageNow === 'don' ? 'current' : '' ?>"><?= e(t('nav_dons')) ?></a></li>
                         <li><a href="<?= e(url('front', 'categorie')) ?>" class="<?= $pageNow === 'categorie' ? 'current' : '' ?>"><?= e(t('nav_categories')) ?></a></li>
-                        <?php if ($me): ?>
-                        <li><a href="<?= e(url('front', 'don', 'index', ['mine' => 1])) ?>" class="<?= ($pageNow === 'don' && !empty($_GET['mine'])) ? 'current' : '' ?>"><?= e(t('my_dons')) ?></a></li>
-                        <?php endif; ?>
                     </ul>
                 </li>
 
