@@ -1,0 +1,142 @@
+/* ==========================================================================
+   MEDLINK — Design tokens
+   --------------------------------------------------------------------------
+   Single source of truth shared by the Front Office (style.css),
+   Back Office (backoffice.css) and Chatbot (chatbot.css).
+   All color values live here as CSS custom properties in :root.
+   ========================================================================== */
+
+:root {
+    /* --- Brand palette -------------------------------------------------- */
+    --color-ink: #141B2D;
+    --color-ink-hover: #232C42;
+    --color-ink-mid: #273653;
+    --color-pearl: #F4F1EA;
+    --color-pearl-hover: #EAE5DA;
+    --color-coral: #FF5A4E;
+    --color-coral-hover: #E5483D;
+    --color-coral-highlight: #FF8D83;
+    --color-white: #FFFFFF;
+    --color-border: #E6E1D7;
+    --color-text: #141B2D;
+    --color-muted: #5B657A;
+
+    /* --- Surfaces ------------------------------------------------------- */
+    --surface-page: #F4F1EA;
+    --surface-marble: #F6F5F2;
+    --surface-card: #FFFFFF;
+    --surface-soft: #FAF8F3;
+    --surface-tile: #F9F7F2;
+    --surface-admin: #F6F5F2;
+    --surface-sidebar: #141B2D;
+    --surface-sidebar-deep: #101624;
+    --surface-sidebar-active: #1C253D;
+
+    /* Marbre blanc veiné : SVG généré, aucune image à charger */
+    --fo-marble: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='1000'%3E%3Cfilter id='m' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.005 0.01' numOctaves='6' seed='14' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 .42  0 0 0 0 .44  0 0 0 0 .47  0 0 0 1.5 -.62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' fill='%23f7f6f3'/%3E%3Crect width='100%25' height='100%25' filter='url(%23m)' opacity='.6'/%3E%3C/svg%3E");
+
+    /* --- Supporting palette --------------------------------------------- */
+    --color-border-strong: #D5CFC2;
+    --color-border-field: #D8DFE0;
+    --color-border-field-hover: #B9C2CC;
+    --color-border-table: #E7EBEC;
+    --color-border-danger: #F3C9C9;
+    --color-placeholder: #8A93A3;
+    --color-coral-soft: #FFF5F4;
+    --color-coral-tile: #FFF2F0;
+    --color-success-bg: #E5F7F1;
+    --color-success-text: #16805E;
+    --color-pending-bg: #FFF4DF;
+    --color-pending-text: #9A6A14;
+    --color-error-bg: #FFF0F0;
+    --color-error-text: #963B3B;
+    --color-info-bg: #EEF3FB;
+    --color-info-text: #345C91;
+    --sidebar-text: #DCE2EE;
+    --sidebar-muted: #9AA6BD;
+    --sidebar-pill-bg: rgba(255, 255, 255, 0.10);
+    --hero-glow: rgba(255, 90, 78, 0.24);
+    --hero-icon-bg: rgba(255, 255, 255, 0.10);
+    --hero-icon-border: rgba(255, 255, 255, 0.16);
+
+    /* --- RGB channels, for alpha compositing ---------------------------- */
+    --rgb-ink: 20, 27, 45;
+    --rgb-coral: 255, 90, 78;
+    --rgb-pearl: 244, 241, 234;
+    --rgb-white: 255, 255, 255;
+
+    /* --- Typography ----------------------------------------------------- */
+    --font-heading: "Plus Jakarta Sans", "DM Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-body: "DM Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-size-xs: 11px;
+    --font-size-sm: 13px;
+    --font-size-base: 15px;
+    --font-size-md: 16px;
+    --font-size-lg: 18px;
+    --font-size-xl: 22px;
+    --font-size-2xl: 26px;
+    --font-size-3xl: 34px;
+    --line-height: 1.6;
+    --line-height-tight: 1.2;
+
+    /* --- Spacing scale (4 px) ------------------------------------------- */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-7: 28px;
+    --space-8: 32px;
+    --space-9: 40px;
+    --space-10: 48px;
+    --space-11: 56px;
+
+    /* --- Radii ---------------------------------------------------------- */
+    --radius-xs: 6px;
+    --radius-sm: 8px;
+    --radius: 12px;
+    --radius-md: 14px;
+    --radius-lg: 18px;
+    --radius-xl: 20px;
+    --radius-hero: 20px;
+    --radius-pill: 999px;
+
+    /* --- Shadows -------------------------------------------------------- */
+    --shadow-card: 0 8px 26px rgba(var(--rgb-ink), 0.045);
+    --shadow-soft: 0 2px 10px rgba(var(--rgb-ink), 0.04);
+    --shadow-lift: 0 18px 44px rgba(var(--rgb-ink), 0.14);
+    --shadow-focus: 0 0 0 3px rgba(var(--rgb-coral), 0.16);
+
+    /* --- Layout --------------------------------------------------------- */
+    --sidebar-width: 267px;
+    --sidebar-width-md: 286px;
+    --content-max: 1180px;
+    --admin-sidebar-width: 248px;
+    --admin-content-max: 1360px;
+
+    /* --- Motion --------------------------------------------------------- */
+    --transition: 180ms ease;
+    --transition-slow: 280ms cubic-bezier(0.22, 0.61, 0.36, 1);
+
+    /* --- Derived chart & surface tokens (color-mix of base palette) ---- */
+    --chart-coral-fill: color-mix(in srgb, var(--color-coral) 16%, transparent);
+    --chart-ink-fill: color-mix(in srgb, var(--color-ink) 12%, transparent);
+    --chart-series-3: color-mix(in srgb, var(--color-ink-mid) 78%, var(--color-coral) 22%);
+    --chart-series-4: color-mix(in srgb, var(--color-info-text) 88%, var(--color-white) 12%);
+    --chart-series-5: color-mix(in srgb, var(--color-success-text) 85%, var(--color-pearl) 15%);
+    --hero-surface-glow: color-mix(in srgb, var(--color-coral) 26%, transparent);
+    --hero-button-bg: color-mix(in srgb, var(--color-white) 12%, transparent);
+    --hero-button-border: color-mix(in srgb, var(--color-white) 28%, transparent);
+    --hero-button-bg-hover: color-mix(in srgb, var(--color-white) 22%, transparent);
+    --trend-up-bg: color-mix(in srgb, var(--color-success-bg) 92%, var(--color-white) 8%);
+    --trend-down-bg: color-mix(in srgb, var(--color-coral-soft) 92%, var(--color-white) 8%);
+    --trend-neutral-bg: color-mix(in srgb, var(--color-pearl) 85%, var(--color-white) 15%);
+
+    /* --- Stacking ------------------------------------------------------- */
+    --z-sidebar: 100;
+    --z-overlay: 95;
+    --z-toggle: 210;
+    --z-topbar: 90;
+    --z-skip: 1000;
+}

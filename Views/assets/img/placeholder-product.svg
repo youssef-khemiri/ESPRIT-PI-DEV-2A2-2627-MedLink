@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Visuel de remplacement des produits : uniquement des teintes de la palette. -->
+<svg width="400" height="300" viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" role="img">
+  <title>Produit</title>
+  <rect width="400" height="300" fill="#F4F1EA"/>
+  <circle cx="200" cy="150" r="76" fill="none" stroke="#141B2D" stroke-opacity="0.08" stroke-width="1.5"/>
+  <circle cx="200" cy="150" r="58" fill="none" stroke="#141B2D" stroke-opacity="0.06" stroke-width="1.5"/>
+  <g fill="#141B2D" opacity="0.16">
+    <rect x="176" y="106" width="48" height="88" rx="8"/>
+    <rect x="156" y="126" width="88" height="48" rx="8"/>
+  </g>
+</svg>
