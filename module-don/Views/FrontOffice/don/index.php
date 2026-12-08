@@ -41,6 +41,8 @@ $listSection = !empty($filters['mine']) ? 'mine' : 'don';
         <?php if (current_user()): ?>
             <?php if (!empty($filters['mine'])): ?>
                 <a class="btn btn-outline-teal" href="<?= e(url('front', 'don')) ?>"><i class="fas fa-list"></i> <?= e(t('all_dons')) ?></a>
+            <?php elseif ($overview): /* page Dons complète : on descend à la section « Mes dons » (la barre latérale suit) */ ?>
+                <a class="btn btn-outline-teal" href="#section-mes-dons" data-scroll-to="section-mes-dons"><i class="fas fa-user"></i> <?= e(t('my_dons')) ?></a>
             <?php else: ?>
                 <a class="btn btn-outline-teal" href="<?= e(url('front', 'don', 'index', ['mine' => 1])) ?>"><i class="fas fa-user"></i> <?= e(t('my_dons')) ?></a>
             <?php endif; ?>
@@ -458,3 +460,16 @@ document.addEventListener('DOMContentLoaded', function () {
 </section>
 <?php endif; ?>
 <?php endif; ?>
+
+<script>
+// Boutons internes de la page Dons : défilement doux jusqu'à la section visée
+document.querySelectorAll('[data-scroll-to]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+        var target = document.getElementById(a.getAttribute('data-scroll-to'));
+        if (!target) return;
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (history.replaceState) history.replaceState(null, '', '#' + target.id);
+    });
+});
+</script>
