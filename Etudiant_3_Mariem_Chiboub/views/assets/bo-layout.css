@@ -1,0 +1,308 @@
+/* ==========================================================================
+   MEDLINK — Gabarit commun du Back Office (bo-layout.css)
+   Barre du haut + barre latérale + boutons + pied de page.
+   Utilisé par le back office Utilisateurs ET par le back office Dons (module-don/admin).
+   ========================================================================== */
+
+:root {
+  --bo-ink: #141B2D;
+  --bo-ink-soft: #273653;
+  --bo-pearl: #F4F1EA;
+  --bo-bg: #F5F6F8;
+  --bo-surface: #FFFFFF;
+  --bo-border: #E6E1D7;
+  --bo-coral: #FF5A4E;
+  --bo-coral-hover: #E5483D;
+  --bo-coral-soft: rgba(255, 90, 78, 0.14);
+  --bo-text: #141B2D;
+  --bo-muted: #5B657A;
+  --bo-shadow: 0 4px 18px rgba(20, 27, 45, 0.05);
+  --bo-radius: 10px;
+}
+
+
+/* ---------- Top Header Bar ---------- */
+.bo-topbar {
+  background: var(--bo-ink);
+  color: #FFFFFF;
+  height: 54px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  border-bottom: 2px solid var(--bo-coral);
+}
+
+.bo-topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bo-topbar-logo {
+  background: #FFFFFF;
+  border-radius: 8px;
+  padding: 4px 10px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.bo-topbar-logo img {
+  height: 24px;
+  width: auto;
+  display: block;
+}
+
+.bo-topbar-title {
+  font-family: 'Manrope', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: #DCE2EE;
+}
+
+.bo-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.bo-topbar-icon {
+  color: #DCE2EE;
+  font-size: 15px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.bo-topbar-icon:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--bo-coral);
+}
+
+.bo-topbar-user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+/* ---------- Shell (Sidebar + Content) ---------- */
+.bo-shell {
+  display: flex;
+  min-height: calc(100vh - 54px);
+}
+
+.bo-sidebar {
+  width: 225px;
+  flex-shrink: 0;
+  background: #1B2338;
+  color: #CBD3E3;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 0;
+}
+
+.bo-nav-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 18px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #CBD3E3;
+  border-left: 3px solid transparent;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.bo-nav-link-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bo-nav-link i.nav-ico {
+  width: 18px;
+  text-align: center;
+  color: var(--bo-coral);
+}
+
+.bo-nav-link:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #FFFFFF;
+}
+
+.bo-nav-link.active {
+  background: rgba(255, 90, 78, 0.16);
+  color: #FFFFFF;
+  font-weight: 600;
+  border-left-color: var(--bo-coral);
+}
+
+.bo-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 24px;
+  gap: 18px;
+}
+
+
+/* ---------- Buttons ---------- */
+.bo-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  border: 1px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.bo-btn-primary {
+  background: var(--bo-ink);
+  color: #FFFFFF;
+}
+
+.bo-btn-primary:hover {
+  background: var(--bo-ink-soft);
+}
+
+.bo-btn-coral {
+  background: var(--bo-coral);
+  color: #FFFFFF;
+}
+
+.bo-btn-coral:hover {
+  background: var(--bo-coral-hover);
+}
+
+.bo-btn-light {
+  background: var(--bo-pearl);
+  color: var(--bo-ink);
+  border-color: #D5CFC2;
+}
+
+.bo-btn-sm {
+  padding: 6px 11px;
+  font-size: 12px;
+}
+
+
+/* ---------- Footer ---------- */
+.bo-footer {
+  background: var(--bo-ink);
+  color: #CBD3E3;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+}
+
+
+/* ---------- Isolation (la page hôte peut avoir sa propre police / ses liens) ---------- */
+.bo-topbar,
+.bo-sidebar,
+.bo-footer {
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.bo-topbar *,
+.bo-sidebar *,
+.bo-footer * {
+  box-sizing: border-box;
+}
+
+.bo-topbar a,
+.bo-sidebar a,
+.bo-footer a {
+  text-decoration: none;
+}
+
+.bo-topbar form {
+  margin: 0;
+}
+
+.bo-nav-chev {
+  font-size: 10px;
+  transition: transform 0.2s ease;
+}
+
+.bo-nav-link.is-open .bo-nav-chev {
+  transform: rotate(90deg);
+}
+
+/* ---------- Sous-liens (module Dons) ---------- */
+.bo-nav-sub {
+  display: flex;
+  flex-direction: column;
+  padding: 2px 0 8px;
+  background: rgba(0, 0, 0, 0.14);
+}
+
+.bo-nav-sublink {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 18px 8px 46px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #AEB8CC;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.bo-nav-sublink::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.45;
+}
+
+.bo-nav-sublink:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: #FFFFFF;
+}
+
+.bo-nav-sublink.active {
+  color: var(--bo-coral);
+  font-weight: 700;
+}
+
+.bo-nav-sublink.active::before {
+  opacity: 1;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 680px) {
+  .bo-shell {
+    flex-direction: column;
+  }
+
+  .bo-sidebar {
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding: 8px;
+  }
+
+  .bo-nav-sub {
+    width: 100%;
+  }
+}

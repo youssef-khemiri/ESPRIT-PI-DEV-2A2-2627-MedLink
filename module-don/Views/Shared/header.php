@@ -43,6 +43,15 @@ $sb = [
     'overview' => defined('DON_OVERVIEW') && DON_OVERVIEW,
 ];
 
+// Back office : même barre du haut + barre latérale que le back office Utilisateurs (entrée « Dons »)
+$sharedBo = (USERS_APP && is_file(dirname(ROOT_PATH) . '/views/BackOffice/_bo_layout_top.php'))
+    ? dirname(ROOT_PATH) . '/views/BackOffice/_bo_layout_top.php'
+    : null;
+$useSharedBo = $zone === 'back' && $sharedBo && $me;
+if ($useSharedBo && !defined('DON_SHARED_BO')) {
+    define('DON_SHARED_BO', true);
+}
+
 // Notifications : uniquement celles du compte connecté (les dons qu'il a publiés)
 $unreadNotifs = 0;
 $recentNotifs = [];
@@ -88,6 +97,10 @@ $langOptions = [
     <?php if ($zone !== 'back' && $sharedSidebar): ?>
     <link rel="stylesheet" href="<?= e(SITE_URL) ?>/views/assets/medlink-sidebar.css?v=<?= (int)@filemtime(dirname(ROOT_PATH) . '/views/assets/medlink-sidebar.css') ?>">
     <?php endif; ?>
+    <?php if ($useSharedBo): ?>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="<?= e(SITE_URL) ?>/views/assets/bo-layout.css?v=<?= (int)@filemtime(dirname(ROOT_PATH) . '/views/assets/bo-layout.css') ?>">
+    <?php endif; ?>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
     <?php $cssVer = @filemtime(ROOT_PATH . '/Views/assets/css/style.css') ?: 1; ?>
@@ -95,6 +108,19 @@ $langOptions = [
 </head>
 <body class="zone-<?= e($zone) ?> lang-<?= e($lang) ?>">
 
+<?php if ($useSharedBo): ?>
+<?php
+    // Barre du haut + barre latérale du back office Utilisateurs, avec « Dons » actif
+    $bo = [
+        'root'     => SITE_URL,
+        'admin'    => $me,
+        'csrf'     => csrf_token(),
+        'active'   => 'dons',
+        'dons_sub' => $pageNow === 'categorie' ? 'categorie' : 'don',
+    ];
+    include $sharedBo;
+?>
+<?php else: ?>
 <div class="app<?= $zone === 'back' ? ' is-back' : '' ?><?= ($zone !== 'back' && $sharedSidebar) ? ' has-medlink-sidebar' : '' ?>">
     <?php if ($zone !== 'back' && $sharedSidebar): ?>
     <?php include $sharedSidebar; /* barre latérale commune MEDLINK (projet Utilisateurs) */ ?>
@@ -223,8 +249,9 @@ $langOptions = [
         </div>
     </nav>
     <?php endif; ?>
+<?php endif; /* $useSharedBo */ ?>
 
-    <main class="main<?= $zone === 'back' ? ' main-back' : '' ?><?= !empty($hero['compact']) ? ' main-accueil' : '' ?>">
+    <main class="main<?= $zone === 'back' ? ' main-back' : '' ?><?= $useSharedBo ? ' bo-dons-main' : '' ?><?= !empty($hero['compact']) ? ' main-accueil' : '' ?>">
         <header class="page-head<?= !empty($hero['compact']) ? ' is-compact' : '' ?>">
             <div class="page-head-row">
                 <?php if (empty($hero['compact'])): ?>

@@ -1663,3 +1663,16 @@ body.zone-front,
 @media (max-width: 860px) {
     .app.has-medlink-sidebar > .left-sidebar { width: 100%; height: auto; position: static; }
 }
+
+/* =========================================
+   Back office intégré au gabarit Utilisateurs (bo-layout.css)
+   ========================================= */
+.bo-shell .main.main-back.bo-dons-main {
+    max-width: none;
+    margin: 0;
+    padding: 28px 32px 60px;
+}
+
+@media (max-width: 860px) {
+    .bo-shell .main.main-back.bo-dons-main { padding: 22px 18px 48px; }
+}

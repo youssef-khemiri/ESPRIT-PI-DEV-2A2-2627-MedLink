@@ -1,5 +1,11 @@
     </main>
 </div>
+<?php if (defined('DON_SHARED_BO')): ?>
+<footer class="bo-footer">
+  <span>MEDLINK — Administration</span>
+  <span>Gestion des dons</span>
+</footer>
+<?php endif; ?>
 
 <!-- Lightbox galerie photos multiples -->
 <div class="gallery-modal" id="gallery-modal" hidden role="dialog" aria-modal="true" aria-label="Galerie photos du don">
