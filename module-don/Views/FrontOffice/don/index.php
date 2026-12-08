@@ -419,15 +419,12 @@ document.addEventListener('DOMContentLoaded', function () {
 </section>
 
 <?php if ($overview): ?>
-<!-- Page Dons complète : les autres pages du module à la suite (chacune s'ouvre aussi seule depuis la barre latérale) -->
+<!-- Page Dons complète : les autres parties du module à la suite (la barre latérale descend à chacune) -->
 <section class="dons-section" id="section-categories" data-sb-section="categorie">
     <div class="list-head">
         <div>
             <h2><?= e(t('cat_title')) ?></h2>
             <div class="coral-line"></div>
-        </div>
-        <div class="card-actions">
-            <a class="btn btn-outline-teal" href="<?= e(url('front', 'categorie')) ?>"><i class="fas fa-up-right-from-square"></i> <?= e(t('open_page')) ?></a>
         </div>
     </div>
     <?php include __DIR__ . '/../categorie/_grid.php'; ?>
@@ -441,7 +438,6 @@ document.addEventListener('DOMContentLoaded', function () {
             <div class="coral-line"></div>
         </div>
         <div class="card-actions">
-            <a class="btn btn-outline-teal" href="<?= e(url('front', 'don', 'index', ['mine' => 1])) ?>"><i class="fas fa-up-right-from-square"></i> <?= e(t('open_page')) ?></a>
             <a class="btn btn-teal" href="<?= e(url('front', 'don', 'create')) ?>"><i class="fas fa-plus"></i> <?= e(t('btn_add_don')) ?></a>
         </div>
     </div>

@@ -37,10 +37,10 @@ $sbSoonAfter = [
     ['Rendez-vous', 'fas fa-calendar-check'],
 ];
 
-// Sous-pages du module Dons (chacune s'ouvre aussi seule)
+// Parties de la page Dons (une seule page : chaque lien descend à sa section)
 $sbDonsPages = [
-    ['key' => 'don',       'label' => 'Dons',       'icon' => 'fas fa-hand-holding-heart', 'href' => $sbDons . '?page=don&action=index'],
-    ['key' => 'categorie', 'label' => 'Catégories', 'icon' => 'fas fa-tags',               'href' => $sbDons . '?page=categorie&action=index'],
+    ['key' => 'don',       'label' => 'Dons',       'icon' => 'fas fa-hand-holding-heart', 'href' => $sbDons . '#section-dons'],
+    ['key' => 'categorie', 'label' => 'Catégories', 'icon' => 'fas fa-tags',               'href' => $sbDons . '#section-categories'],
 ];
 ?>
 <aside class="left-sidebar" id="medlink-sidebar">
@@ -158,6 +158,19 @@ $sbDonsPages = [
   var sections = Array.prototype.slice.call(document.querySelectorAll('[data-sb-section]'))
     .filter(function (s) { return links[s.getAttribute('data-sb-section')]; });
   if (!sections.length) return;
+
+  // Clic sur « Dons » / « Catégories » : on reste sur la même page et on descend en douceur
+  Object.keys(links).forEach(function (k) {
+    var a = links[k];
+    var id = (a.getAttribute('href') || '').split('#')[1];
+    var target = id && document.getElementById(id);
+    if (!target) return;
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (history.replaceState) history.replaceState(null, '', '#' + id);
+    });
+  });
 
   var current = null;
   function update() {
