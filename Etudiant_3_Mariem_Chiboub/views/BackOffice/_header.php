@@ -1,0 +1,51 @@
+<?php
+$h = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+$currentScript = basename($_SERVER['SCRIPT_NAME'] ?? 'index.php');
+?>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MEDLINK — Back Office</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="<?= BASE_URL ?>/views/assets/bo-sidebar.css?v=<?= (int) @filemtime(__DIR__ . '/../assets/bo-sidebar.css') ?>">
+<link rel="stylesheet" href="<?= BASE_URL ?>/views/assets/backoffice.css?v=<?= (int) @filemtime(__DIR__ . '/../assets/backoffice.css') ?>">
+</head>
+<body>
+<header class="bo-topbar">
+  <div class="bo-topbar-brand">
+    <a href="<?= UserController::backUrl() ?>" class="bo-topbar-logo" aria-label="MEDLINK Back Office">
+      <img src="<?= BASE_URL ?>/views/assets/medlink-logo.png" alt="MEDLINK">
+    </a>
+    <span class="bo-topbar-title">Back Office</span>
+  </div>
+
+  <div class="bo-topbar-actions">
+    <a href="<?= UserController::frontUrl() ?>" class="bo-topbar-icon" title="Voir le site"><i class="fas fa-globe"></i></a>
+    <a href="<?= UserController::profileUrl() ?>" class="bo-topbar-icon" title="Mon profil"><i class="fas fa-user-circle"></i></a>
+    <span class="bo-topbar-user"><?= $h($admin['first_name'] . ' ' . $admin['last_name']) ?></span>
+    <form method="post" action="<?= UserController::actionUrl('logout') ?>" style="margin:0;">
+      <input type="hidden" name="csrf" value="<?= $h($csrf) ?>">
+      <button class="bo-btn bo-btn-coral bo-btn-sm" type="submit">
+        <i class="fas fa-sign-out-alt"></i> Déconnexion
+      </button>
+    </form>
+  </div>
+</header>
+
+<div class="bo-shell">
+  <?php
+  $bo = [
+      'active' => $currentScript === 'index.php' ? 'dashboard' : ($currentScript === 'user-form.php' ? 'user-form' : ''),
+      'dashboard' => UserController::backUrl(), 'form' => UserController::backFormUrl(),
+      'profile' => UserController::profileUrl(), 'site' => UserController::frontUrl(),
+      'nutrition' => BASE_URL . '/module-nutrition',
+  ];
+  include __DIR__ . '/_sidebar.php';
+  ?>
+
+  <main class="bo-main">

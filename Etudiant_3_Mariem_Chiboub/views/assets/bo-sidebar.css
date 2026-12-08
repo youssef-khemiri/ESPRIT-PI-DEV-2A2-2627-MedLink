@@ -1,0 +1,62 @@
+/* ==========================================================================
+   MEDLINK — Barre latérale commune du Back Office (utilisateurs ET module Nutrition)
+   Fichier unique : views/BackOffice/_sidebar.php + views/assets/bo-sidebar.css
+   ========================================================================== */
+:root { --bo-coral: #FF5A4E; }
+.bo-sidebar, .bo-sidebar *, .bo-sidebar *::before, .bo-sidebar *::after { box-sizing: border-box; }
+.bo-sidebar a { text-decoration: none; }
+
+.bo-sidebar {
+  width: 225px;
+  flex-shrink: 0;
+  background: #1B2338;
+  color: #CBD3E3;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 0;
+}
+
+.bo-nav-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 18px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #CBD3E3;
+  border-left: 3px solid transparent;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.bo-nav-link-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bo-nav-link i.nav-ico {
+  width: 18px;
+  text-align: center;
+  color: var(--bo-coral);
+}
+
+.bo-nav-link:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #FFFFFF;
+}
+
+.bo-nav-link.active {
+  background: rgba(255, 90, 78, 0.16);
+  color: #FFFFFF;
+  font-weight: 600;
+  border-left-color: var(--bo-coral);
+}
+
+.bo-nav-sub { display: flex; flex-direction: column; margin: 2px 0 6px 18px; border-left: 2px solid rgba(255, 90, 78, .55); }
+.bo-nav-sub[hidden] { display: none; }
+.bo-nav-sub .bo-nav-link { padding: 9px 14px 9px 14px; font-size: 13px; border-left: 0; }
+.bo-nav-sub .bo-nav-link i.nav-ico { font-size: 13px; }
+.bo-nav-chev { transition: transform .2s ease; }
+.bo-nav-group.is-open .bo-nav-chev { transform: rotate(180deg); }
+.bo-nav-group > .bo-nav-link { cursor: pointer; }

@@ -1,16 +1,8 @@
-# Secrets locaux (clé Gemini) : ne jamais publier. Copier config.local.example.php en config.local.php.
+# Secrets locaux (clé Gemini) : ne jamais publier
 config.local.php
-
-# Anciens fichiers du module
 _legacy/
-
-# Fichiers temporaires
 *.log
 *.tmp
 cj.*
-o.html
-_*.js
-_*.php
-_*.txt
 .DS_Store
 Thumbs.db
