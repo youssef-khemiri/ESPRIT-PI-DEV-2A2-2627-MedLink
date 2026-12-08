@@ -1,0 +1,6 @@
+# MODIF chore(uploads): dossier des photos protégé (pas de scripts, pas de listing)
+# Dossier des photos de profil : jamais de script exécutable ici, pas de listing.
+Options -Indexes
+<FilesMatch "\.(php|phtml|phar|php[0-9])$">
+    Require all denied
+</FilesMatch>
