@@ -5,9 +5,20 @@
 
 session_start();
 
-// Si le module gestions-utilisateur est présent, afficher la page de connexion en premier
-if (empty($_SESSION['user_id']) && file_exists(__DIR__ . '/../Etudiant_1_Yasmine_Ben_Miled/views/FrontOffice/login.php')) {
-    header('Location: ../Etudiant_1_Yasmine_Ben_Miled/views/FrontOffice/login.php');
+// ---------------------------------------------------------------------------
+// Intégration avec le module gestions-utilisateur (page de login)
+//   false : le Front Office s'affiche directement (pour tester le module seul)
+//   true  : si personne n'est connecté, redirection vers la page de login
+// ---------------------------------------------------------------------------
+$REQUIRE_LOGIN = true;
+
+$loginPath = 'Etudiant_1_Yasmine_Ben_Miled/views/FrontOffice/login.php';
+
+// Le login du module utilisateurs enregistre $_SESSION['user_id']
+$isLoggedIn = !empty($_SESSION['user_id']);
+
+if ($REQUIRE_LOGIN && !$isLoggedIn && file_exists(__DIR__ . '/' . $loginPath)) {
+    header('Location: ' . $loginPath);
     exit;
 }
 

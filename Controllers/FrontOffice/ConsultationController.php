@@ -54,7 +54,10 @@ class ConsultationController
         $rolesDispos    = array_filter($roles, static fn($r) => (int) $r['disponible'] === 1);
         $aucunPraticienDispo = (count($medecinsDispos) === 0 && count($rolesDispos) === 0);
 
-        $consultations = $this->consultationModel->getAllWithPraticiens();
+        // Intégration : un patient connecté ne voit que SES rendez-vous
+        $consultations = $this->consultationModel->getAllWithPraticiens([
+            'user_id' => isset($_SESSION['user_id']) ? (int) $_SESSION['user_id'] : null,
+        ]);
         $specialites   = $this->medecinModel->getSpecialites();
         $localisations = array_values(array_unique(array_merge(
             $this->medecinModel->getLocalisations(),
@@ -550,7 +553,7 @@ class ConsultationController
             'errors'       => $errors,
             'field_errors' => $fieldErrors,
             'data'         => [
-                'user_id'              => 1,
+                'user_id'              => isset($_SESSION['user_id']) ? (int) $_SESSION['user_id'] : null,
                 'medecin_id'           => $medecinId,
                 'role_medical_id'      => $roleMedicalId,
                 'patient_nom'          => $patientNom,
