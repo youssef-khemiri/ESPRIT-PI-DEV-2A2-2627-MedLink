@@ -53,7 +53,7 @@ define('BASE_URL', implode('/', array_map('rawurlencode', explode('/', $relPath)
 class Config
 {
     private const HOST    = '127.0.0.1';
-    private const DB_NAME = 'gestion_utilisateurs';
+    private const DB_NAME = 'medlink_dons';   // base commune Utilisateurs + module Dons (table users + tables des dons)
     private const USER    = 'root';
     private const PASS    = '';
 

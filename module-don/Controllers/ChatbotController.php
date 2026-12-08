@@ -853,7 +853,7 @@ class ChatbotController
                 'cat_match'        => "Je n'ai pas trouvé de don direct, mais ces catégories correspondent à votre recherche :",
                 'search_none'      => "Je n'ai trouvé aucun don correspondant à « {query} » pour le moment. Essayez un autre mot-clé (objet, ville, catégorie) ou consultez la liste complète.",
                 'general'          => "Je suis l'assistant du module Dons de MEDLink. Demandez-moi comment publier/modifier/supprimer un don, chercher un objet ou une ville, voir les catégories, la carte de proximité, les statuts ou les statistiques.",
-                'db_offline'       => "La base de données « gestion_dons » est temporairement inaccessible. Je peux toutefois répondre à vos questions générales sur le module.",
+                'db_offline'       => "La base de données « medlink_dons » est temporairement inaccessible. Je peux toutefois répondre à vos questions générales sur le module.",
             ],
             'en' => [
                 'empty'            => "Ask me anything in English, French, or Arabic about the Donations module!",
@@ -886,7 +886,7 @@ class ChatbotController
                 'cat_match'        => "No direct donation matched, but these categories relate to your search:",
                 'search_none'      => "Sorry, I couldn't find any donation matching « {query} ». Try another keyword (item name, city, or category) or browse the full list.",
                 'general'          => "I am the MEDLink Donations assistant. Ask me how to publish, edit, or delete a donation, search by item or city, view categories, use the proximity map, check statuses, or view statistics.",
-                'db_offline'       => "The database « gestion_dons » is temporarily unreachable. I can still answer general questions about how the module works.",
+                'db_offline'       => "The database « medlink_dons » is temporarily unreachable. I can still answer general questions about how the module works.",
             ],
             'ar' => [
                 'empty'            => "اسألني أي سؤال بالعربية أو الفرنسية أو الإنجليزية حول وحدة التبرعات!",
@@ -919,7 +919,7 @@ class ChatbotController
                 'cat_match'        => "لم أجد تبرعاً مباشراً، لكن هذه الفئات تطابق بحثك:",
                 'search_none'      => "عذراً، لم أجد تبرعاً مطابقاً لـ « {query} » حالياً. جرّب كلمة مفتاحية أخرى (اسم الغرض، المدينة أو الفئة).",
                 'general'          => "أنا مساعد وحدة التبرعات في MEDLink. يمكنك سؤالي عن كيفية نشر أو تعديل أو حذف تبرع، البحث عن غرض أو مدينة، عرض الفئات، خريطة القرب، الحالات أو الإحصائيات.",
-                'db_offline'       => "قاعدة البيانات « gestion_dons » غير متاحة مؤقتاً، لكن يمكنني الإجابة عن أسئلتك العامة حول كيفية استخدام الوحدة.",
+                'db_offline'       => "قاعدة البيانات « medlink_dons » غير متاحة مؤقتاً، لكن يمكنني الإجابة عن أسئلتك العامة حول كيفية استخدام الوحدة.",
             ],
         ];
 

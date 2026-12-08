@@ -10,7 +10,7 @@ chaque publication en changeant son statut. Les comptes viennent du projet Utili
 | Point | Ce qui est fait |
 |---|---|
 | Session | `config.php` ouvre la même session que le projet (`MEDLINKSESSID`, cookie sur `/`, HttpOnly, SameSite=Lax, expiration après 30 min d'inactivité) : une connexion faite sur `views/FrontOffice/login.php` est reconnue dans le module. |
-| Base de données | Les tables du module (`categories`, `dons`, `don_photos`, `notifications`) sont dans la base **`gestion_utilisateurs`**, à côté de `users`. Elles sont créées / mises à niveau automatiquement au premier chargement (`Database::ensureSchema`). |
+| Base de données | Une seule base, **`medlink_dons`**, fusion de l'ancienne base du projet Utilisateurs (`gestion_utilisateurs` : table `users`) et de celle du module (`gestion_dons` : `categories`, `dons`, `don_photos`, `notifications`). Les deux `config.php` (projet Utilisateurs et module) utilisent cette base ; les tables sont créées / mises à niveau automatiquement au premier chargement (`Database::ensureSchema`). |
 | Clés étrangères | `dons.id_user` → `users.id` (`ON DELETE SET NULL` : le don reste dans l'historique si le compte est supprimé) ; `notifications.id_user` → `users.id` (`ON DELETE CASCADE`). |
 | Utilisateur connecté | `current_user()` relit le compte dans `users` à chaque requête ; `is_admin()`, `can_manage_don()`, `require_login()`, `require_admin()`. |
 | Front office | Consultation libre. **Publier** exige un compte (le don est rattaché à `id_user`, e-mail prérempli). **Modifier / supprimer** : seulement le donateur ou un administrateur. Filtre « Mes dons ». Cloche : uniquement les notifications de l'utilisateur. Bloc « Mon compte » (profil, déconnexion) dans la barre latérale. |
@@ -35,7 +35,7 @@ Copy-Item "$src\module-don" $dst -Recurse -Force
 ```
 
 Puis démarrer Apache + MySQL et ouvrir `http://localhost/medlink-test-dons/` (compte admin par défaut :
-`admin@gmail.com` / `admin` sur une base neuve). Importer `gestion_dons.sql` dans phpMyAdmin ajoute des catégories d'exemple.
+`admin@gmail.com` / `admin` sur une base neuve). Importer `medlink_dons.sql` dans phpMyAdmin crée la base commune avec des catégories et des dons d'exemple.
 
 ## Entités
 
@@ -52,7 +52,7 @@ Statuts d'un don : `en_attente`, `accepte`, `refuse`, `distribue`.
 module-don/
 ├── index.php                 point d'entrée unique (routeur)
 ├── config.php                connexion PDO + constantes + helpers
-├── gestion_dons.sql          tables du module (categories, dons)
+├── medlink_dons.sql          base commune : users + tables du module (categories, dons, don_photos, notifications)
 ├── README.md
 ├── .htaccess                 /public/ -> front office, /admin/ -> back office
 ├── Controllers/
@@ -116,14 +116,16 @@ Format : `?page=<page>&action=<action>&id=<id>`
 
 ## Installation
 
-1. (Facultatif) Importer `gestion_dons.sql` : ajoute les tables du module et des catégories d'exemple dans la base
-   `gestion_utilisateurs` (script non destructif ; les tables sont de toute façon créées au premier chargement).
+1. (Facultatif) Importer `medlink_dons.sql` : crée la base `medlink_dons` (table `users`, tables du module,
+   compte admin par défaut si `users` est vide, catégories et dons d'exemple). Script non destructif ;
+   les tables sont de toute façon créées au premier chargement.
 2. Adapter si besoin `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS` dans `config.php` (même base que le projet Utilisateurs).
 3. Ouvrir `http://localhost/<projet>/module-don/public/` (front) et
    `http://localhost/<projet>/module-don/admin/` (back, administrateurs uniquement).
 
-Ancienne base `gestion_dons` : elle n'est plus utilisée. Les anciennes tables `dons` sont mises à niveau
-automatiquement si elles sont copiées dans `gestion_utilisateurs` (`id_user` passe en INT signé + clé étrangère).
+Anciennes bases `gestion_utilisateurs` et `gestion_dons` : elles ne sont plus utilisées. Pour récupérer leurs
+données, copier `users` et les tables des dons dans `medlink_dons` ; une ancienne table `dons` est mise à niveau
+automatiquement (`id_user` passe en INT signé + clé étrangère vers `users`).
 
 Les photos envoyées sont stockées dans `Views/assets/img/uploads/` et servies depuis
 `Views/assets/img/uploads/`.

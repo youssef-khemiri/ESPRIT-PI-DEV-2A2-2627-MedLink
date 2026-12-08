@@ -47,7 +47,7 @@ FrontOffice, BackOffice).
 5. INSTALLATION SUR LA MACHINE DE VALIDATION (XAMPP)
 1) Copier le dossier « Template Projet Web » dans C:\xampp\htdocs.
 2) Démarrer Apache et MySQL dans XAMPP.
-3) Ouvrir http://localhost/Template%20Projet%20Web/ : la base gestion_utilisateurs et la
+3) Ouvrir http://localhost/Template%20Projet%20Web/ : la base medlink_dons et la
    table users sont créées automatiquement (ou importer database.sql dans phpMyAdmin).
 4) Compte administrateur par défaut : admin@gmail.com / admin.
 5) Facultatif : pour que le chatbot utilise l'API Gemini, définir la variable d'environnement

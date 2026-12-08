@@ -1,19 +1,21 @@
 -- =====================================================================
--- Module Gestion des dons (MEDLINK) — intégré au projet Utilisateurs
+-- Base medlink_dons : fusion de la base du projet Utilisateurs
+-- (ancienne gestion_utilisateurs : table users) et de la base du module
+-- Gestion des dons (ancienne gestion_dons : categories, dons, don_photos,
+-- notifications).
 --
--- Les tables du module sont créées dans la MÊME base que la table `users`
--- (gestion_utilisateurs) pour pouvoir relier chaque don à son donateur
--- par une vraie clé étrangère : dons.id_user -> users.id.
+-- Une seule base permet de relier chaque don à son donateur par une vraie
+-- clé étrangère : dons.id_user -> users.id.
 --
 -- Script non destructif : il peut être importé plusieurs fois et dans
 -- n'importe quel ordre (avant ou après database.sql du projet Utilisateurs).
--- Remarque : config.php du module crée / met à niveau ces tables tout seul
--- au premier chargement ; l'import de ce fichier est donc facultatif
--- (il ajoute surtout les catégories d'exemple).
+-- Remarque : les config.php du projet Utilisateurs et du module créent aussi
+-- ces tables au premier chargement ; ce fichier ajoute en plus le compte
+-- administrateur par défaut, les catégories et les dons d'exemple.
 -- =====================================================================
-CREATE DATABASE IF NOT EXISTS gestion_utilisateurs
+CREATE DATABASE IF NOT EXISTS medlink_dons
   CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
-USE gestion_utilisateurs;
+USE medlink_dons;
 
 -- Table USERS du projet Utilisateurs (même structure ; sans effet si elle existe déjà)
 CREATE TABLE IF NOT EXISTS `users` (
@@ -107,6 +109,12 @@ CREATE TABLE IF NOT EXISTS notifications (
     REFERENCES users (id)
     ON UPDATE CASCADE ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Compte administrateur par défaut du projet Utilisateurs (admin@gmail.com / admin),
+-- créé seulement si la table users est vide (même règle que config.php du projet Utilisateurs)
+INSERT INTO `users` (first_name, last_name, email, age, password, type)
+SELECT 'Admin', 'MEDLINK', 'admin@gmail.com', 30, 'admin', 'admin' FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `users`);
 
 -- Catégories d'exemple (ignorées si elles existent déjà)
 INSERT IGNORE INTO categories (nom_cat, description) VALUES

@@ -8,7 +8,7 @@
  * Intégration avec le projet Utilisateurs (gestions-utilisateur) :
  * - même session que le projet (cookie MEDLINKSESSID sur « / ») : une connexion faite
  *   sur la page de connexion MEDLINK est reconnue ici ($_SESSION['user_id']) ;
- * - même base de données (gestion_utilisateurs) : la table `dons` est reliée à `users`
+ * - même base de données (medlink_dons, base commune Utilisateurs + Dons) : la table `dons` est reliée à `users`
  *   par une vraie clé étrangère (dons.id_user -> users.id) ;
  * - même jeton CSRF ($_SESSION['csrf']) que les formulaires du projet Utilisateurs.
  */
@@ -44,9 +44,9 @@ if (isset($_SESSION['last_activity']) && (time() - $_SESSION['last_activity']) >
 }
 $_SESSION['last_activity'] = time();
 
-// ===== Base de données : la même que le projet Utilisateurs =====
+// ===== Base de données : medlink_dons, commune au projet Utilisateurs (table users) et au module Dons =====
 define('DB_HOST', '127.0.0.1');
-define('DB_NAME', 'gestion_utilisateurs');
+define('DB_NAME', 'medlink_dons');
 define('DB_USER', 'root');
 define('DB_PASS', '');
 
