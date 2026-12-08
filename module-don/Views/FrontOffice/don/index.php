@@ -26,7 +26,6 @@ foreach ($dons as $d) {
     ];
 }
 $overview = $overview ?? false;
-$mesDons  = $mesDons ?? [];
 // Section suivie par la barre latérale : « Mes dons » quand la liste est filtrée sur les dons de l'utilisateur
 $listSection = !empty($filters['mine']) ? 'mine' : 'don';
 ?>
@@ -41,8 +40,6 @@ $listSection = !empty($filters['mine']) ? 'mine' : 'don';
         <?php if (current_user()): ?>
             <?php if (!empty($filters['mine'])): ?>
                 <a class="btn btn-outline-teal" href="<?= e(url('front', 'don')) ?>"><i class="fas fa-list"></i> <?= e(t('all_dons')) ?></a>
-            <?php elseif ($overview): /* page Dons complète : on descend à la section « Mes dons » (la barre latérale suit) */ ?>
-                <a class="btn btn-outline-teal" href="#section-mes-dons" data-scroll-to="section-mes-dons"><i class="fas fa-user"></i> <?= e(t('my_dons')) ?></a>
             <?php else: ?>
                 <a class="btn btn-outline-teal" href="<?= e(url('front', 'don', 'index', ['mine' => 1])) ?>"><i class="fas fa-user"></i> <?= e(t('my_dons')) ?></a>
             <?php endif; ?>
@@ -430,42 +427,5 @@ document.addEventListener('DOMContentLoaded', function () {
     <?php include __DIR__ . '/../categorie/_grid.php'; ?>
 </section>
 
-<?php if (current_user()): ?>
-<section class="dons-section" id="section-mes-dons" data-sb-section="mine">
-    <div class="list-head">
-        <div>
-            <h2><?= e(t('my_dons')) ?></h2>
-            <div class="coral-line"></div>
-        </div>
-        <div class="card-actions">
-            <a class="btn btn-teal" href="<?= e(url('front', 'don', 'create')) ?>"><i class="fas fa-plus"></i> <?= e(t('btn_add_don')) ?></a>
-        </div>
-    </div>
-    <?php if (!$mesDons): ?>
-        <div class="empty-state">
-            <i class="fas fa-box-open"></i>
-            <?= e(t('my_dons_empty')) ?>
-        </div>
-    <?php else: ?>
-    <div class="grid-3">
-        <?php foreach ($mesDons as $d): ?>
-        <?php include __DIR__ . '/_card.php'; ?>
-        <?php endforeach; ?>
-    </div>
-    <?php endif; ?>
-</section>
-<?php endif; ?>
 <?php endif; ?>
 
-<script>
-// Boutons internes de la page Dons : défilement doux jusqu'à la section visée
-document.querySelectorAll('[data-scroll-to]').forEach(function (a) {
-    a.addEventListener('click', function (e) {
-        var target = document.getElementById(a.getAttribute('data-scroll-to'));
-        if (!target) return;
-        e.preventDefault();
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        if (history.replaceState) history.replaceState(null, '', '#' + target.id);
-    });
-});
-</script>

@@ -28,9 +28,8 @@ class FrontDonController
             || $filters['urgent'] === 1
             || $filters['mine'] === 1;
 
-        // Page Dons complète (/public/) : on ajoute les sections Catégories et Mes dons sous la liste
+        // Page Dons complète (/public/) : on ajoute la section Catégories sous la liste
         $overview = defined('DON_OVERVIEW') && DON_OVERVIEW;
-        $me = current_user();
 
         render('FrontOffice/don/index', [
             'dons'       => $hasFilter ? Don::filter($filters) : Don::all(),
@@ -38,7 +37,6 @@ class FrontDonController
             'filters'    => $filters,
             'hasFilter'  => $hasFilter,
             'overview'   => $overview,
-            'mesDons'    => ($overview && $me) ? Don::filter(['id_user' => $me['id']]) : [],
         ], 'front');
     }
 
