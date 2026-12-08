@@ -65,6 +65,8 @@ $isUrgent  = !empty($d['urgent']);
             <span class="etat-pill etat-<?= e($etatKey) ?>"><?= e($etatLabel) ?></span>
         </div>
         <h3><?= e($d['titre']) ?></h3>
+        <?php $donorName = trim(($d['donateur_prenom'] ?? '') . ' ' . ($d['donateur_nom'] ?? '')); ?>
+        <p class="don-owner"><i class="fas fa-user"></i><?= e($donorName !== '' ? t('donor_by', ['name' => $donorName]) : t('donor_unknown')) ?></p>
         <p><?= e(mb_strimwidth($d['description'], 0, 140, '…')) ?></p>
         <ul class="don-meta">
             <li><i class="fas fa-cubes"></i> <?= e(t('quantity')) ?> <strong><?= (int)$d['quantite'] ?></strong></li>
@@ -73,13 +75,17 @@ $isUrgent  = !empty($d['urgent']);
                 <span class="dist-pill" hidden></span>
             </li>
         </ul>
+        <?php if (can_manage_don($d)): /* boutons visibles uniquement pour le donateur ou un administrateur */ ?>
         <div class="card-actions">
             <a class="btn btn-outline-teal btn-sm" href="<?= e(url('front', 'don', 'update', ['id' => $d['id_dons']])) ?>"><i class="fas fa-pen"></i> <?= e(t('btn_edit')) ?></a>
             <form class="inline-form" method="post" action="<?= e(url('front', 'don', 'delete', ['id' => $d['id_dons']])) ?>"
-                  onsubmit="return confirm('<?= e(t('confirm_delete')) ?>');">
+                  onsubmit="return confirm(<?= e(json_encode(t('confirm_delete'), JSON_UNESCAPED_UNICODE)) ?>);">
+                <?= csrf_field() ?>
                 <input type="hidden" name="id_dons" value="<?= (int)$d['id_dons'] ?>">
                 <button class="btn btn-outline-coral btn-sm" type="submit"><i class="fas fa-trash"></i> <?= e(t('btn_delete')) ?></button>
             </form>
         </div>
+        <?php endif; ?>
+
     </div>
 </article>

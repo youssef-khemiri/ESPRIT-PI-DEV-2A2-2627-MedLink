@@ -28,6 +28,7 @@ $hasLegacyOnly  = $isEdit && !$existingPhotos && !empty($don['photo']);
 
         <form class="med-form dark-panel-form" method="post" enctype="multipart/form-data"
               action="<?= e($formAction) ?>">
+            <?= csrf_field() ?>
             <?php if ($isEdit): ?>
                 <input type="hidden" name="id_dons" value="<?= (int)$don['id_dons'] ?>">
             <?php endif; ?>

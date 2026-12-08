@@ -6,8 +6,10 @@ class FrontNotificationController
 {
     public function markRead(): void
     {
+        // Chaque utilisateur ne marque comme lues que ses propres notifications
+        $user = require_login(t('login_required_mine'));
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            Notification::markAllRead();
+            Notification::markAllRead($user['id']);
         }
 
         if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') {

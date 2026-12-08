@@ -15,12 +15,19 @@ $kickerTxt = $zone === 'back'
     ? $pageLabel
     : ($hero['sub'] ?? t('kicker_solidarity'));
 
+// Compte connecté (projet Utilisateurs) : nom, liens profil / déconnexion, accès administration
+$me = current_user();
+$meName = $me ? trim($me['first_name'] . ' ' . $me['last_name']) : '';
+$meInitial = $me ? mb_strtoupper(mb_substr((string)$me['first_name'], 0, 1)) : '';
+$mePhoto = ($me && !empty($me['photo'])) ? SITE_URL . '/views/assets/uploads/' . rawurlencode($me['photo']) : null;
+
+// Notifications : uniquement celles du compte connecté (les dons qu'il a publiés)
 $unreadNotifs = 0;
 $recentNotifs = [];
-if ($zone === 'front' && class_exists('Notification')) {
+if ($zone === 'front' && $me && class_exists('Notification')) {
     try {
-        $unreadNotifs = Notification::unreadCount();
-        $recentNotifs = Notification::recent(10);
+        $unreadNotifs = Notification::unreadCount($me['id']);
+        $recentNotifs = Notification::recent(10, $me['id']);
     } catch (PDOException $e) {
         $unreadNotifs = 0;
         $recentNotifs = [];
@@ -28,8 +35,8 @@ if ($zone === 'front' && class_exists('Notification')) {
 }
 
 // Modules du site : seul « Dons » est fonctionnel pour le moment
+// (l'accueil MEDLINK devient un vrai lien quand le projet Utilisateurs est installé)
 $modulesAVenir = [
-    [t('nav_home'),        'fa-house'],
     [t('nav_nutrition'),   'fa-apple-whole'],
     [t('nav_mental'),      'fa-brain'],
     [t('nav_assistance'),  'fa-circle-plus'],
@@ -76,6 +83,9 @@ $langOptions = [
         <div class="sidebar-body">
             <p class="menu-label"><?= e(t('menu_main')) ?></p>
             <ul class="menu">
+                <?php if (USERS_APP): ?>
+                <li><a class="nav-link" href="<?= e(users_url('front')) ?>"><i class="fas fa-house"></i><span class="nav-text"><?= e(t('medlink_home')) ?></span></a></li>
+                <?php else: $renderAVenir([t('nav_home'), 'fa-house']); endif; ?>
                 <?php foreach ($modulesAVenir as $m) { $renderAVenir($m); } ?>
 
                 <li class="has-sub open">
@@ -86,11 +96,51 @@ $langOptions = [
                         <li><a href="<?= e(url('front', 'accueil')) ?>" class="<?= $pageNow === 'accueil' ? 'current' : '' ?>"><?= e(t('nav_accueil')) ?></a></li>
                         <li><a href="<?= e(url('front', 'don')) ?>" class="<?= $pageNow === 'don' ? 'current' : '' ?>"><?= e(t('nav_dons')) ?></a></li>
                         <li><a href="<?= e(url('front', 'categorie')) ?>" class="<?= $pageNow === 'categorie' ? 'current' : '' ?>"><?= e(t('nav_categories')) ?></a></li>
+                        <?php if ($me): ?>
+                        <li><a href="<?= e(url('front', 'don', 'index', ['mine' => 1])) ?>" class="<?= ($pageNow === 'don' && !empty($_GET['mine'])) ? 'current' : '' ?>"><?= e(t('my_dons')) ?></a></li>
+                        <?php endif; ?>
+                        <?php if ($me && $me['type'] === 'admin'): ?>
+                        <li><a href="<?= e(url('back', 'don')) ?>"><?= e(t('account_admin')) ?></a></li>
+                        <?php endif; ?>
                     </ul>
                 </li>
 
                 <?php foreach ($modulesAVenirApres as $m) { $renderAVenir($m); } ?>
             </ul>
+
+            <!-- Mon compte : session partagée avec le projet Utilisateurs -->
+            <div class="side-account">
+                <p class="menu-label"><?= e(t('account_title')) ?></p>
+                <?php if ($me): ?>
+                    <div class="side-account-user">
+                        <?php if ($mePhoto): ?>
+                            <img class="side-account-avatar" src="<?= e($mePhoto) ?>" alt="">
+                        <?php else: ?>
+                            <span class="side-account-avatar"><?= e($meInitial) ?></span>
+                        <?php endif; ?>
+                        <div>
+                            <strong><?= e($meName) ?></strong>
+                            <small><?= e($me['email']) ?></small>
+                        </div>
+                    </div>
+                    <?php if (USERS_APP): ?>
+                    <div class="side-account-links">
+                        <a href="<?= e(users_url('profile')) ?>"><i class="fas fa-id-badge"></i> <?= e(t('account_profile')) ?></a>
+                        <form method="post" action="<?= e(users_url('logout')) ?>">
+                            <?= csrf_field() ?>
+                            <button type="submit"><i class="fas fa-sign-out-alt"></i> <?= e(t('account_logout')) ?></button>
+                        </form>
+                    </div>
+                    <?php endif; ?>
+                <?php else: ?>
+                    <p class="side-account-guest"><?= e(t('account_guest')) ?></p>
+                    <?php if (USERS_APP): ?>
+                    <div class="side-account-links">
+                        <a href="<?= e(users_url('login')) ?>"><i class="fas fa-sign-in-alt"></i> <?= e(t('account_login')) ?></a>
+                    </div>
+                    <?php endif; ?>
+                <?php endif; ?>
+            </div>
 
             <div class="sidebar-foot">
                 <div class="side-socials">
@@ -121,7 +171,29 @@ $langOptions = [
                     <i class="fas fa-tags" aria-hidden="true"></i>
                     <span><?= e(t('nav_categories')) ?></span>
                 </a>
+                <?php if (USERS_APP): ?>
+                <a href="<?= e(users_url('back')) ?>" class="admin-nav-link">
+                    <i class="fas fa-users" aria-hidden="true"></i>
+                    <span><?= e(t('account_users_admin')) ?></span>
+                </a>
+                <?php endif; ?>
+                <a href="<?= e(url('front', 'accueil')) ?>" class="admin-nav-link">
+                    <i class="fas fa-globe" aria-hidden="true"></i>
+                    <span><?= e(t('account_site')) ?></span>
+                </a>
             </div>
+
+            <?php if ($me): ?>
+            <div class="admin-account">
+                <span class="admin-account-name"><i class="fas fa-user-shield" aria-hidden="true"></i> <?= e($meName) ?></span>
+                <?php if (USERS_APP): ?>
+                <form method="post" action="<?= e(users_url('logout')) ?>">
+                    <?= csrf_field() ?>
+                    <button type="submit" class="admin-nav-link admin-logout"><i class="fas fa-sign-out-alt" aria-hidden="true"></i> <span><?= e(t('account_logout')) ?></span></button>
+                </form>
+                <?php endif; ?>
+            </div>
+            <?php endif; ?>
         </div>
     </nav>
     <?php endif; ?>
@@ -156,7 +228,7 @@ $langOptions = [
                         <?php endforeach; ?>
                     </nav>
 
-                    <?php if ($zone === 'front'): ?>
+                    <?php if ($zone === 'front' && $me): ?>
                     <div class="notif-wrap" id="notif-wrap">
                         <button type="button"
                                 class="notif-btn"
@@ -176,6 +248,7 @@ $langOptions = [
                                 <strong><?= e(t('notif_title')) ?></strong>
                                 <?php if ($unreadNotifs > 0): ?>
                                 <form method="post" action="<?= e(url('front', 'notification', 'markRead')) ?>">
+                                    <?= csrf_field() ?>
                                     <button type="submit" class="notif-mark-btn"><?= e(t('notif_mark_read')) ?></button>
                                 </form>
                                 <?php endif; ?>

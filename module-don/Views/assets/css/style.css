@@ -1626,3 +1626,30 @@ body.zone-front,
         padding-right: 18px;
     }
 }
+
+/* =========================================
+   Intégration projet Utilisateurs : bloc « Mon compte »
+   ========================================= */
+.side-account { margin-top: 22px; padding: 18px 12px 4px; border-top: 1px solid rgba(244, 241, 234, .12); }
+.side-account .menu-label { padding: 0; margin-bottom: 12px; }
+.side-account-user { display: flex; align-items: center; gap: 10px; color: var(--pearl); }
+.side-account-user strong { display: block; font-size: 13.5px; line-height: 1.3; }
+.side-account-user small { display: block; font-size: 11.5px; color: rgba(244, 241, 234, .6); word-break: break-all; }
+.side-account-avatar { flex: 0 0 38px; width: 38px; height: 38px; border-radius: 50%; object-fit: cover; display: inline-flex; align-items: center; justify-content: center; background: var(--coral); color: var(--white); font-weight: 700; }
+.side-account-guest { font-size: 12.5px; color: rgba(244, 241, 234, .7); margin-bottom: 8px; }
+.side-account-links { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; }
+.side-account-links form { margin: 0; }
+.side-account-links a,
+.side-account-links button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; color: rgba(244, 241, 234, .85); font: inherit; font-size: 13px; text-align: start; cursor: pointer; }
+.side-account-links a:hover,
+.side-account-links button:hover { background: var(--ink-2); color: var(--white); }
+.side-account-links i { width: 18px; text-align: center; color: var(--coral); }
+
+.admin-account { display: flex; align-items: center; gap: 10px; }
+.admin-account form { margin: 0; }
+.admin-account-name { font-size: 13px; color: rgba(244, 241, 234, .8); }
+.admin-account-name i { color: var(--coral); }
+.admin-logout { border: 1px solid rgba(255, 90, 78, .45); cursor: pointer; font-family: inherit; }
+
+.don-owner { font-size: 12px; color: var(--muted); margin: -4px 0 8px; }
+.don-owner i { color: var(--coral); margin-inline-end: 4px; }

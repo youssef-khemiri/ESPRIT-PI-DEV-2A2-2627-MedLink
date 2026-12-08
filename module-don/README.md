@@ -1,8 +1,41 @@
 # Module Gestion des dons (Medlink)
 
-Module de collecte de dons pour la plateforme Medlink : les visiteurs publient des dons
+Module de collecte de dons pour la plateforme Medlink : les utilisateurs connectés publient des dons
 (objet, quantité, photo, localisation) rattachés à une catégorie, et l'administrateur valide
-chaque publication en changeant son statut. Aucune authentification, aucun compte utilisateur.
+chaque publication en changeant son statut. Les comptes viennent du projet Utilisateurs
+(branche `gestions-utilisateur`), voir « Intégration avec le projet Utilisateurs ».
+
+## Intégration avec le projet Utilisateurs
+
+| Point | Ce qui est fait |
+|---|---|
+| Session | `config.php` ouvre la même session que le projet (`MEDLINKSESSID`, cookie sur `/`, HttpOnly, SameSite=Lax, expiration après 30 min d'inactivité) : une connexion faite sur `views/FrontOffice/login.php` est reconnue dans le module. |
+| Base de données | Les tables du module (`categories`, `dons`, `don_photos`, `notifications`) sont dans la base **`gestion_utilisateurs`**, à côté de `users`. Elles sont créées / mises à niveau automatiquement au premier chargement (`Database::ensureSchema`). |
+| Clés étrangères | `dons.id_user` → `users.id` (`ON DELETE SET NULL` : le don reste dans l'historique si le compte est supprimé) ; `notifications.id_user` → `users.id` (`ON DELETE CASCADE`). |
+| Utilisateur connecté | `current_user()` relit le compte dans `users` à chaque requête ; `is_admin()`, `can_manage_don()`, `require_login()`, `require_admin()`. |
+| Front office | Consultation libre. **Publier** exige un compte (le don est rattaché à `id_user`, e-mail prérempli). **Modifier / supprimer** : seulement le donateur ou un administrateur. Filtre « Mes dons ». Cloche : uniquement les notifications de l'utilisateur. Bloc « Mon compte » (profil, déconnexion) dans la barre latérale. |
+| Back office (`/admin/`) | Réservé aux comptes `type = admin` : visiteur → page de connexion, utilisateur normal → front office du module. Colonne « Donateur » (nom + e-mail du compte). Liens vers la gestion des utilisateurs et déconnexion. |
+| Notifications | Adressées au compte du donateur ; l'e-mail part vers l'adresse du formulaire, sinon celle du compte. |
+| Sécurité | Toutes les actions POST portent le jeton CSRF partagé avec le projet Utilisateurs (`$_SESSION['csrf']`). Les messages flash du module utilisent `$_SESSION['don_flash']` pour ne pas se mélanger avec ceux du projet Utilisateurs. |
+| Projet Utilisateurs | La carte « Dons » de l'accueil et du profil pointe vers `module-don/public/`. |
+
+Le projet Utilisateurs est détecté automatiquement (constante `USERS_APP`) quand `controllers/UserController.php`
+et `views/FrontOffice/login.php` se trouvent dans le dossier parent de `module-don/` (projet assemblé).
+
+## Tester l'intégration (XAMPP)
+
+Dans le dépôt, le projet Utilisateurs est réparti dans les dossiers `Etudiant_*` : il faut l'assembler dans
+un dossier pour l'exécuter (PowerShell) :
+
+```powershell
+$src = "C:\xampp\htdocs\MedLink"; $dst = "C:\xampp\htdocs\medlink-test-dons"
+New-Item -ItemType Directory -Force $dst | Out-Null
+Get-ChildItem $src -Directory -Filter "Etudiant_*" | ForEach-Object { Copy-Item "$($_.FullName)\*" $dst -Recurse -Force -Exclude README.txt }
+Copy-Item "$src\module-don" $dst -Recurse -Force
+```
+
+Puis démarrer Apache + MySQL et ouvrir `http://localhost/medlink-test-dons/` (compte admin par défaut :
+`admin@gmail.com` / `admin` sur une base neuve). Importer `gestion_dons.sql` dans phpMyAdmin ajoute des catégories d'exemple.
 
 ## Entités
 
@@ -83,10 +116,14 @@ Format : `?page=<page>&action=<action>&id=<id>`
 
 ## Installation
 
-1. Importer `gestion_dons.sql` (crée la base `gestion_dons` et ses deux tables).
-2. Adapter si besoin `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS` dans `config.php`.
-3. Ouvrir `http://localhost/module-don/module-don/public/` (front) et
-   `http://localhost/module-don/module-don/admin/` (back).
+1. (Facultatif) Importer `gestion_dons.sql` : ajoute les tables du module et des catégories d'exemple dans la base
+   `gestion_utilisateurs` (script non destructif ; les tables sont de toute façon créées au premier chargement).
+2. Adapter si besoin `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS` dans `config.php` (même base que le projet Utilisateurs).
+3. Ouvrir `http://localhost/<projet>/module-don/public/` (front) et
+   `http://localhost/<projet>/module-don/admin/` (back, administrateurs uniquement).
+
+Ancienne base `gestion_dons` : elle n'est plus utilisée. Les anciennes tables `dons` sont mises à niveau
+automatiquement si elles sont copiées dans `gestion_utilisateurs` (`id_user` passe en INT signé + clé étrangère).
 
 Les photos envoyées sont stockées dans `Views/assets/img/uploads/` et servies depuis
 `Views/assets/img/uploads/`.

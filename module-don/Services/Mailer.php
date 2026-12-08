@@ -76,6 +76,13 @@ class Mailer
         if (stripos($host, 'gmail.com') !== false) {
             $pass = str_replace(' ', '', $pass);
         }
+        // Compte SMTP renseigné sans mot de passe : inutile de tenter une connexion qui échouera
+        if ($user !== '' && $pass === '') {
+            return [
+                'statut' => 'non_configure',
+                'detail' => 'Mot de passe SMTP (MAIL_PASS) vide dans config.php : notification interne enregistrée.',
+            ];
+        }
         $from       = trim((string)MAIL_FROM);
         $fromName   = (string)MAIL_FROM_NAME;
 

@@ -22,6 +22,7 @@ $showForm = $showForm ?? false;
 
 <?php if ($showForm): ?>
 <form class="med-form light-form panel-box" method="post" action="<?= e($isEdit ? url('back', 'categorie', 'update', ['id' => $editCat['id_cat']]) : url('back', 'categorie', 'create')) ?>">
+    <?= csrf_field() ?>
     <h3><?= $isEdit ? 'Modifier la catégorie #' . (int)$editCat['id_cat'] : 'Ajouter une catégorie' ?></h3>
     <?php if ($isEdit): ?><input type="hidden" name="id_cat" value="<?= (int)$editCat['id_cat'] ?>"><?php endif; ?>
     <div class="form-row">
@@ -59,6 +60,7 @@ $showForm = $showForm ?? false;
             <td class="actions">
                 <a class="btn btn-outline-teal btn-sm" href="<?= e(url('back', 'categorie', 'update', ['id' => $c['id_cat']])) ?>">Modifier</a>
                 <form class="inline-form" method="post" action="<?= e(url('back', 'categorie', 'delete', ['id' => $c['id_cat']])) ?>" onsubmit="return confirm('Supprimer cette catégorie ?');">
+                    <?= csrf_field() ?>
                     <input type="hidden" name="id_cat" value="<?= (int)$c['id_cat'] ?>">
                     <button class="btn btn-outline-coral btn-sm" type="submit">Supprimer</button>
                 </form>

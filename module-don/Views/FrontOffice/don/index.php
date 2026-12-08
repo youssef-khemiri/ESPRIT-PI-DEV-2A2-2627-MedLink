@@ -33,12 +33,23 @@ foreach ($dons as $d) {
     </div>
     <div class="card-actions">
         <button type="button" class="btn btn-outline-teal" id="toggle-map-btn"><i class="fas fa-map-marked-alt"></i> <?= e(t('btn_map')) ?> (<?= count($mapPoints) ?>)</button>
+        <?php if (current_user()): ?>
+            <?php if (!empty($filters['mine'])): ?>
+                <a class="btn btn-outline-teal" href="<?= e(url('front', 'don')) ?>"><i class="fas fa-list"></i> <?= e(t('all_dons')) ?></a>
+            <?php else: ?>
+                <a class="btn btn-outline-teal" href="<?= e(url('front', 'don', 'index', ['mine' => 1])) ?>"><i class="fas fa-user"></i> <?= e(t('my_dons')) ?></a>
+            <?php endif; ?>
+        <?php endif; ?>
         <a class="btn btn-teal" href="<?= e(url('front', 'don', 'create')) ?>"><i class="fas fa-plus"></i> <?= e(t('btn_add_don')) ?></a>
     </div>
 </div>
 
 <!-- Barre de recherche, filtres et proximité -->
-<form class="filter-bar" method="get" action="<?= e(url('front', 'don')) ?>" id="filter-form">
+<form class="filter-bar" method="get" action="<?= e(BASE_URL . '/public/') ?>" id="filter-form">
+    <!-- Un formulaire GET ignore la query string de son action : la route est donc passée en champs cachés -->
+    <input type="hidden" name="page" value="don">
+    <input type="hidden" name="action" value="index">
+    <?php if (!empty($filters['mine'])): ?><input type="hidden" name="mine" value="1"><?php endif; ?>
     <div class="filter-grid">
         <div class="filter-field">
             <label for="f-q"><?= e(t('filter_kw_label')) ?></label>

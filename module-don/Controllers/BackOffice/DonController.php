@@ -57,13 +57,18 @@ class BackDonController
             $notifMsg .= ' Message admin : ' . $commentaire;
         }
 
+        // E-mail saisi dans le formulaire, sinon celui du compte MEDLINK qui a publié le don
         $emailDest = trim((string)($don['email_donateur'] ?? ''));
+        if ($emailDest === '') {
+            $emailDest = trim((string)($don['donateur_email'] ?? ''));
+        }
         $mailRes = $emailDest !== ''
             ? Mailer::sendStatusNotification($emailDest, $don['titre'], $statut, $nouveauLabel, $commentaire)
             : ['statut' => 'aucun_email', 'detail' => 'Aucune adresse email renseignée par le donateur.'];
 
         Notification::create([
             'id_dons'        => $id,
+            'id_user'        => $don['id_user'] ?? null,   // la notification apparaît dans la cloche du donateur
             'titre_don'      => $don['titre'],
             'ancien_statut'  => $ancienStatut,
             'nouveau_statut' => $statut,

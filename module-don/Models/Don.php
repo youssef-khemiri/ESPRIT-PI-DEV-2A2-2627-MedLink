@@ -17,9 +17,12 @@ class Don
         'usage'    => 'Usagé',
     ];
 
-    private const SELECT = 'SELECT d.*, c.nom_cat
+    // Jointure avec users (projet Utilisateurs) : nom et e-mail du compte qui a publié le don
+    private const SELECT = 'SELECT d.*, c.nom_cat,
+                                   u.first_name AS donateur_prenom, u.last_name AS donateur_nom, u.email AS donateur_email
                             FROM dons d
-                            INNER JOIN categories c ON c.id_cat = d.id_cat';
+                            INNER JOIN categories c ON c.id_cat = d.id_cat
+                            LEFT JOIN users u ON u.id = d.id_user';
 
     public static function all(): array
     {
@@ -70,6 +73,13 @@ class Don
             $where[] = 'd.urgent = 1';
         }
 
+        // « Mes dons » : uniquement les dons du compte connecté
+        $idUser = (int)($f['id_user'] ?? 0);
+        if ($idUser > 0) {
+            $where[] = 'd.id_user = ?';
+            $params[] = $idUser;
+        }
+
         $sql = self::SELECT;
         if ($where) {
             $sql .= ' WHERE ' . implode(' AND ', $where);
@@ -93,13 +103,16 @@ class Don
         return self::attachPhotos([$row])[0];
     }
 
-    /** date_publication est remplie automatiquement par MySQL, statut = 'en_attente' par défaut */
+    /**
+     * date_publication est remplie automatiquement par MySQL, statut = 'en_attente' par défaut.
+     * id_user = compte connecté qui publie le don (clé étrangère vers users.id).
+     */
     public static function create(array $d): int
     {
         $pdo = Database::pdo();
         $st = $pdo->prepare(
             'INSERT INTO dons (titre, description, quantite, etat_produit, urgent, photo, localisation, email_donateur, id_cat, id_user)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)'
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
         );
         $st->execute([
             $d['titre'],
@@ -111,6 +124,7 @@ class Don
             $d['localisation'],
             $d['email_donateur'],
             $d['id_cat'],
+            !empty($d['id_user']) ? (int)$d['id_user'] : null,
         ]);
         return (int)$pdo->lastInsertId();
     }

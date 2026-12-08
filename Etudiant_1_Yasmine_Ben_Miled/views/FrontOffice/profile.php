@@ -16,7 +16,7 @@ $isAdmin = $user['type'] === 'admin';
 $modules = [
     ['title' => 'Nutrition', 'icon' => 'fas fa-apple-alt', 'href' => 'nutrition.php'],
     ['title' => 'Marketplace', 'icon' => 'fas fa-shopping-bag', 'href' => 'marketplace.php'],
-    ['title' => 'Dons', 'icon' => 'fas fa-hand-holding-heart', 'href' => 'dons.php'],
+    ['title' => 'Dons', 'icon' => 'fas fa-hand-holding-heart', 'href' => BASE_URL . '/module-don/public/'],
     ['title' => 'Santé mentale', 'icon' => 'fas fa-brain', 'href' => 'sante-mentale.php'],
     ['title' => "Demande d'assistance", 'icon' => 'fas fa-life-ring', 'href' => 'assistance.php'],
     ['title' => 'Rendez-vous', 'icon' => 'fas fa-calendar-check', 'href' => 'rendez-vous.php'],

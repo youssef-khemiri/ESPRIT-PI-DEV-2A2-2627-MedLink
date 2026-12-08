@@ -13,12 +13,20 @@ class FrontDonController
             'id_cat' => (int)($_GET['id_cat'] ?? 0),
             'etat'   => trim((string)($_GET['etat'] ?? '')),
             'urgent' => !empty($_GET['urgent']) ? 1 : 0,
+            'mine'   => !empty($_GET['mine']) ? 1 : 0,
         ];
+
+        // « Mes dons » : réservé à l'utilisateur connecté
+        if ($filters['mine']) {
+            $user = require_login(t('login_required_mine'));
+            $filters['id_user'] = $user['id'];
+        }
 
         $hasFilter = $filters['q'] !== ''
             || $filters['id_cat'] > 0
             || $filters['etat'] !== ''
-            || $filters['urgent'] === 1;
+            || $filters['urgent'] === 1
+            || $filters['mine'] === 1;
 
         render('FrontOffice/don/index', [
             'dons'       => $hasFilter ? Don::filter($filters) : Don::all(),
@@ -31,10 +39,13 @@ class FrontDonController
     /** Formulaire de publication (GET), ou enregistrement du don (POST). */
     public function create(): void
     {
+        // Publier un don exige un compte MEDLINK : le don est rattaché à ce compte (id_user)
+        $user = require_login(t('login_required_publish'));
+
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             render('FrontOffice/don/form', [
                 'mode'       => 'create',
-                'don'        => [],
+                'don'        => ['email_donateur' => $user['email']],
                 'errors'     => [],
                 'categories' => Categorie::all(),
             ], 'front');
@@ -67,7 +78,8 @@ class FrontDonController
             return;
         }
 
-        $d['photo'] = $savedNames[0] ?? null;
+        $d['photo']   = $savedNames[0] ?? null;
+        $d['id_user'] = $user['id'];
         $newId = Don::create($d);
 
         foreach ($savedNames as $idx => $file) {
@@ -81,11 +93,18 @@ class FrontDonController
     /** Formulaire de modification (GET), ou enregistrement des modifications (POST). */
     public function update(?int $id = null): void
     {
+        require_login(t('login_required_manage'));
+
         $id  = (int)($id ?? ($_POST['id_dons'] ?? 0));
         $old = Don::find($id);
 
         if (!$old) {
             flash(t('flash_not_found'), 'error');
+            redirect(url('front', 'don'));
+        }
+        // Seul le compte qui a publié le don (ou un administrateur) peut le modifier
+        if (!can_manage_don($old)) {
+            flash(t('flash_forbidden'), 'error');
             redirect(url('front', 'don'));
         }
 
@@ -185,8 +204,20 @@ class FrontDonController
     {
         $this->mustPost();
 
+        require_login(t('login_required_manage'));
+
         $id  = (int)($id ?? ($_POST['id_dons'] ?? 0));
         $don = Don::find($id);
+
+        if (!$don) {
+            flash(t('flash_not_found'), 'error');
+            redirect(url('front', 'don'));
+        }
+        // Seul le compte qui a publié le don (ou un administrateur) peut le supprimer
+        if (!can_manage_don($don)) {
+            flash(t('flash_forbidden'), 'error');
+            redirect(url('front', 'don'));
+        }
 
         Don::delete($id);
 

@@ -55,13 +55,24 @@ $actionsWithId = ['show', 'edit', 'update', 'delete'];
 
 if (!isset($routes[$zone][$page]) || !in_array($action, $routes[$zone][$page], true)) {
     http_response_code(404);
-    echo '<h1>404 - Page introuvable</h1><a href="' . e(BASE_URL . '/index.php') . '">Accueil</a>';
+    echo '<h1>404 - Page introuvable</h1><a href="' . e(url('front', 'accueil')) . '">Accueil</a>';
     exit;
 }
 
 [$controllerFile, $controllerClass] = $controllers[$zone][$page];
 
 try {
+    // Back office : réservé aux comptes administrateurs du projet Utilisateurs
+    if ($zone === 'back') {
+        require_admin();
+    }
+
+    // Toute action POST (sauf le chatbot, en lecture seule) doit porter le jeton CSRF de la session
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && $page !== 'chatbot' && !csrf_valid()) {
+        flash(t('flash_csrf'), 'error');
+        redirect(url($zone, $zone === 'back' ? 'don' : 'accueil'));
+    }
+
     require_once __DIR__ . '/' . $controllerFile;
 
     $controller = new $controllerClass();

@@ -82,11 +82,13 @@ $tauxText = ($stats['taux_acceptation'] ?? null) !== null
 
 <?php if ($editDon): ?>
 <form class="med-form light-form panel-box" method="post" action="<?= e(url('back', 'don', 'update', ['id' => $editDon['id_dons']])) ?>">
+    <?= csrf_field() ?>
+    <?php $notifEmail = !empty($editDon['email_donateur']) ? $editDon['email_donateur'] : ($editDon['donateur_email'] ?? ''); ?>
     <h3>Statut du don #<?= (int)$editDon['id_dons'] ?> - <?= e($editDon['titre']) ?></h3>
     <input type="hidden" name="id_dons" value="<?= (int)$editDon['id_dons'] ?>">
 
-    <?php if (!empty($editDon['email_donateur'])): ?>
-        <p class="admin-mail-hint"><i class="fas fa-envelope"></i> Un email sera automatiquement envoyé à <strong><?= e($editDon['email_donateur']) ?></strong> lors de l'enregistrement.</p>
+    <?php if ($notifEmail !== ''): ?>
+        <p class="admin-mail-hint"><i class="fas fa-envelope"></i> Un email sera automatiquement envoyé à <strong><?= e($notifEmail) ?></strong> lors de l'enregistrement.</p>
     <?php else: ?>
         <p class="admin-mail-hint"><i class="fas fa-bell"></i> Le donateur n'a pas renseigné d'email : une notification interne sera enregistrée.</p>
     <?php endif; ?>
@@ -121,7 +123,7 @@ $tauxText = ($stats['taux_acceptation'] ?? null) !== null
     <thead>
         <tr>
             <th>ID</th><th>Photos</th><th>Titre</th><th>Catégorie</th><th>État</th>
-            <th>Qté</th><th>Localisation</th><th>Email donateur</th><th>Publié le</th><th>Statut</th><th>Actions</th>
+            <th>Qté</th><th>Localisation</th><th>Donateur</th><th>Publié le</th><th>Statut</th><th>Actions</th>
         </tr>
     </thead>
     <tbody>
@@ -152,12 +154,18 @@ $tauxText = ($stats['taux_acceptation'] ?? null) !== null
             <td><span class="etat-pill etat-<?= e($etatKey) ?>"><?= e(Don::ETATS[$etatKey] ?? $etatKey) ?></span></td>
             <td><?= (int)$d['quantite'] ?></td>
             <td><?= e($d['localisation']) ?></td>
-            <td><?= !empty($d['email_donateur']) ? e($d['email_donateur']) : '<span class="muted-txt">-</span>' ?></td>
+            <td>
+                <?php $donor = trim(($d['donateur_prenom'] ?? '') . ' ' . ($d['donateur_nom'] ?? '')); ?>
+                <?= $donor !== '' ? '<strong>' . e($donor) . '</strong><br>' : '<span class="muted-txt">Sans compte</span><br>' ?>
+                <?php $mail = !empty($d['email_donateur']) ? $d['email_donateur'] : ($d['donateur_email'] ?? ''); ?>
+                <?= $mail !== '' ? '<small>' . e($mail) . '</small>' : '<span class="muted-txt">-</span>' ?>
+            </td>
             <td><?= e(date('d/m/Y H:i', strtotime($d['date_publication']))) ?></td>
             <td><span class="status-pill st-<?= e($d['statut']) ?>"><?= e(Don::STATUTS[$d['statut']] ?? $d['statut']) ?></span></td>
             <td class="actions">
                 <a class="btn btn-outline-teal btn-sm" href="<?= e(url('back', 'don', 'edit', ['id' => $d['id_dons']])) ?>">Statut</a>
                 <form class="inline-form" method="post" action="<?= e(url('back', 'don', 'delete', ['id' => $d['id_dons']])) ?>" onsubmit="return confirm('Supprimer ce don ?');">
+                    <?= csrf_field() ?>
                     <input type="hidden" name="id_dons" value="<?= (int)$d['id_dons'] ?>">
                     <button class="btn btn-outline-coral btn-sm" type="submit">Supprimer</button>
                 </form>
