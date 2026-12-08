@@ -1,0 +1,35 @@
+[
+    {
+        "id": 2,
+        "patient_nom": "mariem",
+        "patient_email": "mariem.chiboub@esprit.tn",
+        "patient_localisation": "tunis",
+        "sujet": "complement alimentaire cheveux",
+        "description": "je veux acheter \r\ncomplement alimentaire cheveux",
+        "reponse_ia": "Merci pour votre message (« complement alimentaire cheveux je veux acheter \r\ncompleme... »). Pouvez-vous me préciser vos symptômes (par exemple : mal de tête, fièvre, douleur au ventre, stress, soin infirmier, grossesse...) afin que je vous donne les conseils les plus adaptés ? Comme aucun praticien n'est disponible dans votre zone (tunis) pour l'instant, je reste avec vous pour vous accompagner.",
+        "statut": "nouvelle",
+        "created_at": "2026-12-01 00:40:59"
+    },
+    {
+        "id": 1,
+        "patient_nom": "mariem",
+        "patient_email": "mariem.chiboub@esprit.tn",
+        "patient_localisation": "tunis",
+        "sujet": "complement alimentaire cheveux",
+        "description": "je veux acheter complement alimentaire cheveux",
+        "reponse_ia": "Bonjour ! Je suis votre assistant santé bienveillant MEDLink. Même si aucun médecin, psychologue, infirmier ou aide-soignant n'est libre immédiatement dans votre zone (tunis), je reste là pour vous écouter. Décrivez-moi vos symptômes ou déposez une réclamation ci-dessous.",
+        "statut": "nouvelle",
+        "created_at": "2026-12-01 00:38:23"
+    },
+    {
+        "id": 3,
+        "patient_nom": "mariem",
+        "patient_email": "mariem.chiboub@esprit.tn",
+        "patient_localisation": "ariana soghra",
+        "sujet": "je veux connaître le type de ma peau",
+        "description": "je veux connaître le type de ma peau",
+        "reponse_ia": "Je suis désolé pour ce désagrément ! Cliquez sur l'onglet « 📝 Réclamation » en haut de cette fenêtre de chat pour envoyer directement votre réclamation à l'administrateur MEDLINK.",
+        "statut": "nouvelle",
+        "created_at": "2026-12-08 00:05:25"
+    }
+]
