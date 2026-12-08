@@ -115,3 +115,26 @@ INSERT IGNORE INTO categories (nom_cat, description) VALUES
   ('Mobilité', 'Fauteuils roulants, béquilles, déambulateurs, cannes.'),
   ('Produits bébé', 'Lait infantile, couches, articles de puériculture.'),
   ('Hygiène', 'Produits d''hygiène et de protection.');
+
+-- Dons d'exemple : insérés uniquement si la table dons est vide (ré-import sans doublons).
+-- Ils sont rattachés au premier compte administrateur (admin@gmail.com sur une base neuve).
+INSERT INTO dons (titre, description, quantite, etat_produit, urgent, localisation, date_publication, date_validation, statut, id_cat, id_user)
+SELECT v.titre, v.description, v.quantite, v.etat, v.urgent, v.localisation,
+       DATE_SUB(NOW(), INTERVAL v.jours DAY),
+       CASE WHEN v.statut = 'en_attente' THEN NULL ELSE DATE_SUB(NOW(), INTERVAL v.jours - 1 DAY) END,
+       v.statut, c.id_cat,
+       (SELECT id FROM users WHERE type = 'admin' ORDER BY id LIMIT 1)
+FROM (
+  SELECT 'Fauteuil roulant pliable' AS titre, 'Fauteuil roulant léger et pliable, freins en bon état, idéal pour une personne âgée.' AS description, 1 AS quantite, 'bon_etat' AS etat, 1 AS urgent, 'Tunis' AS localisation, 'accepte' AS statut, 'Mobilité' AS cat, 150 AS jours
+  UNION ALL SELECT 'Paire de béquilles réglables', 'Béquilles en aluminium réglables en hauteur, utilisées quelques semaines.', 2, 'bon_etat', 0, 'Ariana', 'distribue', 'Mobilité', 120
+  UNION ALL SELECT 'Déambulateur à roulettes', 'Déambulateur 4 roues avec siège et panier, très stable.', 1, 'neuf', 0, 'Sousse', 'en_attente', 'Mobilité', 3
+  UNION ALL SELECT 'Tensiomètre électronique', 'Tensiomètre au bras avec brassard universel et piles neuves.', 1, 'neuf', 0, 'Sfax', 'accepte', 'Matériel médical', 95
+  UNION ALL SELECT 'Lecteur de glycémie + bandelettes', 'Glucomètre avec 2 boîtes de bandelettes non ouvertes (péremption 2027).', 1, 'neuf', 1, 'Monastir', 'en_attente', 'Matériel médical', 2
+  UNION ALL SELECT 'Nébuliseur pour aérosols', 'Nébuliseur compact pour enfant et adulte, masques fournis.', 1, 'bon_etat', 0, 'Nabeul', 'refuse', 'Matériel médical', 70
+  UNION ALL SELECT 'Boîtes de paracétamol 500 mg', 'Boîtes non entamées, date de péremption en 2027.', 6, 'neuf', 0, 'Bizerte', 'accepte', 'Médicaments', 45
+  UNION ALL SELECT 'Lait infantile 1er âge', 'Lot de boîtes de lait infantile non ouvertes.', 4, 'neuf', 1, 'Kairouan', 'en_attente', 'Produits bébé', 1
+  UNION ALL SELECT 'Paquets de couches taille 3', 'Paquets fermés, achetés en trop.', 5, 'neuf', 0, 'Gabès', 'distribue', 'Produits bébé', 30
+  UNION ALL SELECT 'Kit d''hygiène (savon, dentifrice, gel)', 'Kits complets pour personnes hospitalisées.', 10, 'neuf', 0, 'Tunis', 'accepte', 'Hygiène', 12
+) v
+INNER JOIN categories c ON c.nom_cat = v.cat
+WHERE NOT EXISTS (SELECT 1 FROM dons);
