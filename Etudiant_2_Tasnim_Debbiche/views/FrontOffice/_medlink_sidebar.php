@@ -78,9 +78,6 @@ if ($sbUser) {
            data-sb-target="<?= $sbE($p['key']) ?>"
            href="<?= $sbE($p['href']) ?>"><?= $sbE($p['label']) ?></a>
         <?php endforeach; ?>
-        <?php if ($sbUser && $sbUser['type'] === 'admin'): ?>
-        <a class="sidebar-sublink" href="<?= $sbE($sbRoot . '/module-don/admin/') ?>">Administration</a>
-        <?php endif; ?>
       </div>
     </div>
 

@@ -151,9 +151,6 @@ $langOptions = [
                         <?php if ($me): ?>
                         <li><a href="<?= e(url('front', 'don', 'index', ['mine' => 1])) ?>" class="<?= ($pageNow === 'don' && !empty($_GET['mine'])) ? 'current' : '' ?>"><?= e(t('my_dons')) ?></a></li>
                         <?php endif; ?>
-                        <?php if ($me && $me['type'] === 'admin'): ?>
-                        <li><a href="<?= e(url('back', 'don')) ?>"><?= e(t('account_admin')) ?></a></li>
-                        <?php endif; ?>
                     </ul>
                 </li>
 
