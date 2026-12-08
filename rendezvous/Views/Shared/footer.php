@@ -53,8 +53,9 @@
                 Signalez un problème ou une réclamation directement ici. L'administration MEDLINK la recevra aussitôt.
             </p>
             <form id="aiReclamationForm">
-                <input type="text" id="recNom" placeholder="Votre nom complet *" required minlength="3">
-                <input type="email" id="recEmail" placeholder="Votre adresse e-mail *" required>
+<?php $recUser = current_user(); ?>
+                <input type="text" id="recNom" placeholder="Votre nom complet *" required minlength="3" value="<?= htmlspecialchars($recUser ? trim($recUser['first_name'] . ' ' . $recUser['last_name']) : '') ?>">
+                <input type="email" id="recEmail" placeholder="Votre adresse e-mail *" required value="<?= htmlspecialchars($recUser['email'] ?? '') ?>">
                 <input type="text" id="recZone" placeholder="Votre ville / zone (ex: Tunis)">
                 <input type="text" id="recSujet" placeholder="Sujet de la réclamation *" required minlength="3">
                 <textarea id="recDesc" rows="3" placeholder="Décrivez votre problème (min. 10 caractères) *" required minlength="10"></textarea>
@@ -67,6 +68,6 @@
     </div>
 <?php endif; ?>
 
-<script src="Views/assets/js/app.js?v=5"></script>
+<script src="Views/assets/js/app.js?v=6"></script>
 </body>
 </html>

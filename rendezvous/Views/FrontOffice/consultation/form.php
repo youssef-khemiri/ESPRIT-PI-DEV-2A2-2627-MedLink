@@ -74,7 +74,8 @@ $telDefault  = TunisiaHelper::normalizePhone((string)($consultation['patient_tel
 
             <form id="consultationForm"
                   method="POST"
-                  action="<?= $actionUrl ?>"
+                  action="<?= $actionUrl ?>
+<?= csrf_field() ?>"
                   class="med-form"
                   data-exclude-id="<?= $isEdit ? (int)$consultation['id'] : '' ?>"
                   novalidate>

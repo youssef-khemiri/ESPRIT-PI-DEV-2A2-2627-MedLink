@@ -54,7 +54,11 @@ class ConsultationController
         $rolesDispos    = array_filter($roles, static fn($r) => (int) $r['disponible'] === 1);
         $aucunPraticienDispo = (count($medecinsDispos) === 0 && count($rolesDispos) === 0);
 
-        $consultations = $this->consultationModel->getAllWithPraticiens();
+        // « Mes consultations » et calendrier : uniquement les rendez-vous du compte connecté
+        // (l'administrateur voit tous les rendez-vous dans le Back Office)
+        $consultations = $this->consultationModel->getAllWithPraticiens(
+            USERS_APP ? ['user_id' => (int) current_user_id()] : []
+        );
         $specialites   = $this->medecinModel->getSpecialites();
         $localisations = array_values(array_unique(array_merge(
             $this->medecinModel->getLocalisations(),
@@ -92,6 +96,10 @@ class ConsultationController
             $consultation = $this->consultationModel->getById($id);
         }
 
+        if ($consultation && !can_manage_consultation($consultation)) {
+            $consultation = null;       // rendez-vous d'un autre patient : on ne l'affiche pas
+        }
+
         if (!$medecin && !$roleMedical && !$consultation) {
             $_SESSION['flash_error'] = "L'élément demandé est introuvable.";
             header('Location: index.php?space=front&controller=consultation&action=index');
@@ -120,6 +128,7 @@ class ConsultationController
 
         $consultation     = null;
         $isEdit           = false;
+        $this->prefillFromAccount();
         $secretaireConfig = $this->reclamationModel->getSecretaireConfig();
         $activeNav        = 'booking';
         $pageTitle        = 'MEDLINK — Prendre un Rendez-vous';
@@ -144,6 +153,7 @@ class ConsultationController
         }
 
         $data = $validation['data'];
+        $data['user_id'] = current_user_id();      // rendez-vous rattaché au compte connecté
 
         $praticien = $this->resolvePraticien($data['medecin_id'], $data['role_medical_id']);
         if (!$praticien) {
@@ -213,7 +223,7 @@ class ConsultationController
     public function edit(int $id): void
     {
         $consultation = $this->consultationModel->getById($id);
-        if (!$consultation) {
+        if (!$consultation || !can_manage_consultation($consultation)) {
             $_SESSION['flash_error'] = "Rendez-vous introuvable.";
             header('Location: index.php?space=front&controller=consultation&action=index');
             exit;
@@ -252,7 +262,7 @@ class ConsultationController
         }
 
         $existing = $this->consultationModel->getById($id);
-        if (!$existing) {
+        if (!$existing || !can_manage_consultation($existing)) {
             $_SESSION['flash_error'] = "Rendez-vous introuvable.";
             header('Location: index.php?space=front&controller=consultation&action=index');
             exit;
@@ -319,7 +329,7 @@ class ConsultationController
     public function delete(int $id): void
     {
         $existing = $this->consultationModel->getById($id);
-        if (!$existing) {
+        if (!$existing || !can_manage_consultation($existing)) {
             $_SESSION['flash_error'] = "Rendez-vous introuvable.";
         } elseif ($existing['statut'] === 'terminee') {
             $_SESSION['flash_error'] = "Impossible de supprimer une consultation déjà terminée.";
@@ -550,7 +560,6 @@ class ConsultationController
             'errors'       => $errors,
             'field_errors' => $fieldErrors,
             'data'         => [
-                'user_id'              => 1,
                 'medecin_id'           => $medecinId,
                 'role_medical_id'      => $roleMedicalId,
                 'patient_nom'          => $patientNom,
@@ -562,6 +571,24 @@ class ConsultationController
                 'type_consultation'    => $typeConsult,
                 'motif'                => $motif,
             ],
+        ];
+    }
+
+    /**
+     * Nouveau rendez-vous : nom, e-mail et téléphone préremplis avec le compte connecté
+     * (le patient peut les modifier, par exemple pour réserver pour un proche).
+     */
+    private function prefillFromAccount(): void
+    {
+        $u = current_user();
+        if ($u === null || !empty($_SESSION['old_input'])) {
+            return;
+        }
+        $phone = TunisiaHelper::normalizePhone((string) ($u['phone'] ?? ''));
+        $_SESSION['old_input'] = [
+            'patient_nom'       => trim($u['first_name'] . ' ' . $u['last_name']),
+            'patient_email'     => $u['email'],
+            'patient_telephone' => TunisiaHelper::isValidTunisianPhone($phone) ? $phone : '',
         ];
     }
 

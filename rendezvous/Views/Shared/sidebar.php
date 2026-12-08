@@ -3,9 +3,13 @@ $activeSide = $activeSide ?? 'dashboard';
 $activeNav  = $activeNav ?? 'front';
 $isBack     = ($space ?? 'front') === 'back';
 $hasLogoImg = file_exists(__DIR__ . '/../assets/img/logo.png');
-$hasUserModule = is_dir(__DIR__ . '/../../../Etudiant_1_Yasmine_Ben_Miled');
+// Projet Utilisateurs assemblé dans le dossier parent (voir config.php) : liens, compte connecté
+$hasUserModule = USERS_APP;
+$sbUser        = current_user();
+$sbIsAdmin     = !USERS_APP || is_admin();
+$sbPhoto       = user_photo_url($sbUser);
 $homeUrl       = $hasUserModule
-    ? '../Etudiant_2_Tasnim_Debbiche/views/FrontOffice/index.php'
+    ? users_home_url()
     : 'index.php?space=front&controller=consultation&action=index#intro-hero';
 ?>
 <?php if (!$isBack): ?>
@@ -30,14 +34,9 @@ $homeUrl       = $hasUserModule
                 <?php if (!$hasUserModule): ?><small class="coming-tag">À venir</small><?php endif; ?>
             </a>
         </li>
-        <?php if ($hasUserModule): ?>
+        <?php if ($hasUserModule && $sbUser): ?>
         <li>
-            <a href="../Etudiant_1_Yasmine_Ben_Miled/views/FrontOffice/login.php">
-                <span><i class="fa-solid fa-right-to-bracket"></i> Connexion</span>
-            </a>
-        </li>
-        <li>
-            <a href="../Etudiant_1_Yasmine_Ben_Miled/views/FrontOffice/profile.php">
+            <a href="<?= htmlspecialchars(users_profile_url()) ?>">
                 <span><i class="fa-solid fa-user"></i> Mon Profil</span>
             </a>
         </li>
@@ -121,11 +120,34 @@ $homeUrl       = $hasUserModule
             <a href="#" title="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
             <a href="#" title="Google"><i class="fa-brands fa-google"></i></a>
         </div>
+        <?php if ($sbIsAdmin): ?>
         <div class="sidebar-admin-link-wrap">
             <a href="index.php?space=back&controller=medecin&action=dashboard" class="sidebar-text-link">
                 Accès administration
             </a>
         </div>
+        <?php endif; ?>
+        <?php if ($hasUserModule && $sbUser): ?>
+        <div class="sidebar-account">
+            <div class="sidebar-account-info">
+                <?php if ($sbPhoto): ?>
+                    <img class="sidebar-account-avatar" src="<?= htmlspecialchars($sbPhoto) ?>" alt="">
+                <?php else: ?>
+                    <span class="sidebar-account-avatar"><?= htmlspecialchars(mb_strtoupper(mb_substr((string) $sbUser['first_name'], 0, 1))) ?></span>
+                <?php endif; ?>
+                <div>
+                    <span class="sidebar-account-name"><?= htmlspecialchars($sbUser['first_name'] . ' ' . $sbUser['last_name']) ?></span>
+                    <span class="sidebar-account-role"><?= $sbUser['type'] === 'admin' ? 'Administrateur' : 'Connecté' ?></span>
+                </div>
+            </div>
+            <form method="POST" action="<?= htmlspecialchars(logout_url()) ?>" style="margin:0;">
+                <?= csrf_field() ?>
+                <button type="submit" class="sidebar-account-logout">
+                    <i class="fa-solid fa-right-from-bracket"></i> Déconnexion
+                </button>
+            </form>
+        </div>
+        <?php endif; ?>
     </div>
 </aside>
 <?php else: ?>
@@ -173,7 +195,7 @@ $homeUrl       = $hasUserModule
         </li>
         <?php if ($hasUserModule): ?>
         <li>
-            <a href="../Etudiant_3_Mariem_Chiboub/views/BackOffice/index.php">
+            <a href="<?= htmlspecialchars(users_back_url()) ?>">
                 <span><i class="fa-solid fa-users-gear nav-ico"></i> Utilisateurs</span>
                 <i class="fa-solid fa-chevron-right chev"></i>
             </a>

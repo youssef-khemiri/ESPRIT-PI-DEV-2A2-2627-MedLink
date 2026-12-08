@@ -3,14 +3,7 @@
  * Point d'entrée et Routeur unique du module Rendez-vous (MEDLINK)
  */
 
-session_start();
-
-// Si le module gestions-utilisateur est présent, afficher la page de connexion en premier
-if (empty($_SESSION['user_id']) && file_exists(__DIR__ . '/../Etudiant_1_Yasmine_Ben_Miled/views/FrontOffice/login.php')) {
-    header('Location: ../Etudiant_1_Yasmine_Ben_Miled/views/FrontOffice/login.php');
-    exit;
-}
-
+// config.php ouvre la session commune (MEDLINKSESSID) avec le projet Utilisateurs
 require_once __DIR__ . '/config.php';
 
 // Chargement des Services
@@ -34,6 +27,46 @@ $space      = $_GET['space']      ?? 'front';
 $controller = $_GET['controller'] ?? ($space === 'back' ? 'medecin' : 'consultation');
 $action     = $_GET['action']     ?? ($space === 'back' && $controller === 'medecin' ? 'dashboard' : 'index');
 $id         = isset($_GET['id']) ? (int) $_GET['id'] : null;
+
+// ---- Contrôle d'accès (projet Utilisateurs) ----
+// Front Office : compte connecté obligatoire. Back Office : administrateurs uniquement.
+if ($space === 'back') {
+    require_admin();
+} else {
+    require_login();
+}
+
+// ---- Actions qui modifient des données : POST + jeton CSRF obligatoires ----
+$isPost = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
+$postOnly = [
+    'front'        => ['create', 'update', 'delete', 'ai_reclamation'],
+    'medecin'      => ['create', 'update', 'delete', 'toggle_dispo', 'save_instructions', 'test_clara_dispatch', 'update_reclamation'],
+    'role_medical' => ['create', 'update', 'delete', 'toggle_dispo'],
+    'consultation' => ['update_statut'],
+];
+$postKey   = $space === 'back' ? $controller : 'front';
+$needsPost = in_array($action, $postOnly[$postKey] ?? [], true);
+
+if ($isPost && !csrf_valid()) {
+    if ($action === 'ai_chat' || $action === 'ai_reclamation') {
+        header('Content-Type: application/json; charset=utf-8', true, 403);
+        echo json_encode(['ok' => false, 'error' => 'Session expirée : rechargez la page.']);
+        exit;
+    }
+    $_SESSION['flash_error'] = "Session expirée ou formulaire invalide : veuillez réessayer.";
+    header('Location: ' . ($space === 'back'
+        ? 'index.php?space=back&controller=' . rawurlencode($controller) . '&action=index'
+        : 'index.php?space=front&controller=consultation&action=index'));
+    exit;
+}
+if ($needsPost && !$isPost) {
+    // Suppression, changement de disponibilité... jamais par un simple lien
+    $_SESSION['flash_error'] = "Action refusée : elle doit être confirmée depuis son bouton.";
+    header('Location: ' . ($space === 'back'
+        ? 'index.php?space=back&controller=' . rawurlencode($controller) . '&action=index'
+        : 'index.php?space=front&controller=consultation&action=index'));
+    exit;
+}
 
 // Routage Front Office
 if ($space === 'front') {

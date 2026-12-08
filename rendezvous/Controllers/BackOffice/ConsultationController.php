@@ -57,7 +57,8 @@ class ConsultationController
             $_SESSION['flash_error'] = "Impossible de modifier le statut de la consultation #{$id}.";
         }
 
-        $redirect = $_POST['redirect'] ?? 'index.php?space=back&controller=consultation&action=index';
+        // Retour vers une page du module uniquement (pas de redirection vers un autre site)
+        $redirect = safe_redirect_target($_POST['redirect'] ?? null, 'index.php?space=back&controller=consultation&action=index');
         header('Location: ' . $redirect);
         exit;
     }

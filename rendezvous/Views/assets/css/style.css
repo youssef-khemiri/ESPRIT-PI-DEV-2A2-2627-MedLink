@@ -238,6 +238,63 @@ a {
     color: var(--coral);
 }
 
+/* Compte connecté (projet Utilisateurs) */
+.sidebar-account {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.sidebar-account-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.sidebar-account-avatar {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    object-fit: cover;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--coral);
+    color: #FFFFFF;
+    font-weight: 700;
+}
+
+.sidebar-account-name {
+    display: block;
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.sidebar-account-role {
+    display: block;
+    color: #93A0BA;
+    font-size: 11px;
+}
+
+.sidebar-account-logout {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid rgba(255, 90, 78, 0.5);
+    border-radius: 10px;
+    background: transparent;
+    color: #FFFFFF;
+    font-size: 12.5px;
+    cursor: pointer;
+}
+
+.sidebar-account-logout:hover {
+    background: var(--coral);
+    border-color: var(--coral);
+}
+
 /* =========================================
    ZONE CONTENU PRINCIPAL (.fo-main & .module-main)
    ========================================= */

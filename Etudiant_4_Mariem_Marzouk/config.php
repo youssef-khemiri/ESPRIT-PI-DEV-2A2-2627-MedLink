@@ -53,7 +53,7 @@ define('BASE_URL', implode('/', array_map('rawurlencode', explode('/', $relPath)
 class Config
 {
     private const HOST    = '127.0.0.1';
-    private const DB_NAME = 'gestion_utilisateurs';
+    private const DB_NAME = 'medlink_rendezvous';   // base commune avec le module Rendez-vous (rendezvous/)
     private const USER    = 'root';
     private const PASS    = '';
 

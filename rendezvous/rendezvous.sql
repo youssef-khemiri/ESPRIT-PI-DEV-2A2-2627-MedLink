@@ -1,16 +1,42 @@
 -- =========================================================
 -- Module Rendez-vous (MEDLINK) - Script SQL complet
--- STRICTEMENT 3 tables principales :
+-- Base commune avec le projet Utilisateurs (gestions-utilisateur) : medlink_rendezvous
+--   0. users            (table du projet Utilisateurs, identique à son config.php)
 --   1. medecins
 --   2. roles_medicaux
---   3. consultations
+--   3. consultations    (jointures vers medecins, roles_medicaux et users)
+--
+-- Import facultatif dans phpMyAdmin : config.php crée déjà la base et les tables au premier
+-- chargement. Ce script n'efface rien ; il ajoute des praticiens d'exemple si les tables sont vides.
 -- =========================================================
 
-CREATE DATABASE IF NOT EXISTS `medicare_rendezvous`
+CREATE DATABASE IF NOT EXISTS `medlink_rendezvous`
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 
-USE `medicare_rendezvous`;
+USE `medlink_rendezvous`;
+
+-- ---------------------------------------------------------
+-- 0. Table : users (projet Utilisateurs)
+-- ---------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `users` (
+  `id`         INT(11) NOT NULL AUTO_INCREMENT,
+  `first_name` VARCHAR(100) NOT NULL,
+  `last_name`  VARCHAR(100) NOT NULL,
+  `email`      VARCHAR(150) NOT NULL,
+  `age`        INT(11) NOT NULL,
+  `phone`      VARCHAR(20) NULL DEFAULT NULL,
+  `password`   VARCHAR(255) NOT NULL,
+  `type`       ENUM('normal','admin') NOT NULL DEFAULT 'normal',
+  `photo`      VARCHAR(255) NULL DEFAULT NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_users_email` (`email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Compte administrateur par défaut (uniquement s'il n'existe pas encore) : admin@gmail.com / admin
+INSERT IGNORE INTO `users` (first_name, last_name, email, age, password, type)
+VALUES ('Admin', 'MEDLINK', 'admin@gmail.com', 30, 'admin', 'admin');
 
 -- ---------------------------------------------------------
 -- 1. Table : medecins
@@ -64,11 +90,11 @@ CREATE TABLE IF NOT EXISTS `roles_medicaux` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------
--- 3. Table : consultations (jointures vers medecins & roles_medicaux)
+-- 3. Table : consultations (jointures vers medecins, roles_medicaux et users)
 -- ---------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `consultations` (
     `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    `user_id` INT UNSIGNED NULL DEFAULT NULL COMMENT 'Lien vers le module Utilisateurs',
+    `user_id` INT(11) NULL DEFAULT NULL COMMENT 'Compte du projet Utilisateurs qui a pris le rendez-vous',
     `medecin_id` INT UNSIGNED NULL DEFAULT NULL,
     `role_medical_id` INT UNSIGNED NULL DEFAULT NULL,
     `patient_nom` VARCHAR(120) NOT NULL,
@@ -84,10 +110,44 @@ CREATE TABLE IF NOT EXISTS `consultations` (
     `whatsapp_envoye` TINYINT(1) NOT NULL DEFAULT 0,
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    KEY `idx_consultation_user` (`user_id`),
     CONSTRAINT `fk_consultation_medecin`
         FOREIGN KEY (`medecin_id`) REFERENCES `medecins`(`id`)
         ON DELETE SET NULL ON UPDATE CASCADE,
     CONSTRAINT `fk_consultation_role_medical`
         FOREIGN KEY (`role_medical_id`) REFERENCES `roles_medicaux`(`id`)
+        ON DELETE SET NULL ON UPDATE CASCADE,
+    -- Compte supprimé : le rendez-vous reste dans l'historique, sans compte
+    CONSTRAINT `fk_consultation_user`
+        FOREIGN KEY (`user_id`) REFERENCES `users`(`id`)
         ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------
+-- Données d'exemple (fictives), seulement si les tables sont vides
+-- ---------------------------------------------------------
+INSERT INTO `medecins` (nom, prenom, specialite, localisation, adresse_cabinet, telephone, email, disponible, jours_dispo, heure_debut, heure_fin, horaires, tarif, instructions_secretaire)
+SELECT * FROM (
+    SELECT 'Ben Salah' AS nom, 'Amine' AS prenom, 'Médecine générale' AS specialite, 'Tunis' AS localisation,
+           '12 rue de Marseille, Tunis' AS adresse_cabinet, '71000001' AS telephone, 'cabinet.bensalah@example.tn' AS email,
+           1 AS disponible, 'Lun,Mar,Mer,Jeu,Ven' AS jours_dispo, '08:30:00' AS heure_debut, '17:30:00' AS heure_fin,
+           'Lun - Ven : 08:30 - 17:30' AS horaires, 60.00 AS tarif, 'Apporter la carte CNAM et les analyses récentes.' AS instructions_secretaire
+    UNION ALL
+    SELECT 'Trabelsi', 'Sonia', 'Dermatologie', 'Ariana',
+           '5 avenue de la République, Ariana', '71000002', 'cabinet.trabelsi@example.tn',
+           1, 'Lun,Mar,Jeu,Ven', '09:00:00', '16:00:00', 'Lun, Mar, Jeu, Ven : 09:00 - 16:00', 70.00, NULL
+) AS exemples
+WHERE NOT EXISTS (SELECT 1 FROM `medecins`);
+
+INSERT INTO `roles_medicaux` (nom, prenom, role_type, service, localisation, adresse, telephone, email, disponible, jours_dispo, heure_debut, heure_fin, horaires, tarif, instructions_secretaire)
+SELECT * FROM (
+    SELECT 'Gharbi' AS nom, 'Leila' AS prenom, 'Psychologue' AS role_type, 'Psychologie clinique' AS service, 'Tunis' AS localisation,
+           '30 rue Ibn Khaldoun, Tunis' AS adresse, '71000003' AS telephone, 'leila.gharbi@example.tn' AS email,
+           1 AS disponible, 'Lun,Mar,Mer,Jeu,Ven,Sam' AS jours_dispo, '08:00:00' AS heure_debut, '19:00:00' AS heure_fin,
+           'Lun - Sam : 08:00 - 19:00' AS horaires, 50.00 AS tarif, NULL AS instructions_secretaire
+    UNION ALL
+    SELECT 'Mansouri', 'Karim', 'Infirmier', 'Soins à domicile', 'La Marsa',
+           '8 rue du Lac, La Marsa', '71000004', 'karim.mansouri@example.tn',
+           1, 'Lun,Mar,Mer,Jeu,Ven,Sam', '08:00:00', '19:00:00', 'Lun - Sam : 08:00 - 19:00', 35.00, NULL
+) AS exemples
+WHERE NOT EXISTS (SELECT 1 FROM `roles_medicaux`);

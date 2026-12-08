@@ -553,12 +553,10 @@ $totalDispos = count($medecinsDispos) + count($rolesDispos);
                                         <a href="index.php?space=front&controller=consultation&action=edit&id=<?= (int)$c['id'] ?>" class="module-btn module-btn-sm" title="Modifier">
                                             <i class="fa-solid fa-pen"></i>
                                         </a>
-                                        <a href="index.php?space=front&controller=consultation&action=delete&id=<?= (int)$c['id'] ?>"
-                                           class="module-btn module-btn-coral module-btn-sm"
-                                           onclick="return confirm('Confirmer l\'annulation et suppression de ce rendez-vous ?');"
-                                           title="Supprimer">
-                                            <i class="fa-solid fa-trash"></i>
-                                        </a>
+                                        <form method="POST" action="index.php?space=front&controller=consultation&action=delete&id=<?= (int)$c['id'] ?>" style="display:inline;margin:0;" onsubmit="return confirm('Confirmer l\'annulation et suppression de ce rendez-vous ?');">
+                                            <?= csrf_field() ?>
+                                            <button type="submit" class="module-btn module-btn-coral module-btn-sm" title="Supprimer"><i class="fa-solid fa-trash"></i></button>
+                                        </form>
                                     </div>
                                 </td>
                             </tr>

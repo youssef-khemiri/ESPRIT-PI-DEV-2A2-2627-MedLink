@@ -38,7 +38,8 @@ $lngInit = $val('longitude', '10.1815');
             <h3><i class="fa-solid fa-user-nurse"></i> <?= $isEdit ? 'Modifier ' . htmlspecialchars($editRole['prenom'] . ' ' . $editRole['nom']) : 'Ajouter un Rôle Médical' ?></h3>
         </div>
 
-        <form method="POST" action="<?= $formAction ?>" enctype="multipart/form-data" class="bo-form js-validate-praticien" novalidate>
+        <form method="POST" action="<?= $formAction ?>
+<?= csrf_field() ?>" enctype="multipart/form-data" class="bo-form js-validate-praticien" novalidate>
             <div class="form-row">
                 <div>
                     <label>Nom *</label>
@@ -226,11 +227,14 @@ $lngInit = $val('longitude', '10.1815');
                                     <small><?= htmlspecialchars(TunisiaHelper::formatDisplayPhone($r['telephone'])) ?></small>
                                 </td>
                                 <td>
-                                    <a href="index.php?space=back&controller=role_medical&action=toggle_dispo&id=<?= (int)$r['id'] ?>" title="Cliquer pour basculer Disponible/Indisponible">
+                                    <form method="POST" action="index.php?space=back&controller=role_medical&action=toggle_dispo&id=<?= (int)$r['id'] ?>" style="display:inline;margin:0;">
+                                        <?= csrf_field() ?>
+                                        <button type="submit" title="Cliquer pour basculer Disponible/Indisponible" style="background:none;border:0;padding:0;cursor:pointer;">
                                         <span class="bo-pill <?= (int)$r['disponible'] === 1 ? 'ok' : 'err' ?>">
                                             <?= (int)$r['disponible'] === 1 ? 'Disponible' : 'Indisponible' ?>
                                         </span>
-                                    </a>
+                                        </button>
+                                    </form>
                                     <div style="font-size:11px;color:var(--bo-muted);margin-top:4px;line-height:1.35;">
                                         <strong>Dispo à partir de <?= htmlspecialchars($hDebut) ?></strong> à <?= htmlspecialchars($hFin) ?><br>
                                         <?= htmlspecialchars($jours) ?>
@@ -241,12 +245,10 @@ $lngInit = $val('longitude', '10.1815');
                                         <a href="index.php?space=back&controller=role_medical&action=index&edit_id=<?= (int)$r['id'] ?>" class="bo-btn bo-btn-sm" title="Modifier">
                                             <i class="fa-solid fa-pen"></i>
                                         </a>
-                                        <a href="index.php?space=back&controller=role_medical&action=delete&id=<?= (int)$r['id'] ?>"
-                                           class="bo-btn bo-btn-coral bo-btn-sm"
-                                           onclick="return confirm('Supprimer ce rôle médical ?');"
-                                           title="Supprimer">
-                                            <i class="fa-solid fa-trash"></i>
-                                        </a>
+                                        <form method="POST" action="index.php?space=back&controller=role_medical&action=delete&id=<?= (int)$r['id'] ?>" style="display:inline;margin:0;" onsubmit="return confirm('Supprimer ce rôle médical ?');">
+                                            <?= csrf_field() ?>
+                                            <button type="submit" class="bo-btn bo-btn-coral bo-btn-sm" title="Supprimer"><i class="fa-solid fa-trash"></i></button>
+                                        </form>
                                     </div>
                                 </td>
                             </tr>

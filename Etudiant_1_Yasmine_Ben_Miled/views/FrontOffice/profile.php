@@ -19,7 +19,7 @@ $modules = [
     ['title' => 'Dons', 'icon' => 'fas fa-hand-holding-heart', 'href' => 'dons.php'],
     ['title' => 'Santé mentale', 'icon' => 'fas fa-brain', 'href' => 'sante-mentale.php'],
     ['title' => "Demande d'assistance", 'icon' => 'fas fa-life-ring', 'href' => 'assistance.php'],
-    ['title' => 'Rendez-vous', 'icon' => 'fas fa-calendar-check', 'href' => 'rendez-vous.php'],
+    ['title' => 'Rendez-vous', 'icon' => 'fas fa-calendar-check', 'href' => BASE_URL . '/rendezvous/index.php', 'ready' => true],
 ];
 ?>
 <!DOCTYPE html>
@@ -48,7 +48,7 @@ $modules = [
       <?php foreach ($modules as $mod): ?>
       <a class="sidebar-link" href="<?= $h($mod['href']) ?>">
         <span class="sidebar-link-main"><i class="<?= $h($mod['icon']) ?>"></i><span><?= $h($mod['title']) ?></span></span>
-        <span class="badge-soon">À venir</span>
+        <?php if (empty($mod['ready'])): ?><span class="badge-soon">À venir</span><?php endif; ?>
       </a>
       <?php endforeach; ?>
       <a class="sidebar-link active" href="<?= UserController::profileUrl() ?>">

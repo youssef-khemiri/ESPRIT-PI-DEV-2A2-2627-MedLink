@@ -152,6 +152,7 @@ $donutValues = [
     </div>
 
     <form method="POST" action="index.php?space=back&controller=medecin&action=save_instructions" class="bo-form">
+<?= csrf_field() ?>
         <div class="form-row">
             <div>
                 <label>Nom de la Secrétaire *</label>
@@ -223,6 +224,7 @@ $donutValues = [
 
     <!-- TESTEUR DIRECT WHATSAPP -->
     <form method="POST" action="index.php?space=back&controller=medecin&action=test_clara_dispatch" class="bo-form" style="background:#F8F7F3;padding:16px;border-radius:12px;border:1px solid #E6E1D7;">
+<?= csrf_field() ?>
         <h4 style="font-size:14px;margin-bottom:8px;"><i class="fa-brands fa-whatsapp" style="color:#16A34A;"></i> Tester l'envoi automatique WhatsApp maintenant</h4>
         <div class="form-row" style="align-items:end;margin-bottom:0;">
             <div>
@@ -327,7 +329,8 @@ $donutValues = [
                                 </span>
                             </td>
                             <td>
-                                <form method="POST" action="index.php?space=back&controller=consultation&action=update_statut&id=<?= (int)$c['id'] ?>" style="display:flex;gap:6px;">
+                                <form method="POST" action="index.php?space=back&controller=consultation&action=update_statut&id=<?= (int)$c['id'] ?>
+<?= csrf_field() ?>" style="display:flex;gap:6px;">
                                     <input type="hidden" name="redirect" value="index.php?space=back&controller=medecin&action=dashboard">
                                     <select name="statut" style="padding:5px 8px;border:1px solid #D8DFE0;border-radius:7px;font-size:12px;">
                                         <?php foreach (['en_attente' => 'En attente', 'confirmee' => 'Confirmée', 'terminee' => 'Terminée', 'annulee' => 'Annulée'] as $k => $lbl): ?>
@@ -381,7 +384,8 @@ $donutValues = [
                             </td>
                             <td><small><?= nl2br(htmlspecialchars($rec['reponse_ia'] ?? '')) ?></small></td>
                             <td>
-                                <form method="POST" action="index.php?space=back&controller=medecin&action=update_reclamation&id=<?= (int)$rec['id'] ?>" style="display:flex;gap:6px;">
+                                <form method="POST" action="index.php?space=back&controller=medecin&action=update_reclamation&id=<?= (int)$rec['id'] ?>
+<?= csrf_field() ?>" style="display:flex;gap:6px;">
                                     <select name="statut" style="padding:5px 8px;border:1px solid #D8DFE0;border-radius:7px;font-size:12px;">
                                         <option value="nouvelle" <?= ($rec['statut'] ?? '') === 'nouvelle' ? 'selected' : '' ?>>Nouvelle</option>
                                         <option value="en_cours" <?= ($rec['statut'] ?? '') === 'en_cours' ? 'selected' : '' ?>>En cours</option>

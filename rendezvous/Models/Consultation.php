@@ -32,13 +32,23 @@ class Consultation
                     r.adresse AS role_adresse,
                     r.telephone AS role_telephone,
                     r.email AS role_email,
-                    r.photo AS role_photo
+                    r.photo AS role_photo,
+                    u.first_name AS user_first_name,
+                    u.last_name AS user_last_name,
+                    u.email AS user_email
                 FROM consultations c
                 LEFT JOIN medecins m ON c.medecin_id = m.id
                 LEFT JOIN roles_medicaux r ON c.role_medical_id = r.id
+                LEFT JOIN users u ON c.user_id = u.id
                 WHERE 1=1";
 
         $params = [];
+
+        // Rendez-vous d'un seul compte (« Mes consultations » du Front Office)
+        if (array_key_exists('user_id', $filters)) {
+            $sql .= " AND c.user_id = :user_id";
+            $params[':user_id'] = (int) $filters['user_id'];
+        }
 
         if (!empty($filters['type_consultation'])) {
             $sql .= " AND c.type_consultation = :type_consultation";
@@ -177,7 +187,7 @@ class Consultation
 
         $stmt = $this->db->prepare($sql);
         $stmt->execute([
-            ':user_id'              => $data['user_id'] ?? 1,
+            ':user_id'              => $data['user_id'] ?? null,   // compte du projet Utilisateurs
             ':medecin_id'           => $data['medecin_id'],
             ':role_medical_id'      => $data['role_medical_id'],
             ':patient_nom'          => $data['patient_nom'],

@@ -1,8 +1,9 @@
 -- Template Projet Web — base de données (import manuel optionnel via phpMyAdmin)
 -- NB : config.php crée déjà automatiquement cette base et cette table au premier chargement.
 
-CREATE DATABASE IF NOT EXISTS `gestion_utilisateurs` CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
-USE `gestion_utilisateurs`;
+-- Base commune avec le module Rendez-vous (rendezvous/rendezvous.sql crée les tables du module)
+CREATE DATABASE IF NOT EXISTS `medlink_rendezvous` CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+USE `medlink_rendezvous`;
 
 CREATE TABLE IF NOT EXISTS `users` (
   `id`         INT(11) NOT NULL AUTO_INCREMENT,

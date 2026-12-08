@@ -43,7 +43,8 @@ $modules = [
         'title' => 'Rendez-vous',
         'icon'  => 'fas fa-calendar-check',
         'desc'  => 'Prenez rendez-vous en ligne avec nos professionnels de santé et consultez votre planning.',
-        'href'  => 'rendez-vous.php',
+        'href'  => BASE_URL . '/rendezvous/index.php',   // module Rendez-vous (dossier rendezvous/)
+        'ready' => true,
     ],
 ];
 ?>
@@ -73,7 +74,7 @@ $modules = [
       <?php foreach ($modules as $mod): ?>
       <a class="sidebar-link" href="<?= $h($mod['href']) ?>">
         <span class="sidebar-link-main"><i class="<?= $h($mod['icon']) ?>"></i><span><?= $h($mod['title']) ?></span></span>
-        <span class="badge-soon">À venir</span>
+        <?php if (empty($mod['ready'])): ?><span class="badge-soon">À venir</span><?php endif; ?>
       </a>
       <?php endforeach; ?>
       <a class="sidebar-link" href="<?= UserController::profileUrl() ?>">
@@ -122,7 +123,7 @@ $modules = [
           <p>Accédez à l'ensemble de nos modules de santé : nutrition, marketplace, dons, santé mentale, assistance et prise de rendez-vous.</p>
         </div>
         <div class="apple-welcome-actions">
-          <a class="module-btn module-btn-coral" href="rendez-vous.php"><i class="fas fa-calendar-check"></i> Prendre rendez-vous</a>
+          <a class="module-btn module-btn-coral" href="<?= BASE_URL ?>/rendezvous/index.php?space=front&amp;controller=consultation&amp;action=form"><i class="fas fa-calendar-check"></i> Prendre rendez-vous</a>
           <a class="module-btn module-btn-light" href="<?= UserController::profileUrl() ?>"><i class="fas fa-user"></i> Mon profil</a>
         </div>
       </section>

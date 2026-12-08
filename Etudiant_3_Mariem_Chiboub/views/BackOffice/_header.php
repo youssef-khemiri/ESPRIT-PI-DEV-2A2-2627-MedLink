@@ -46,6 +46,11 @@ $currentScript = basename($_SERVER['SCRIPT_NAME'] ?? 'index.php');
       <span class="bo-nav-link-main"><i class="fas fa-user-plus nav-ico"></i><span>Ajouter un compte</span></span>
       <i class="fas fa-chevron-right" style="font-size:10px;"></i>
     </a>
+    <!-- Back Office du module Rendez-vous (dossier rendezvous/) : médecins, rôles médicaux, consultations -->
+    <a class="bo-nav-link" href="<?= BASE_URL ?>/rendezvous/index.php?space=back&amp;controller=medecin&amp;action=dashboard">
+      <span class="bo-nav-link-main"><i class="fas fa-calendar-check nav-ico"></i><span>Rendez-vous</span></span>
+      <i class="fas fa-chevron-right" style="font-size:10px;"></i>
+    </a>
     <a class="bo-nav-link" href="<?= UserController::profileUrl() ?>">
       <span class="bo-nav-link-main"><i class="fas fa-id-badge nav-ico"></i><span>Mon profil</span></span>
       <i class="fas fa-chevron-right" style="font-size:10px;"></i>

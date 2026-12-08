@@ -1,3 +1,9 @@
+// Jeton CSRF de la session (balise <meta name="csrf-token"> de Views/Shared/header.php)
+function csrfToken() {
+    const m = document.querySelector('meta[name="csrf-token"]');
+    return m ? m.getAttribute('content') : '';
+}
+
 /**
  * Scripts JS — MEDLINK Module Rendez-vous
  * - Intro Hero Carousel (style Marzouk)
@@ -630,7 +636,7 @@ function initChatbotAndReclamations() {
             try {
                 const res = await fetch('index.php?space=front&controller=consultation&action=ai_chat', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken() },
                     body: JSON.stringify({ message: text, localisation: zoneInput, history: chatHistory })
                 });
                 const json = await res.json();
@@ -657,7 +663,7 @@ function initChatbotAndReclamations() {
             try {
                 const res = await fetch('index.php?space=front&controller=consultation&action=ai_reclamation', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken() },
                     body: JSON.stringify(payload)
                 });
                 const json = await res.json();

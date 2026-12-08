@@ -81,7 +81,12 @@ unset($_SESSION['flash_success'], $_SESSION['flash_error']);
                             <td><strong>#<?= (int)$c['id'] ?></strong></td>
                             <td>
                                 <strong><?= htmlspecialchars($c['patient_nom']) ?></strong><br>
-                                <small><?= htmlspecialchars(TunisiaHelper::formatDisplayPhone($c['patient_telephone'])) ?> · <?= htmlspecialchars($c['patient_email']) ?></small>
+                                <small><?= htmlspecialchars(TunisiaHelper::formatDisplayPhone($c['patient_telephone'])) ?> · <?= htmlspecialchars($c['patient_email']) ?></small><br>
+                                <?php if (!empty($c['user_email'])): ?>
+                                    <small title="Compte MEDLINK qui a pris le rendez-vous"><i class="fa-regular fa-circle-user"></i> <?= htmlspecialchars(trim($c['user_first_name'] . ' ' . $c['user_last_name'])) ?> (<?= htmlspecialchars($c['user_email']) ?>)</small>
+                                <?php else: ?>
+                                    <small style="color:var(--bo-muted);"><i class="fa-regular fa-circle-user"></i> Sans compte</small>
+                                <?php endif; ?>
                             </td>
                             <td><?= htmlspecialchars($c['patient_localisation']) ?></td>
                             <td>
@@ -103,7 +108,8 @@ unset($_SESSION['flash_success'], $_SESSION['flash_error']);
                                 </span>
                             </td>
                             <td>
-                                <form method="POST" action="index.php?space=back&controller=consultation&action=update_statut&id=<?= (int)$c['id'] ?>" style="display:flex;gap:5px;">
+                                <form method="POST" action="index.php?space=back&controller=consultation&action=update_statut&id=<?= (int)$c['id'] ?>
+<?= csrf_field() ?>" style="display:flex;gap:5px;">
                                     <input type="hidden" name="redirect" value="index.php?space=back&controller=consultation&action=index">
                                     <select name="statut" style="padding:5px;border:1px solid #D8DFE0;border-radius:7px;font-size:12px;">
                                         <?php foreach (['en_attente' => 'En attente', 'confirmee' => 'Confirmée', 'terminee' => 'Terminée', 'annulee' => 'Annulée'] as $k => $lbl): ?>

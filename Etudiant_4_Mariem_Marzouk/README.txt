@@ -27,7 +27,7 @@ Sécurité des sessions (config.php)
 Base de données
 - Connexion PDO avec gestion des exceptions (try/catch) et mode d'erreur ERRMODE_EXCEPTION ;
   requêtes préparées dans le contrôleur (protection contre l'injection SQL).
-- Base : gestion_utilisateurs. Si elle n'existe pas (erreur 1049), Config la crée ; la table
+- Base : medlink_rendezvous (commune avec le module Rendez-vous, dossier rendezvous/). Si elle n'existe pas (erreur 1049), Config la crée ; la table
   `users` est créée si elle est absente (CREATE TABLE IF NOT EXISTS).
 - Table users : id (clé primaire, auto-incrément), first_name, last_name, email (unique),
   age, phone (facultatif), password, type (ENUM 'normal' / 'admin', défaut 'normal'),
