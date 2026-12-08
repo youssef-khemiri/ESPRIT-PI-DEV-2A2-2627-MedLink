@@ -1,0 +1,60 @@
+<?php
+/**
+ * Configuration de la base de données (Singleton PDO) & Paramètres globaux
+ * Module : Rendez-vous & Praticiens (MEDLINK)
+ */
+
+define('DB_HOST', 'localhost');
+define('DB_NAME', 'medicare_rendezvous');
+define('DB_USER', 'root');
+define('DB_PASS', '');
+define('DB_CHARSET', 'utf8mb4');
+
+// Clé API Gemini optionnelle par défaut (peut aussi être définie depuis le Back Office)
+define('GEMINI_API_KEY', getenv('GEMINI_API_KEY') ?: '');
+
+// Dossier de stockage local (configurations Clara & réclamations IA sans tables supplémentaires)
+define('STORAGE_DIR', __DIR__ . '/storage');
+
+// URL de base automatique du module (fonctionne dans htdocs/rendezvous ou sous-dossier)
+$scriptDir = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '')), '/');
+define('BASE_URL', $scriptDir === '' ? '' : $scriptDir);
+
+class Database
+{
+    private static ?PDO $instance = null;
+
+    private function __construct() {}
+
+    public static function getConnection(): PDO
+    {
+        if (self::$instance === null) {
+            $dsn = sprintf(
+                'mysql:host=%s;dbname=%s;charset=%s',
+                DB_HOST,
+                DB_NAME,
+                DB_CHARSET
+            );
+
+            $options = [
+                PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                PDO::ATTR_EMULATE_PREPARES   => false,
+            ];
+
+            try {
+                self::$instance = new PDO($dsn, DB_USER, DB_PASS, $options);
+            } catch (PDOException $e) {
+                die(
+                    '<div style="font-family:sans-serif;max-width:650px;margin:40px auto;padding:24px;border-left:4px solid #FF5A4E;background:#FFF5F4;color:#141B2D;border-radius:10px;">'
+                    . '<h2 style="margin-top:0;color:#FF5A4E;">Erreur de connexion à la base de données</h2>'
+                    . '<p>Vérifiez que MySQL est démarré et que vous avez importé <code>rendezvous.sql</code> dans phpMyAdmin (base <strong>' . htmlspecialchars(DB_NAME) . '</strong>).</p>'
+                    . '<p><small>Détail technique : ' . htmlspecialchars($e->getMessage()) . '</small></p>'
+                    . '</div>'
+                );
+            }
+        }
+
+        return self::$instance;
+    }
+}

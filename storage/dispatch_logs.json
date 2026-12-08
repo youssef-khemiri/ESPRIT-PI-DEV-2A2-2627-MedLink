@@ -1,0 +1,119 @@
+[
+    {
+        "created_at": "2026-12-08 01:27:01",
+        "rdv_id": 6,
+        "praticien": "Mme Rim SAYADI (Psychologue)",
+        "phone": "21695711733",
+        "patient": "khadija aarfa",
+        "wa_sent": false,
+        "wa_msg": "Échec UltraMsg (Your instance has been Stopped due to non-payment. you can activate this instance by extending your subscription. Payment information updates every 5 minutes.)."
+    },
+    {
+        "created_at": "2026-12-08 00:37:53",
+        "rdv_id": 5,
+        "praticien": "Dr Khaoula Hajlaoui (Dermatologie)",
+        "phone": "21695711733",
+        "patient": "mariem chiboub",
+        "wa_sent": false,
+        "wa_msg": "Échec UltraMsg (Your instance has been Stopped due to non-payment. you can activate this instance by extending your subscription. Payment information updates every 5 minutes.)."
+    },
+    {
+        "created_at": "2026-12-08 00:37:04",
+        "rdv_id": 0,
+        "praticien": "Test Back Office",
+        "phone": "21627785281",
+        "patient": "Admin Test",
+        "wa_sent": false,
+        "wa_msg": "Échec UltraMsg (Your instance has been Stopped due to non-payment. you can activate this instance by extending your subscription. Payment information updates every 5 minutes.)."
+    },
+    {
+        "created_at": "2026-12-08 00:31:54",
+        "rdv_id": 0,
+        "praticien": "Test Back Office",
+        "phone": "21627785281",
+        "patient": "Admin Test",
+        "wa_sent": false,
+        "wa_msg": "Échec UltraMsg (Your instance has been Stopped due to non-payment. you can activate this instance by extending your subscription. Payment information updates every 5 minutes.)."
+    },
+    {
+        "created_at": "2026-12-08 00:31:11",
+        "rdv_id": 0,
+        "praticien": "Test Back Office",
+        "phone": "21627785281",
+        "patient": "Admin Test",
+        "wa_sent": false,
+        "wa_msg": "Aucune passerelle WhatsApp expéditrice connectée dans Back Office > Config Clara (le message destiné au +21627785281 est enregistré en base)."
+    },
+    {
+        "created_at": "2026-12-08 00:30:32",
+        "rdv_id": 0,
+        "praticien": "Test Back Office",
+        "phone": "21627785281",
+        "patient": "Admin Test",
+        "wa_sent": false,
+        "wa_msg": "Aucune passerelle WhatsApp expéditrice connectée dans Back Office > Config Clara (le message destiné au +21627785281 est enregistré en base)."
+    },
+    {
+        "created_at": "2026-12-08 00:16:34",
+        "rdv_id": 0,
+        "praticien": "Test Back Office",
+        "phone": "21695711733",
+        "patient": "Admin Test",
+        "wa_sent": false,
+        "wa_msg": "Aucune passerelle WhatsApp expéditrice connectée dans Back Office > Config Clara (le message destiné au +21695711733 est enregistré en base)."
+    },
+    {
+        "created_at": "2026-12-08 00:11:37",
+        "rdv_id": 4,
+        "praticien": "Dr Khaoula Hajlaoui (Dermatologie)",
+        "phone": "21695711733",
+        "patient": "mariem chiboub",
+        "wa_sent": false,
+        "wa_msg": "Aucune passerelle WhatsApp expéditrice connectée dans Back Office > Config Clara (le message destiné au +21695711733 est enregistré en base)."
+    },
+    {
+        "created_at": "2026-12-08 00:09:45",
+        "rdv_id": 0,
+        "praticien": "Test Back Office",
+        "phone": "21695711733",
+        "patient": "Admin Test",
+        "wa_sent": false,
+        "wa_msg": "Aucune passerelle WhatsApp expéditrice connectée dans Back Office > Config Clara (le message destiné au +21695711733 est enregistré en base)."
+    },
+    {
+        "created_at": "2026-12-07 23:42:07",
+        "rdv_id": 0,
+        "praticien": "Test Back Office",
+        "praticien_email": "mariemchiboub2007@gmail.com",
+        "phone": "21695711733",
+        "patient": "Admin Test",
+        "email_sent": false,
+        "email_msg": "E-mail prêt pour mariemchiboub2007@gmail.com (activez le SMTP avec votre e-mail et mot de passe d'application dans Back Office > Config Clara).",
+        "wa_sent": false,
+        "wa_msg": "Mode WhatsApp Web (wa.me) actif : cliquez sur le bouton WhatsApp ou configurez une API (UltraMsg \/ Green-API \/ Meta \/ CallMeBot) en Back Office pour un envoi 100% silencieux."
+    },
+    {
+        "created_at": "2026-12-07 23:40:42",
+        "rdv_id": 0,
+        "praticien": "Test Back Office",
+        "praticien_email": "mariemchiboub2007@gmail.com",
+        "phone": "21695711733",
+        "patient": "Admin Test",
+        "email_sent": false,
+        "email_msg": "E-mail prêt pour mariemchiboub2007@gmail.com (activez le SMTP avec votre e-mail et mot de passe d'application dans Back Office > Config Clara).",
+        "wa_sent": false,
+        "wa_msg": "Mode WhatsApp Web (wa.me) actif : cliquez sur le bouton WhatsApp ou configurez une API (UltraMsg \/ Green-API \/ Meta \/ CallMeBot) en Back Office pour un envoi 100% silencieux."
+    },
+    {
+        "created_at": "2026-12-07 23:35:53",
+        "rdv_id": 3,
+        "praticien": "Dr Khaoula Hajlaoui (Dermatologie)",
+        "praticien_email": "mariemchiboub2007@gmail.com",
+        "phone": "21695711733",
+        "patient": "mariem chiboub",
+        "email_sent": false,
+        "email_msg": "E-mail prêt pour mariemchiboub2007@gmail.com (activez le SMTP avec votre e-mail et mot de passe d'application dans Back Office > Config Clara).",
+        "wa_sent": false,
+        "wa_msg": "Mode WhatsApp Web (wa.me) actif : cliquez sur le bouton WhatsApp ou configurez une API (UltraMsg \/ Green-API \/ Meta \/ CallMeBot) en Back Office pour un envoi 100% silencieux."
+    }
+]

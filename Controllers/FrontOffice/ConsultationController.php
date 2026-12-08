@@ -1,0 +1,671 @@
+<?php
+
+namespace FrontOffice;
+
+use ClaraMessenger;
+use Consultation;
+use GeminiAssistant;
+use Medecin;
+use Reclamation;
+use RoleMedical;
+use TunisiaHelper;
+
+class ConsultationController
+{
+    private Medecin $medecinModel;
+    private RoleMedical $roleModel;
+    private Consultation $consultationModel;
+    private Reclamation $reclamationModel;
+
+    public function __construct()
+    {
+        $this->medecinModel      = new Medecin();
+        $this->roleModel         = new RoleMedical();
+        $this->consultationModel = new Consultation();
+        $this->reclamationModel  = new Reclamation();
+    }
+
+    public function index(): void
+    {
+        $localisation   = trim($_GET['localisation'] ?? '');
+        $specialite     = trim($_GET['specialite'] ?? '');
+        $categorie      = $_GET['categorie'] ?? 'tous';
+        $roleType       = trim($_GET['role_type'] ?? '');
+        $dispoOnly      = $_GET['disponible'] ?? '';
+        $heureSouhaitee = trim($_GET['heure_souhaitee'] ?? '');
+
+        $medecinFilters = [
+            'localisation'    => $localisation,
+            'specialite'      => $specialite,
+            'disponible'      => $dispoOnly,
+            'heure_souhaitee' => $heureSouhaitee,
+        ];
+        $roleFilters = [
+            'localisation'    => $localisation,
+            'role_type'       => $roleType,
+            'disponible'      => $dispoOnly,
+            'heure_souhaitee' => $heureSouhaitee,
+        ];
+
+        $medecins = ($categorie === 'roles') ? [] : $this->medecinModel->getAll($medecinFilters);
+        $roles    = ($categorie === 'medecins') ? [] : $this->roleModel->getAll($roleFilters);
+
+        $medecinsDispos = array_filter($medecins, static fn($m) => (int) $m['disponible'] === 1);
+        $rolesDispos    = array_filter($roles, static fn($r) => (int) $r['disponible'] === 1);
+        $aucunPraticienDispo = (count($medecinsDispos) === 0 && count($rolesDispos) === 0);
+
+        $consultations = $this->consultationModel->getAllWithPraticiens();
+        $specialites   = $this->medecinModel->getSpecialites();
+        $localisations = array_values(array_unique(array_merge(
+            $this->medecinModel->getLocalisations(),
+            $this->roleModel->getLocalisations()
+        )));
+        sort($localisations);
+
+        // Marqueurs GPS pour la carte interactive Leaflet
+        $mapMarkers = $this->buildMapMarkers($medecins, $roles);
+
+        // Événements pour le calendrier interactif FullCalendar
+        $calendarEvents = $this->buildCalendarEvents($consultations);
+
+        $secretaireConfig = $this->reclamationModel->getSecretaireConfig();
+
+        $activeNav = 'front';
+        $pageTitle = 'MEDLINK — Rendez-vous, Praticiens, Carte & Calendrier';
+
+        require __DIR__ . '/../../Views/FrontOffice/consultation/index.php';
+    }
+
+    public function show(int $id): void
+    {
+        $type = $_GET['type'] ?? 'consultation';
+
+        $medecin      = null;
+        $roleMedical  = null;
+        $consultation = null;
+
+        if ($type === 'medecin') {
+            $medecin = $this->medecinModel->getById($id);
+        } elseif ($type === 'role') {
+            $roleMedical = $this->roleModel->getById($id);
+        } else {
+            $consultation = $this->consultationModel->getById($id);
+        }
+
+        if (!$medecin && !$roleMedical && !$consultation) {
+            $_SESSION['flash_error'] = "L'élément demandé est introuvable.";
+            header('Location: index.php?space=front&controller=consultation&action=index');
+            exit;
+        }
+
+        $secretaireConfig = $this->reclamationModel->getSecretaireConfig();
+        $activeNav        = 'front';
+        $pageTitle        = 'MEDLINK — Fiche détaillée';
+
+        require __DIR__ . '/../../Views/FrontOffice/consultation/details.php';
+    }
+
+    public function form(): void
+    {
+        $medecins    = $this->medecinModel->getAll(['disponible' => 1]);
+        $allMedecins = $this->medecinModel->getAll();
+        $roles       = $this->roleModel->getAll(['disponible' => 1]);
+        $allRoles    = $this->roleModel->getAll();
+
+        $selectedMedecinId = isset($_GET['medecin_id']) ? (int) $_GET['medecin_id'] : null;
+        $selectedRoleId    = isset($_GET['role_medical_id']) ? (int) $_GET['role_medical_id'] : null;
+        $selectedMode      = $_GET['mode'] ?? 'presentiel';
+        $selectedDate      = $_GET['date'] ?? '';
+        $patientZone       = trim($_GET['zone'] ?? '');
+
+        $consultation     = null;
+        $isEdit           = false;
+        $secretaireConfig = $this->reclamationModel->getSecretaireConfig();
+        $activeNav        = 'booking';
+        $pageTitle        = 'MEDLINK — Prendre un Rendez-vous';
+
+        require __DIR__ . '/../../Views/FrontOffice/consultation/form.php';
+    }
+
+    public function create(): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: index.php?space=front&controller=consultation&action=form');
+            exit;
+        }
+
+        $validation = $this->validateConsultationInput($_POST);
+        if (!empty($validation['errors'])) {
+            $_SESSION['flash_error']  = implode('<br>', $validation['errors']);
+            $_SESSION['field_errors'] = $validation['field_errors'];
+            $_SESSION['old_input']    = $_POST;
+            header('Location: index.php?space=front&controller=consultation&action=form');
+            exit;
+        }
+
+        $data = $validation['data'];
+
+        $praticien = $this->resolvePraticien($data['medecin_id'], $data['role_medical_id']);
+        if (!$praticien) {
+            $_SESSION['flash_error'] = "Le praticien sélectionné est actuellement indisponible ou introuvable. Veuillez en choisir un autre ou consulter MediBot.";
+            $_SESSION['old_input']   = $_POST;
+            header('Location: index.php?space=front&controller=consultation&action=form');
+            exit;
+        }
+
+        // Vérification plage horaire du praticien
+        $hRdv   = substr($data['heure_rdv'], 0, 5);
+        $hDebut = substr($praticien['heure_debut'] ?? '08:00', 0, 5);
+        $hFin   = substr($praticien['heure_fin'] ?? '20:00', 0, 5);
+        if ($hRdv < $hDebut || $hRdv > $hFin) {
+            $_SESSION['flash_error']  = "L'horaire choisi ({$hRdv}) est en dehors des heures de disponibilité de {$praticien['display_name']} ({$hDebut} – {$hFin}).";
+            $_SESSION['field_errors'] = ['heure_rdv' => "Choisissez un créneau entre {$hDebut} et {$hFin}."];
+            $_SESSION['old_input']    = $_POST;
+            header('Location: index.php?space=front&controller=consultation&action=form');
+            exit;
+        }
+
+        if ($this->consultationModel->hasConflict($data['medecin_id'], $data['role_medical_id'], $data['date_rdv'], $data['heure_rdv'])) {
+            $_SESSION['flash_error']  = "Ce créneau ({$hRdv} le {$data['date_rdv']}) est déjà réservé pour ce praticien. Sélectionnez un créneau libre.";
+            $_SESSION['field_errors'] = ['heure_rdv' => "Créneau déjà occupé."];
+            $_SESSION['old_input']    = $_POST;
+            header('Location: index.php?space=front&controller=consultation&action=form');
+            exit;
+        }
+
+        $secretaireConfig = $this->reclamationModel->getSecretaireConfig();
+        $dispatch         = ClaraMessenger::dispatch($data, $praticien, $secretaireConfig, false);
+
+        $data['whatsapp_message'] = $dispatch['message'];
+        $data['whatsapp_envoye']  = !empty($dispatch['whatsapp_api_sent']) ? 1 : 0;
+        $data['statut']           = 'en_attente';
+
+        $newId = $this->consultationModel->create($data);
+
+        $this->reclamationModel->logDispatch([
+            'rdv_id'    => $newId,
+            'praticien' => $praticien['display_name'],
+            'phone'     => $dispatch['phone'],
+            'patient'   => $data['patient_nom'],
+            'wa_sent'   => $dispatch['whatsapp_api_sent'],
+            'wa_msg'    => $dispatch['whatsapp_api_msg'],
+        ]);
+
+        $_SESSION['flash_success'] = !empty($dispatch['whatsapp_api_sent'])
+            ? "Rendez-vous #{$newId} confirmé ! Clara a envoyé automatiquement le message WhatsApp à {$praticien['display_name']} (+{$dispatch['phone']})."
+            : "Rendez-vous #{$newId} confirmé ! Le message WhatsApp de Clara pour {$praticien['display_name']} (+{$dispatch['phone']}) a été préparé.";
+
+        $_SESSION['whatsapp_dispatch'] = [
+            'id'                => $newId,
+            'phone'             => $dispatch['phone'],
+            'praticien'         => $praticien['display_name'],
+            'message'           => $dispatch['message'],
+            'mode'              => $data['type_consultation'],
+            'whatsapp_provider' => $dispatch['whatsapp_provider'] ?? 'none',
+            'whatsapp_api_sent' => $dispatch['whatsapp_api_sent'],
+            'whatsapp_api_msg'  => $dispatch['whatsapp_api_msg'],
+        ];
+
+        header('Location: index.php?space=front&controller=consultation&action=index#mes-rendez-vous');
+        exit;
+    }
+
+    public function edit(int $id): void
+    {
+        $consultation = $this->consultationModel->getById($id);
+        if (!$consultation) {
+            $_SESSION['flash_error'] = "Rendez-vous introuvable.";
+            header('Location: index.php?space=front&controller=consultation&action=index');
+            exit;
+        }
+
+        if ($consultation['statut'] === 'terminee') {
+            $_SESSION['flash_error'] = "Une consultation terminée ne peut plus être modifiée.";
+            header('Location: index.php?space=front&controller=consultation&action=index#mes-rendez-vous');
+            exit;
+        }
+
+        $medecins    = $this->medecinModel->getAll(['disponible' => 1]);
+        $allMedecins = $this->medecinModel->getAll();
+        $roles       = $this->roleModel->getAll(['disponible' => 1]);
+        $allRoles    = $this->roleModel->getAll();
+
+        $selectedMedecinId = $consultation['medecin_id'] ? (int) $consultation['medecin_id'] : null;
+        $selectedRoleId    = $consultation['role_medical_id'] ? (int) $consultation['role_medical_id'] : null;
+        $selectedMode      = $consultation['type_consultation'];
+        $selectedDate      = $consultation['date_rdv'];
+        $patientZone       = $consultation['patient_localisation'];
+        $isEdit            = true;
+
+        $secretaireConfig = $this->reclamationModel->getSecretaireConfig();
+        $activeNav        = 'booking';
+        $pageTitle        = 'MEDLINK — Modifier le Rendez-vous #' . $id;
+
+        require __DIR__ . '/../../Views/FrontOffice/consultation/form.php';
+    }
+
+    public function update(int $id): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: index.php?space=front&controller=consultation&action=index');
+            exit;
+        }
+
+        $existing = $this->consultationModel->getById($id);
+        if (!$existing) {
+            $_SESSION['flash_error'] = "Rendez-vous introuvable.";
+            header('Location: index.php?space=front&controller=consultation&action=index');
+            exit;
+        }
+
+        $validation = $this->validateConsultationInput($_POST);
+        if (!empty($validation['errors'])) {
+            $_SESSION['flash_error']  = implode('<br>', $validation['errors']);
+            $_SESSION['field_errors'] = $validation['field_errors'];
+            $_SESSION['old_input']    = $_POST;
+            header('Location: index.php?space=front&controller=consultation&action=edit&id=' . $id);
+            exit;
+        }
+
+        $data      = $validation['data'];
+        $praticien = $this->resolvePraticien($data['medecin_id'], $data['role_medical_id']);
+        if (!$praticien) {
+            $_SESSION['flash_error'] = "Le praticien sélectionné est indisponible ou introuvable.";
+            header('Location: index.php?space=front&controller=consultation&action=edit&id=' . $id);
+            exit;
+        }
+
+        if ($this->consultationModel->hasConflict($data['medecin_id'], $data['role_medical_id'], $data['date_rdv'], $data['heure_rdv'], $id)) {
+            $_SESSION['flash_error'] = "Ce nouveau créneau est déjà occupé pour ce praticien.";
+            header('Location: index.php?space=front&controller=consultation&action=edit&id=' . $id);
+            exit;
+        }
+
+        $secretaireConfig         = $this->reclamationModel->getSecretaireConfig();
+        $dispatch                 = ClaraMessenger::dispatch($data, $praticien, $secretaireConfig, true);
+        $data['whatsapp_message'] = $dispatch['message'];
+        $data['whatsapp_envoye']  = !empty($dispatch['whatsapp_api_sent']) ? 1 : 0;
+
+        $this->consultationModel->update($id, $data);
+
+        $this->reclamationModel->logDispatch([
+            'rdv_id'    => $id,
+            'praticien' => $praticien['display_name'],
+            'phone'     => $dispatch['phone'],
+            'patient'   => $data['patient_nom'],
+            'wa_sent'   => $dispatch['whatsapp_api_sent'],
+            'wa_msg'    => $dispatch['whatsapp_api_msg'],
+        ]);
+
+        $_SESSION['flash_success'] = !empty($dispatch['whatsapp_api_sent'])
+            ? "Rendez-vous #{$id} mis à jour ! Clara a renvoyé automatiquement le message WhatsApp à {$praticien['display_name']} (+{$dispatch['phone']})."
+            : "Rendez-vous #{$id} mis à jour ! Le message WhatsApp mis à jour pour {$praticien['display_name']} (+{$dispatch['phone']}) est enregistré.";
+
+        $_SESSION['whatsapp_dispatch'] = [
+            'id'                => $id,
+            'phone'             => $dispatch['phone'],
+            'praticien'         => $praticien['display_name'],
+            'message'           => $dispatch['message'],
+            'mode'              => $data['type_consultation'],
+            'whatsapp_provider' => $dispatch['whatsapp_provider'] ?? 'none',
+            'whatsapp_api_sent' => $dispatch['whatsapp_api_sent'],
+            'whatsapp_api_msg'  => $dispatch['whatsapp_api_msg'],
+        ];
+
+        header('Location: index.php?space=front&controller=consultation&action=index#mes-rendez-vous');
+        exit;
+    }
+
+    public function delete(int $id): void
+    {
+        $existing = $this->consultationModel->getById($id);
+        if (!$existing) {
+            $_SESSION['flash_error'] = "Rendez-vous introuvable.";
+        } elseif ($existing['statut'] === 'terminee') {
+            $_SESSION['flash_error'] = "Impossible de supprimer une consultation déjà terminée.";
+        } else {
+            $this->consultationModel->delete($id);
+            $_SESSION['flash_success'] = "Rendez-vous #{$id} annulé et supprimé avec succès.";
+        }
+
+        header('Location: index.php?space=front&controller=consultation&action=index#mes-rendez-vous');
+        exit;
+    }
+
+    public function submitReclamation(): void
+    {
+        header('Location: index.php?space=front&controller=consultation&action=index');
+        exit;
+    }
+
+    /**
+     * Endpoint AJAX pour les créneaux occupés/libres sur le formulaire RDV
+     */
+    public function slotsAjax(): void
+    {
+        if (ob_get_level() > 0) {
+            ob_clean();
+        }
+        header('Content-Type: application/json; charset=utf-8');
+
+        $dateRdv       = trim($_GET['date_rdv'] ?? '');
+        $medecinId     = !empty($_GET['medecin_id']) ? (int) $_GET['medecin_id'] : null;
+        $roleMedicalId = !empty($_GET['role_medical_id']) ? (int) $_GET['role_medical_id'] : null;
+        $excludeId     = !empty($_GET['exclude_id']) ? (int) $_GET['exclude_id'] : null;
+
+        if ($dateRdv === '' || ($medecinId === null && $roleMedicalId === null)) {
+            echo json_encode(['booked' => [], 'start' => '08:00', 'end' => '20:00']);
+            exit;
+        }
+
+        $prat = $medecinId
+            ? $this->medecinModel->getById($medecinId)
+            : $this->roleModel->getById($roleMedicalId);
+
+        $booked = $this->consultationModel->getBookedSlots($dateRdv, $medecinId, $roleMedicalId, $excludeId);
+        echo json_encode([
+            'booked' => $booked,
+            'start'  => substr($prat['heure_debut'] ?? '08:30', 0, 5),
+            'end'    => substr($prat['heure_fin'] ?? '17:30', 0, 5),
+            'jours'  => $prat['jours_dispo'] ?? '',
+        ]);
+        exit;
+    }
+
+    /**
+     * Endpoint AJAX pour le Chatbot IA Gemini
+     */
+    public function aiChatAjax(): void
+    {
+        if (ob_get_level() > 0) {
+            ob_clean();
+        }
+        header('Content-Type: application/json; charset=utf-8');
+
+        $raw          = file_get_contents('php://input');
+        $input        = json_decode($raw, true) ?: $_POST;
+        $message      = trim((string) ($input['message'] ?? ''));
+        $localisation = trim((string) ($input['localisation'] ?? ''));
+        $history      = is_array($input['history'] ?? null) ? $input['history'] : [];
+
+        if ($message === '') {
+            echo json_encode([
+                'ok'       => false,
+                'provider' => 'fallback',
+                'reply'    => "Bonjour ! Je suis MediBot (IA MEDLINK). Posez-moi n'importe quelle question sur votre santé, un rendez-vous ou un praticien.",
+            ]);
+            exit;
+        }
+
+        $medecins = $this->medecinModel->getAll();
+        $roles    = $this->roleModel->getAll();
+        $config   = $this->reclamationModel->getSecretaireConfig();
+
+        $res = GeminiAssistant::ask($message, $localisation, $history, $medecins, $roles, $config);
+
+        echo json_encode([
+            'ok'       => true,
+            'provider' => $res['provider'],
+            'reply'    => $res['reply'],
+        ]);
+        exit;
+    }
+
+    /**
+     * Endpoint AJAX pour déposer une réclamation directement depuis le Chatbot
+     */
+    public function submitReclamationAjax(): void
+    {
+        if (ob_get_level() > 0) {
+            ob_clean();
+        }
+        header('Content-Type: application/json; charset=utf-8');
+
+        $raw   = file_get_contents('php://input');
+        $input = json_decode($raw, true) ?: $_POST;
+
+        $nom          = trim((string) ($input['patient_nom'] ?? ''));
+        $email        = trim((string) ($input['patient_email'] ?? ''));
+        $localisation = trim((string) ($input['patient_localisation'] ?? ''));
+        $sujet        = trim((string) ($input['sujet'] ?? ''));
+        $description  = trim((string) ($input['description'] ?? ''));
+
+        $errors = [];
+        if (mb_strlen($nom) < 3) {
+            $errors[] = "Veuillez saisir votre nom complet (au moins 3 caractères).";
+        }
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $errors[] = "Veuillez saisir une adresse e-mail valide.";
+        }
+        if (mb_strlen($sujet) < 3) {
+            $errors[] = "Veuillez préciser le sujet de votre réclamation.";
+        }
+        if (mb_strlen($description) < 10) {
+            $errors[] = "Veuillez décrire votre réclamation en au moins 10 caractères.";
+        }
+
+        if (!empty($errors)) {
+            echo json_encode(['ok' => false, 'error' => implode(' ', $errors)]);
+            exit;
+        }
+
+        $medecins = $this->medecinModel->getAll();
+        $roles    = $this->roleModel->getAll();
+        $config   = $this->reclamationModel->getSecretaireConfig();
+        $aiRes    = GeminiAssistant::ask(
+            "Un patient signale une réclamation ({$sujet}) : {$description}. Rédige une réponse empathique, rassurante et professionnelle en 2-3 phrases confirmant la prise en charge.",
+            $localisation,
+            [],
+            $medecins,
+            $roles,
+            $config
+        );
+
+        $recId = $this->reclamationModel->createReclamation([
+            'patient_nom'          => $nom,
+            'patient_email'        => $email,
+            'patient_localisation' => $localisation,
+            'sujet'                => $sujet,
+            'description'          => $description,
+            'reponse_ia'           => $aiRes['reply'],
+        ]);
+
+        echo json_encode([
+            'ok'    => true,
+            'id'    => $recId,
+            'reply' => "Réclamation #{$recId} enregistrée et transmise à l'administration MEDLINK.\n\n" . $aiRes['reply'],
+        ]);
+        exit;
+    }
+
+    private function validateConsultationInput(array $post): array
+    {
+        $errors      = [];
+        $fieldErrors = [];
+
+        $cibleType     = $post['praticien_type'] ?? 'medecin';
+        $medecinId     = ($cibleType === 'medecin' && !empty($post['medecin_id'])) ? (int) $post['medecin_id'] : null;
+        $roleMedicalId = ($cibleType === 'role' && !empty($post['role_medical_id'])) ? (int) $post['role_medical_id'] : null;
+
+        if ($medecinId === null && $roleMedicalId === null) {
+            $msg = "Veuillez sélectionner un médecin ou un rôle médical disponible.";
+            $errors[] = $msg;
+            $fieldErrors[$cibleType === 'role' ? 'role_medical_id' : 'medecin_id'] = $msg;
+        }
+
+        $patientNom   = trim($post['patient_nom'] ?? '');
+        $patientTel   = TunisiaHelper::normalizePhone($post['patient_telephone'] ?? '');
+        $patientEmail = trim($post['patient_email'] ?? '');
+        $patientLoc   = trim($post['patient_localisation'] ?? '');
+        $dateRdv      = trim($post['date_rdv'] ?? '');
+        $heureRdv     = trim($post['heure_rdv'] ?? '');
+        $typeConsult  = $post['type_consultation'] ?? 'presentiel';
+        $motif        = trim($post['motif'] ?? '');
+
+        if (mb_strlen($patientNom) < 3) {
+            $msg = "Le nom complet du patient doit contenir au moins 3 caractères.";
+            $errors[] = $msg;
+            $fieldErrors['patient_nom'] = $msg;
+        }
+        if (!TunisiaHelper::isValidTunisianPhone($patientTel)) {
+            $msg = "Le numéro de téléphone tunisien doit contenir exactement 8 chiffres (ex : 20 123 456).";
+            $errors[] = $msg;
+            $fieldErrors['patient_telephone'] = $msg;
+        }
+        if (!filter_var($patientEmail, FILTER_VALIDATE_EMAIL)) {
+            $msg = "Veuillez saisir une adresse e-mail valide (ex : nom@domaine.tn).";
+            $errors[] = $msg;
+            $fieldErrors['patient_email'] = $msg;
+        }
+        if (mb_strlen($patientLoc) < 2) {
+            $msg = "Veuillez indiquer votre ville ou zone géographique.";
+            $errors[] = $msg;
+            $fieldErrors['patient_localisation'] = $msg;
+        }
+
+        $today = date('Y-m-d');
+        if ($dateRdv === '' || $dateRdv < $today) {
+            $msg = "La date du rendez-vous doit être égale ou postérieure à aujourd'hui.";
+            $errors[] = $msg;
+            $fieldErrors['date_rdv'] = $msg;
+        }
+
+        if ($heureRdv === '' || $heureRdv < '08:00' || $heureRdv > '20:00') {
+            $msg = "L'heure du rendez-vous doit être comprise entre 08:00 et 20:00.";
+            $errors[] = $msg;
+            $fieldErrors['heure_rdv'] = $msg;
+        }
+
+        if (!in_array($typeConsult, ['presentiel', 'whatsapp'], true)) {
+            $errors[] = "Veuillez choisir un mode de consultation valide (Présentiel ou WhatsApp).";
+        }
+
+        if (mb_strlen($motif) < 5) {
+            $msg = "Veuillez décrire brièvement votre cas ou motif (minimum 5 caractères).";
+            $errors[] = $msg;
+            $fieldErrors['motif'] = $msg;
+        }
+
+        return [
+            'errors'       => $errors,
+            'field_errors' => $fieldErrors,
+            'data'         => [
+                'user_id'              => 1,
+                'medecin_id'           => $medecinId,
+                'role_medical_id'      => $roleMedicalId,
+                'patient_nom'          => $patientNom,
+                'patient_telephone'    => $patientTel,
+                'patient_email'        => $patientEmail,
+                'patient_localisation' => $patientLoc,
+                'date_rdv'             => $dateRdv,
+                'heure_rdv'            => strlen($heureRdv) === 5 ? $heureRdv . ':00' : $heureRdv,
+                'type_consultation'    => $typeConsult,
+                'motif'                => $motif,
+            ],
+        ];
+    }
+
+    private function resolvePraticien(?int $medecinId, ?int $roleMedicalId): ?array
+    {
+        if ($medecinId !== null) {
+            $m = $this->medecinModel->getById($medecinId);
+            if ($m && (int) $m['disponible'] === 1) {
+                $m['display_name'] = TunisiaHelper::formatDrName($m['prenom'], $m['nom']) . ' (' . $m['specialite'] . ')';
+                return $m;
+            }
+            return null;
+        }
+
+        if ($roleMedicalId !== null) {
+            $r = $this->roleModel->getById($roleMedicalId);
+            if ($r && (int) $r['disponible'] === 1) {
+                $r['display_name'] = $r['prenom'] . ' ' . $r['nom'] . ' (' . $r['role_type'] . ')';
+                return $r;
+            }
+            return null;
+        }
+
+        return null;
+    }
+
+    private function buildMapMarkers(array $medecins, array $roles): array
+    {
+        $markers = [];
+        foreach ($medecins as $m) {
+            [$lat, $lng, $approx] = TunisiaHelper::resolveCoordinates(
+                $m['localisation'] ?? '',
+                $m['latitude'] ?? null,
+                $m['longitude'] ?? null,
+                (int) $m['id']
+            );
+            $markers[] = [
+                'kind'      => 'medecin',
+                'id'        => (int) $m['id'],
+                'name'      => TunisiaHelper::formatDrName($m['prenom'], $m['nom']),
+                'meta'      => $m['specialite'],
+                'zone'      => $m['localisation'],
+                'adresse'   => $m['adresse_cabinet'],
+                'tel'       => TunisiaHelper::formatDisplayPhone($m['telephone']),
+                'horaires'  => 'Dispo à partir de ' . substr($m['heure_debut'] ?? '08:30', 0, 5) . ' - ' . substr($m['heure_fin'] ?? '17:30', 0, 5),
+                'dispo'     => (int) $m['disponible'] === 1,
+                'tarif'     => number_format((float) $m['tarif'], 2) . ' DT',
+                'lat'       => $lat,
+                'lng'       => $lng,
+                'approx'    => $approx,
+                'bookUrl'   => 'index.php?space=front&controller=consultation&action=form&medecin_id=' . (int) $m['id'],
+                'detailUrl' => 'index.php?space=front&controller=consultation&action=details&type=medecin&id=' . (int) $m['id'],
+            ];
+        }
+        foreach ($roles as $r) {
+            [$lat, $lng, $approx] = TunisiaHelper::resolveCoordinates(
+                $r['localisation'] ?? '',
+                $r['latitude'] ?? null,
+                $r['longitude'] ?? null,
+                (int) $r['id'] + 50
+            );
+            $markers[] = [
+                'kind'      => 'role',
+                'id'        => (int) $r['id'],
+                'name'      => trim($r['prenom'] . ' ' . $r['nom']),
+                'meta'      => $r['role_type'] . ' · ' . $r['service'],
+                'zone'      => $r['localisation'],
+                'adresse'   => $r['adresse'],
+                'tel'       => TunisiaHelper::formatDisplayPhone($r['telephone']),
+                'horaires'  => 'Dispo à partir de ' . substr($r['heure_debut'] ?? '08:00', 0, 5) . ' - ' . substr($r['heure_fin'] ?? '19:00', 0, 5),
+                'dispo'     => (int) $r['disponible'] === 1,
+                'tarif'     => number_format((float) $r['tarif'], 2) . ' DT',
+                'lat'       => $lat,
+                'lng'       => $lng,
+                'approx'    => $approx,
+                'bookUrl'   => 'index.php?space=front&controller=consultation&action=form&role_medical_id=' . (int) $r['id'],
+                'detailUrl' => 'index.php?space=front&controller=consultation&action=details&type=role&id=' . (int) $r['id'],
+            ];
+        }
+        return $markers;
+    }
+
+    private function buildCalendarEvents(array $consultations): array
+    {
+        $events = [];
+        foreach ($consultations as $c) {
+            $pratName = !empty($c['medecin_id'])
+                ? TunisiaHelper::formatDrName($c['medecin_prenom'] ?? '', $c['medecin_nom'] ?? '')
+                : trim(($c['role_prenom'] ?? '') . ' ' . ($c['role_nom'] ?? '') . ' (' . ($c['role_type'] ?? '') . ')');
+            $isWa = ($c['type_consultation'] ?? '') === 'whatsapp';
+            $events[] = [
+                'id'    => (int) $c['id'],
+                'title' => substr($c['heure_rdv'], 0, 5) . ' · ' . $c['patient_nom'] . ' → ' . $pratName,
+                'start' => $c['date_rdv'] . 'T' . substr($c['heure_rdv'], 0, 5) . ':00',
+                'color' => $isWa ? '#FF5A4E' : '#141B2D',
+                'url'   => 'index.php?space=front&controller=consultation&action=details&type=consultation&id=' . (int) $c['id'],
+                'extendedProps' => [
+                    'mode'      => $isWa ? 'WhatsApp' : 'Présentiel',
+                    'statut'    => $c['statut'],
+                    'praticien' => $pratName,
+                    'patient'   => $c['patient_nom'],
+                ],
+            ];
+        }
+        return $events;
+    }
+}
