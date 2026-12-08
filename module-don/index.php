@@ -14,7 +14,9 @@ require_once __DIR__ . '/Models/Don.php';
 require_once __DIR__ . '/Services/Mailer.php';
 
 $zone   = ZONE;
-$page   = $_GET['page'] ?? ($zone === 'front' ? 'accueil' : 'don');
+// /public/ sans paramètre « page » = page Dons complète : Dons, Catégories et Mes dons à la suite
+define('DON_OVERVIEW', $zone === 'front' && !isset($_GET['page']));
+$page   = $_GET['page'] ?? 'don';
 $action = $_GET['action'] ?? 'index';
 $id     = isset($_GET['id']) ? (int)$_GET['id'] : null;
 

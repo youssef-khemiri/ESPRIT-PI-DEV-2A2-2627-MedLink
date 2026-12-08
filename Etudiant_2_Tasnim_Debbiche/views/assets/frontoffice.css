@@ -55,134 +55,7 @@ a {
   overflow-x: hidden;
 }
 
-/* ---------- Left Sidebar ---------- */
-.left-sidebar {
-  width: 258px;
-  flex-shrink: 0;
-  background: var(--ml-ink);
-  color: #DCE2EE;
-  display: flex;
-  flex-direction: column;
-  padding: 20px 14px;
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  z-index: 20;
-}
-
-.sidebar-logo-box {
-  background: #FFFFFF;
-  border-radius: 14px;
-  padding: 12px 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 22px;
-}
-
-.sidebar-logo-box img {
-  height: 34px;
-  width: auto;
-  display: block;
-}
-
-.sidebar-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  flex: 1;
-  overflow-y: auto;
-}
-
-.sidebar-link {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  border-left: 3px solid transparent;
-  color: #DCE2EE;
-  font-size: 13.5px;
-  font-weight: 500;
-  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
-}
-
-.sidebar-link-main {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-
-.sidebar-link i {
-  color: var(--ml-coral);
-  width: 18px;
-  text-align: center;
-  font-size: 14px;
-  flex-shrink: 0;
-}
-
-.sidebar-link:hover,
-.sidebar-link.active {
-  background: rgba(255, 90, 78, 0.16);
-  color: #FFFFFF;
-  border-left-color: var(--ml-coral);
-}
-
-.badge-soon {
-  border-radius: 999px;
-  background: rgba(244, 241, 234, 0.12);
-  color: #CBD3E3;
-  font-size: 10px;
-  font-weight: 600;
-  padding: 2px 8px;
-  white-space: nowrap;
-}
-
-.sidebar-user {
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.sidebar-user-info {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 8px;
-}
-
-.sidebar-avatar {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--ml-coral);
-  color: #FFFFFF;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  font-size: 13px;
-  object-fit: cover;
-  flex-shrink: 0;
-}
-
-.sidebar-user-name {
-  font-size: 13px;
-  font-weight: 600;
-  color: #FFFFFF;
-  display: block;
-}
-
-.sidebar-user-role {
-  font-size: 11px;
-  color: #CBD3E3;
-  display: block;
-}
+/* ---------- Left Sidebar : voir medlink-sidebar.css (barre commune MEDLINK + module Dons) ---------- */
 
 /* ---------- Main Content Area ---------- */
 .app-content-wrap {
@@ -456,11 +329,6 @@ a {
 
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {
-  .left-sidebar {
-    width: 220px;
-    padding: 16px 10px;
-  }
-
   .home-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -469,18 +337,6 @@ a {
 @media (max-width: 680px) {
   .app-shell {
     flex-direction: column;
-  }
-
-  .left-sidebar {
-    width: 100%;
-    height: auto;
-    position: static;
-  }
-
-  .sidebar-nav {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
   }
 
   .module-main {

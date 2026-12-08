@@ -1,0 +1,298 @@
+/* ==========================================================================
+   MEDLINK — Barre latérale commune (medlink-sidebar.css)
+   Utilisée par l'accueil, le profil (projet Utilisateurs) et toutes les pages
+   du module Dons, avec le gabarit views/FrontOffice/_medlink_sidebar.php.
+   Les couleurs sont définies sur .left-sidebar : le fichier fonctionne même
+   sur une page qui ne charge pas frontoffice.css (module Dons).
+   ========================================================================== */
+
+.left-sidebar {
+  --ml-ink: #141B2D;
+  --ml-coral: #FF5A4E;
+  --ml-coral-hover: #E5483D;
+  --ml-side-text: #DCE2EE;
+  --ml-side-muted: #CBD3E3;
+
+  width: 258px;
+  flex-shrink: 0;
+  background: var(--ml-ink);
+  color: var(--ml-side-text);
+  display: flex;
+  flex-direction: column;
+  padding: 20px 14px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  z-index: 20;
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+  box-sizing: border-box;
+}
+
+.left-sidebar *,
+.left-sidebar *::before,
+.left-sidebar *::after {
+  box-sizing: border-box;
+}
+
+.left-sidebar a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.sidebar-logo-box {
+  background: #FFFFFF;
+  border-radius: 14px;
+  padding: 12px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 22px;
+}
+
+.sidebar-logo-box img {
+  height: 34px;
+  width: auto;
+  display: block;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border-left: 3px solid transparent;
+  color: var(--ml-side-text);
+  font-size: 13.5px;
+  font-weight: 500;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.sidebar-link-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.sidebar-link i {
+  color: var(--ml-coral);
+  width: 18px;
+  text-align: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.sidebar-link:hover,
+.sidebar-link.active {
+  background: rgba(255, 90, 78, 0.16);
+  color: #FFFFFF;
+  border-left-color: var(--ml-coral);
+}
+
+.badge-soon {
+  border-radius: 999px;
+  background: rgba(244, 241, 234, 0.12);
+  color: var(--ml-side-muted);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+
+/* ---------- Module avec sous-pages (Dons) ---------- */
+.sidebar-group-head {
+  position: relative;
+}
+
+.sidebar-group-head .sidebar-link {
+  padding-right: 40px;
+}
+
+.sidebar-group-toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ml-side-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sidebar-group-toggle:hover {
+  background: rgba(244, 241, 234, 0.1);
+  color: #FFFFFF;
+}
+
+.sidebar-group-toggle i {
+  font-size: 10px;
+  transition: transform 0.2s ease;
+}
+
+.sidebar-group.is-open .sidebar-group-toggle i {
+  transform: rotate(180deg);
+}
+
+.sidebar-sub {
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  margin: 2px 0 6px 31px;
+  padding-left: 10px;
+  border-left: 1px solid rgba(244, 241, 234, 0.12);
+}
+
+.sidebar-group.is-open .sidebar-sub {
+  display: flex;
+}
+
+.sidebar-sublink {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  color: var(--ml-side-muted);
+  font-size: 13px;
+  font-weight: 500;
+  transition: color 0.18s ease, background 0.18s ease;
+}
+
+.sidebar-sublink:hover {
+  color: #FFFFFF;
+  background: rgba(244, 241, 234, 0.08);
+}
+
+/* Page (ou section de la page Dons) affichée : texte en corail */
+.sidebar-sublink.active {
+  color: var(--ml-coral);
+  font-weight: 700;
+}
+
+.sidebar-sublink.active::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ml-coral);
+  margin-left: -16px;
+  margin-right: 4px;
+  flex-shrink: 0;
+}
+
+/* ---------- Compte connecté ---------- */
+.sidebar-user {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sidebar-user form {
+  margin: 0;
+}
+
+.sidebar-user-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+}
+
+.sidebar-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--ml-coral);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 13px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.sidebar-user-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #FFFFFF;
+  display: block;
+}
+
+.sidebar-user-role {
+  font-size: 11px;
+  color: var(--ml-side-muted);
+  display: block;
+}
+
+.sidebar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  border-radius: 10px;
+  padding: 11px 20px;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 13px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  background: var(--ml-coral);
+  color: #FFFFFF;
+  transition: background 0.18s ease;
+  white-space: nowrap;
+}
+
+.sidebar-btn:hover {
+  background: var(--ml-coral-hover);
+  color: #FFFFFF;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .left-sidebar {
+    width: 220px;
+    padding: 16px 10px;
+  }
+}
+
+@media (max-width: 680px) {
+  .left-sidebar {
+    width: 100%;
+    height: auto;
+    position: static;
+  }
+
+  .sidebar-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .sidebar-group {
+    grid-column: 1 / -1;
+  }
+}

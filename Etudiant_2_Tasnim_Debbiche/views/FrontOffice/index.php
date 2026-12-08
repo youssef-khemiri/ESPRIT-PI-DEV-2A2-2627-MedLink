@@ -58,55 +58,15 @@ $modules = [
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="<?= BASE_URL ?>/views/assets/frontoffice.css?v=<?= (int) @filemtime(__DIR__ . '/../assets/frontoffice.css') ?>">
+<link rel="stylesheet" href="<?= BASE_URL ?>/views/assets/medlink-sidebar.css?v=<?= (int) @filemtime(__DIR__ . '/../assets/medlink-sidebar.css') ?>">
 </head>
 <body>
 <div class="app-shell">
-  <aside class="left-sidebar">
-    <a href="<?= UserController::frontUrl() ?>" class="sidebar-logo-box" aria-label="MEDLINK">
-      <img src="<?= BASE_URL ?>/views/assets/medlink-logo.png" alt="MEDLINK">
-    </a>
-
-    <nav class="sidebar-nav" aria-label="Modules MEDLINK">
-      <a class="sidebar-link active" href="<?= UserController::frontUrl() ?>">
-        <span class="sidebar-link-main"><i class="fas fa-home"></i><span>Accueil</span></span>
-      </a>
-      <?php foreach ($modules as $mod): ?>
-      <a class="sidebar-link" href="<?= $h($mod['href']) ?>">
-        <span class="sidebar-link-main"><i class="<?= $h($mod['icon']) ?>"></i><span><?= $h($mod['title']) ?></span></span>
-        <span class="badge-soon">À venir</span>
-      </a>
-      <?php endforeach; ?>
-      <a class="sidebar-link" href="<?= UserController::profileUrl() ?>">
-        <span class="sidebar-link-main"><i class="fas fa-user"></i><span>Mon profil</span></span>
-      </a>
-      <?php if ($user['type'] === 'admin'): ?>
-      <a class="sidebar-link" href="<?= UserController::backUrl() ?>">
-        <span class="sidebar-link-main"><i class="fas fa-cog"></i><span>Back Office</span></span>
-      </a>
-      <?php endif; ?>
-    </nav>
-
-    <div class="sidebar-user">
-      <div class="sidebar-user-info">
-        <?php if ($photo): ?>
-          <img class="sidebar-avatar" src="<?= $h($photo) ?>" alt="">
-        <?php else: ?>
-          <span class="sidebar-avatar"><?= $h($initial) ?></span>
-        <?php endif; ?>
-        <div>
-          <span class="sidebar-user-name"><?= $h($user['first_name'] . ' ' . $user['last_name']) ?></span>
-          <span class="sidebar-user-role">Connecté</span>
-        </div>
-      </div>
-      <form method="post" action="<?= UserController::actionUrl('logout') ?>" style="margin:0;">
-        <input type="hidden" name="csrf" value="<?= $h($csrf) ?>">
-        <button class="module-btn module-btn-coral" type="submit" style="width:100%;">
-          <i class="fas fa-sign-out-alt"></i>
-          <span>Déconnexion</span>
-        </button>
-      </form>
-    </div>
-  </aside>
+  <?php
+  // Barre latérale commune MEDLINK (même gabarit et même CSS que le module Dons)
+  $sb = ['root' => BASE_URL, 'user' => $user, 'csrf' => $csrf, 'active' => 'home'];
+  include __DIR__ . '/_medlink_sidebar.php';
+  ?>
 
   <div class="app-content-wrap">
     <main class="module-main">

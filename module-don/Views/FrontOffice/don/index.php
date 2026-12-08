@@ -25,10 +25,15 @@ foreach ($dons as $d) {
         'photo'        => $cover ? (UPLOAD_URL . $cover) : null,
     ];
 }
+$overview = $overview ?? false;
+$mesDons  = $mesDons ?? [];
+// Section suivie par la barre latérale : « Mes dons » quand la liste est filtrée sur les dons de l'utilisateur
+$listSection = !empty($filters['mine']) ? 'mine' : 'don';
 ?>
+<section class="dons-section" id="section-dons" data-sb-section="<?= e($listSection) ?>">
 <div class="list-head">
     <div>
-        <h2><?= e(t('list_don_heading')) ?></h2>
+        <h2><?= e(!empty($filters['mine']) ? t('my_dons') : t('list_don_heading')) ?></h2>
         <div class="coral-line"></div>
     </div>
     <div class="card-actions">
@@ -409,3 +414,47 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 });
 </script>
+</section>
+
+<?php if ($overview): ?>
+<!-- Page Dons complète : les autres pages du module à la suite (chacune s'ouvre aussi seule depuis la barre latérale) -->
+<section class="dons-section" id="section-categories" data-sb-section="categorie">
+    <div class="list-head">
+        <div>
+            <h2><?= e(t('cat_title')) ?></h2>
+            <div class="coral-line"></div>
+        </div>
+        <div class="card-actions">
+            <a class="btn btn-outline-teal" href="<?= e(url('front', 'categorie')) ?>"><i class="fas fa-up-right-from-square"></i> <?= e(t('open_page')) ?></a>
+        </div>
+    </div>
+    <?php include __DIR__ . '/../categorie/_grid.php'; ?>
+</section>
+
+<?php if (current_user()): ?>
+<section class="dons-section" id="section-mes-dons" data-sb-section="mine">
+    <div class="list-head">
+        <div>
+            <h2><?= e(t('my_dons')) ?></h2>
+            <div class="coral-line"></div>
+        </div>
+        <div class="card-actions">
+            <a class="btn btn-outline-teal" href="<?= e(url('front', 'don', 'index', ['mine' => 1])) ?>"><i class="fas fa-up-right-from-square"></i> <?= e(t('open_page')) ?></a>
+            <a class="btn btn-teal" href="<?= e(url('front', 'don', 'create')) ?>"><i class="fas fa-plus"></i> <?= e(t('btn_add_don')) ?></a>
+        </div>
+    </div>
+    <?php if (!$mesDons): ?>
+        <div class="empty-state">
+            <i class="fas fa-box-open"></i>
+            <?= e(t('my_dons_empty')) ?>
+        </div>
+    <?php else: ?>
+    <div class="grid-3">
+        <?php foreach ($mesDons as $d): ?>
+        <?php include __DIR__ . '/_card.php'; ?>
+        <?php endforeach; ?>
+    </div>
+    <?php endif; ?>
+</section>
+<?php endif; ?>
+<?php endif; ?>

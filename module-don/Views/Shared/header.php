@@ -5,7 +5,7 @@
  */
 $zone    = $zone ?? 'front';
 $hero    = $hero ?? [];
-$pageNow = $_GET['page'] ?? ($zone === 'front' ? 'accueil' : 'don');
+$pageNow = $_GET['page'] ?? 'don';
 $lang    = I18n::lang();
 
 $pageLabel = $pageNow === 'categorie'
@@ -20,6 +20,28 @@ $me = current_user();
 $meName = $me ? trim($me['first_name'] . ' ' . $me['last_name']) : '';
 $meInitial = $me ? mb_strtoupper(mb_substr((string)$me['first_name'], 0, 1)) : '';
 $mePhoto = ($me && !empty($me['photo'])) ? SITE_URL . '/views/assets/uploads/' . rawurlencode($me['photo']) : null;
+
+// Barre latérale commune MEDLINK (même gabarit et même CSS que l'accueil et le profil du projet Utilisateurs)
+$sharedSidebar = USERS_APP && is_file(dirname(ROOT_PATH) . '/views/FrontOffice/_medlink_sidebar.php')
+    ? dirname(ROOT_PATH) . '/views/FrontOffice/_medlink_sidebar.php'
+    : null;
+if ($pageNow === 'categorie') {
+    $donsSub = 'categorie';
+} elseif ($pageNow === 'don' && !empty($_GET['mine'])) {
+    $donsSub = 'mine';
+} elseif ($pageNow === 'don') {
+    $donsSub = 'don';
+} else {
+    $donsSub = null;
+}
+$sb = [
+    'root'     => SITE_URL,
+    'user'     => $me,
+    'csrf'     => csrf_token(),
+    'active'   => 'dons',
+    'dons_sub' => $donsSub,
+    'overview' => defined('DON_OVERVIEW') && DON_OVERVIEW,
+];
 
 // Notifications : uniquement celles du compte connecté (les dons qu'il a publiés)
 $unreadNotifs = 0;
@@ -62,7 +84,10 @@ $langOptions = [
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($zone === 'back' ? t('page_title_back') : t('page_title_front')) ?></title>
-    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&family=Playfair+Display:wght@400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&family=Playfair+Display:wght@400;600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <?php if ($zone !== 'back' && $sharedSidebar): ?>
+    <link rel="stylesheet" href="<?= e(SITE_URL) ?>/views/assets/medlink-sidebar.css?v=<?= (int)@filemtime(dirname(ROOT_PATH) . '/views/assets/medlink-sidebar.css') ?>">
+    <?php endif; ?>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
     <?php $cssVer = @filemtime(ROOT_PATH . '/Views/assets/css/style.css') ?: 1; ?>
@@ -70,8 +95,10 @@ $langOptions = [
 </head>
 <body class="zone-<?= e($zone) ?> lang-<?= e($lang) ?>">
 
-<div class="app<?= $zone === 'back' ? ' is-back' : '' ?>">
-    <?php if ($zone !== 'back'): ?>
+<div class="app<?= $zone === 'back' ? ' is-back' : '' ?><?= ($zone !== 'back' && $sharedSidebar) ? ' has-medlink-sidebar' : '' ?>">
+    <?php if ($zone !== 'back' && $sharedSidebar): ?>
+    <?php include $sharedSidebar; /* barre latérale commune MEDLINK (projet Utilisateurs) */ ?>
+    <?php elseif ($zone !== 'back'): /* module seul, sans le projet Utilisateurs : ancienne barre */ ?>
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-top">
             <a class="logo-brand" href="<?= e(url('front', 'accueil')) ?>" aria-label="MEDLink">
@@ -93,7 +120,6 @@ $langOptions = [
                         <i class="fas fa-hand-holding-heart"></i><span class="nav-text"><?= e(t('nav_dons')) ?></span><i class="fas fa-chevron-down chev"></i>
                     </a>
                     <ul class="submenu">
-                        <li><a href="<?= e(url('front', 'accueil')) ?>" class="<?= $pageNow === 'accueil' ? 'current' : '' ?>"><?= e(t('nav_accueil')) ?></a></li>
                         <li><a href="<?= e(url('front', 'don')) ?>" class="<?= $pageNow === 'don' ? 'current' : '' ?>"><?= e(t('nav_dons')) ?></a></li>
                         <li><a href="<?= e(url('front', 'categorie')) ?>" class="<?= $pageNow === 'categorie' ? 'current' : '' ?>"><?= e(t('nav_categories')) ?></a></li>
                         <?php if ($me): ?>

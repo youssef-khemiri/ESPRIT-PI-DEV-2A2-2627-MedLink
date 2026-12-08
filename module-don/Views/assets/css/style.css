@@ -1653,3 +1653,13 @@ body.zone-front,
 
 .don-owner { font-size: 12px; color: var(--muted); margin: -4px 0 8px; }
 .don-owner i { color: var(--coral); margin-inline-end: 4px; }
+
+/* =========================================
+   Barre latérale commune MEDLINK + page Dons complète
+   ========================================= */
+.dons-section { scroll-margin-top: 24px; }
+.dons-section + .dons-section { margin-top: 64px; padding-top: 40px; border-top: 1px solid var(--pearl-2); }
+
+@media (max-width: 860px) {
+    .app.has-medlink-sidebar > .left-sidebar { width: 100%; height: auto; position: static; }
+}
