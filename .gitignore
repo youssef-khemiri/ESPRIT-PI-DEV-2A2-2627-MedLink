@@ -1,0 +1,9 @@
+.env
+Santé Mentale/
+
+# Données privées et fichiers générés
+storage/*
+!storage/.htaccess
+!storage/bilans/
+storage/bilans/*
+!storage/bilans/.gitkeep
