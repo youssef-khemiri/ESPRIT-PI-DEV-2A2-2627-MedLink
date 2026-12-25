@@ -35,4 +35,33 @@
   </table>
 </div>
 <p><a class="module-btn module-btn-light" href="index.php?space=front&page=front.bilans">Retour à mes bilans</a></p>
+<?php
+  $referral = NotificationService::getPatientReferralForBilan((int)($bilan['idbilan'] ?? 0));
+?>
+<section class="module-panel" style="margin-top:20px;">
+  <h2 style="margin:0 0 8px;font-size:18px;">Orientation vers un spécialiste (Module Rendez-vous)</h2>
+  <?php if (!$referral): ?>
+    <p style="margin:0 0 12px;color:var(--ml-text-muted);font-size:14px;">Souhaitez-vous être orienté vers un spécialiste adapté à votre bilan ?</p>
+    <form method="post" action="index.php?space=front&page=front.bilan.consult_specialist">
+      <?= Security::csrfField() ?>
+      <input type="hidden" name="idbilan" value="<?= e((int)$bilan['idbilan']) ?>">
+      <button type="submit" class="module-btn module-btn-coral">Consulter un spécialiste</button>
+    </form>
+  <?php elseif (($referral['status'] ?? '') === 'en_attente_rdv'): ?>
+    <div class="module-notice" style="margin:0;">
+      <strong>Demande transmise :</strong> votre demande a été envoyée au Back Office Rendez-vous. Un spécialiste adapté est en cours de sélection par filtrage IA.
+    </div>
+  <?php elseif (!empty($referral['psy']) && is_array($referral['psy'])): $psy = $referral['psy']; ?>
+    <div style="background:var(--ml-sage-soft);border:1px solid var(--ml-border);border-radius:14px;padding:16px;">
+      <strong style="display:block;font-size:16px;color:var(--ml-forest);margin-bottom:4px;"><?= e($psy['name'] ?? '') ?></strong>
+      <p style="margin:0 0 6px;font-size:13.5px;color:var(--ml-text);"><?= e($psy['specialty'] ?? '') ?></p>
+      <p style="margin:0 0 6px;font-size:13px;color:var(--ml-text-muted);">
+        📞 <?= e($psy['phone'] ?? '') ?> · ✉️ <?= e($psy['email'] ?? '') ?>
+      </p>
+      <p style="margin:0 0 12px;font-size:12.5px;color:var(--ml-forest);font-weight:600;"><?= e($psy['ai_reason'] ?? '') ?></p>
+      <a href="index.php?space=front&page=front.module.rdv" class="module-btn">Prendre un rendez-vous</a>
+    </div>
+  <?php endif; ?>
+</section>
+
 <?php require __DIR__ . '/../../Shared/footer.php'; ?>

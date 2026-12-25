@@ -455,4 +455,50 @@ $latestTest = $tests[0] ?? null;
     </table>
   </div>
 </section>
+<?php
+  $referrals = NotificationService::getSpecialistReferrals();
+?>
+<section class="vx-card" style="margin-top:22px;">
+  <div class="vx-card-head" style="padding:18px 22px 10px;">
+    <div>
+      <h2 class="vx-card-title">Demandes « Consulter un spécialiste » (Module Rendez-vous · Filtrage IA)</h2>
+      <p class="vx-card-sub">Orientez automatiquement le patient vers le spécialiste le plus adapté selon son score.</p>
+    </div>
+  </div>
+  <div class="vx-table-wrap" style="padding:0 22px 18px;">
+    <table class="vx-table">
+      <thead>
+        <tr>
+          <th>Bilan</th>
+          <th>Score</th>
+          <th>Recommandation</th>
+          <th>Spécialiste / Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <?php foreach ($referrals as $ref): ?>
+          <tr>
+            <td><strong>Bilan #<?= e((int)($ref['idbilan'] ?? 0)) ?></strong><br><small><?= e($ref['created_at'] ?? '') ?></small></td>
+            <td><strong><?= e((int)($ref['score'] ?? 0)) ?>/18</strong></td>
+            <td><?= e(mb_substr((string)($ref['recommendation'] ?? ''), 0, 120)) ?></td>
+            <td>
+              <?php if (($ref['status'] ?? '') === 'psy_envoye' && !empty($ref['psy'])): ?>
+                <span class="vx-pill vx-pill-green">Envoyé : <?= e($ref['psy']['name'] ?? '') ?></span>
+              <?php else: ?>
+                <form method="post" action="index.php?space=back&page=admin.referral.assign">
+                  <?= Security::csrfField() ?>
+                  <input type="hidden" name="referral_id" value="<?= e($ref['id'] ?? '') ?>">
+                  <button type="submit" class="vx-btn vx-btn-primary" style="padding:6px 12px;font-size:12px;">Envoyer psy (Filtrage IA)</button>
+                </form>
+              <?php endif; ?>
+            </td>
+          </tr>
+        <?php endforeach; ?>
+        <?php if (!$referrals): ?>
+          <tr><td colspan="4" class="vx-empty">Aucune demande de spécialiste pour le moment.</td></tr>
+        <?php endif; ?>
+      </tbody>
+    </table>
+  </div>
+</section>
 <?php require __DIR__ . '/../Shared/footer.php'; ?>

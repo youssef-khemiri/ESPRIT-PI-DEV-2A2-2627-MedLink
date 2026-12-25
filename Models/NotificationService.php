@@ -634,4 +634,122 @@ final class NotificationService
             LOCK_EX
         );
     }
+
+    private static function referralsPath(): string
+    {
+        $baseDir = defined('APPLE_PDF_STORAGE_DIR')
+            ? dirname(APPLE_PDF_STORAGE_DIR)
+            : (__DIR__ . DIRECTORY_SEPARATOR . '..' . DIRECTORY_SEPARATOR . 'storage');
+        return $baseDir . DIRECTORY_SEPARATOR . 'specialist_referrals.json';
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public static function getSpecialistReferrals(): array
+    {
+        $path = self::referralsPath();
+        if (!is_file($path)) {
+            return [];
+        }
+        $raw = @file_get_contents($path);
+        if (!is_string($raw) || trim($raw) === '') {
+            return [];
+        }
+        $decoded = json_decode($raw, true);
+        return is_array($decoded) ? $decoded : [];
+    }
+
+    public static function getPatientReferralForBilan(int $bilanId): ?array
+    {
+        foreach (self::getSpecialistReferrals() as $ref) {
+            if ((int)($ref['idbilan'] ?? 0) === $bilanId) {
+                return $ref;
+            }
+        }
+        return null;
+    }
+
+    public static function requestSpecialistConsultation(int $bilanId, int $score, string $stressLevel, string $recommendation): void
+    {
+        $items = self::getSpecialistReferrals();
+        foreach ($items as $existing) {
+            if ((int)($existing['idbilan'] ?? 0) === $bilanId) {
+                return;
+            }
+        }
+        array_unshift($items, [
+            'id' => bin2hex(random_bytes(8)),
+            'idbilan' => $bilanId,
+            'score' => $score,
+            'stress' => mb_substr($stressLevel, 0, 100),
+            'recommendation' => mb_substr($recommendation, 0, 300),
+            'status' => 'en_attente_rdv',
+            'created_at' => date('Y-m-d H:i'),
+            'psy' => null,
+        ]);
+        self::saveReferrals(array_slice($items, 0, 50));
+    }
+
+    public static function assignSpecialistWithAi(string $referralId): void
+    {
+        $items = self::getSpecialistReferrals();
+        $changed = false;
+        foreach ($items as &$item) {
+            if (($item['id'] ?? '') === $referralId) {
+                $score = (int)($item['score'] ?? 0);
+                if ($score >= 12) {
+                    $psy = [
+                        'name' => 'Dr. Amira Ben Salem',
+                        'specialty' => 'Psychiatre · Gestion du stress aigu & crises',
+                        'phone' => '+216 71 000 101',
+                        'email' => 'a.bensalem@medlink.tn',
+                        'ai_reason' => 'Filtrage IA : score élevé (' . $score . '/18), orientation prioritaire vers un psychiatre.',
+                    ];
+                } elseif ($score >= 6) {
+                    $psy = [
+                        'name' => 'Mme. Sarra Trabelsi',
+                        'specialty' => 'Psychologue clinicienne · Thérapie cognitive (TCC)',
+                        'phone' => '+216 71 000 202',
+                        'email' => 's.trabelsi@medlink.tn',
+                        'ai_reason' => 'Filtrage IA : score modéré (' . $score . '/18), suivi TCC recommandé.',
+                    ];
+                } else {
+                    $psy = [
+                        'name' => 'M. Karim Mansouri',
+                        'specialty' => 'Psychologue · Prévention & bien-être',
+                        'phone' => '+216 71 000 303',
+                        'email' => 'k.mansouri@medlink.tn',
+                        'ai_reason' => 'Filtrage IA : score léger (' . $score . '/18), accompagnement préventif adapté.',
+                    ];
+                }
+                $item['status'] = 'psy_envoye';
+                $item['assigned_at'] = date('Y-m-d H:i');
+                $item['psy'] = $psy;
+                $changed = true;
+                break;
+            }
+        }
+        unset($item);
+        if ($changed) {
+            self::saveReferrals($items);
+        }
+    }
+
+    /**
+     * @param array<int, array<string, mixed>> $items
+     */
+    private static function saveReferrals(array $items): void
+    {
+        $path = self::referralsPath();
+        $dir = dirname($path);
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0750, true);
+        }
+        @file_put_contents(
+            $path,
+            json_encode($items, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT),
+            LOCK_EX
+        );
+    }
 }

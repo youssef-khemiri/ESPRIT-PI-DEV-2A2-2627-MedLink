@@ -86,6 +86,7 @@ try {
         'front.memory.delete',
         'front.logout',
         'front.notifications',
+        'front.bilan.consult_specialist',
     ];
     $admin = [
         'admin.login',
@@ -108,6 +109,7 @@ try {
         'admin.wellness.send',
         'admin.question.answer',
         'admin.alert.handle',
+        'admin.referral.assign',
     ];
 
     $allowed = APP_SCOPE === 'admin' ? $admin : $front;
@@ -280,6 +282,14 @@ try {
             }
             header('Location: index.php?space=back&page=admin.dashboard');
             exit;
+        case 'admin.referral.assign':
+            if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+                Security::verifyCsrf();
+                NotificationService::assignSpecialistWithAi((string)($_POST['referral_id'] ?? ''));
+                $_SESSION['apple_admin_flash_success'] = 'Spécialiste sélectionné par filtrage IA et envoyé au patient.';
+            }
+            header('Location: index.php?space=back&page=admin.dashboard');
+            exit;
         case 'front.positive.dismiss':
             if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 Security::verifyCsrf();
@@ -400,6 +410,23 @@ try {
         case 'front.notifications':
             require __DIR__ . '/Views/FrontOffice/notifications/index.php';
             break;
+        case 'front.bilan.consult_specialist':
+            if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+                Security::verifyCsrf();
+                $bilanId = (int)($_POST['idbilan'] ?? 0);
+                $bilan = $bilanId > 0 ? $bilanModel->find($bilanId) : null;
+                if ($bilan) {
+                    NotificationService::requestSpecialistConsultation(
+                        $bilanId,
+                        (int)($bilan['scoretotal'] ?? 0),
+                        (string)($bilan['niveaustress'] ?? ''),
+                        (string)($bilan['recommandation'] ?? '')
+                    );
+                    $_SESSION['apple_patient_flash_success'] = 'Votre demande « Consulter un spécialiste » a été transmise au Back Office Rendez-vous.';
+                }
+            }
+            header('Location: index.php?space=front&page=front.bilan.show&id=' . (int)($_POST['idbilan'] ?? 0));
+            exit;
         case 'front.question.send':
             if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 Security::verifyCsrf();
