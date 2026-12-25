@@ -1,0 +1,21 @@
+<?php
+if (!defined('DB_HOST')) define('DB_HOST', getenv('MEDLINK_DB_HOST') ?: '127.0.0.1');
+if (!defined('DB_NAME')) define('DB_NAME', getenv('MEDLINK_ASSISTANCE_DB_NAME') ?: 'module_assistance');
+if (!defined('DB_USER')) define('DB_USER', getenv('MEDLINK_DB_USER') ?: 'root');
+if (!defined('DB_PASS')) define('DB_PASS', getenv('MEDLINK_DB_PASS') !== false ? getenv('MEDLINK_DB_PASS') : '');
+
+if (!defined('BASE_URL')) {
+    $scriptDir = rtrim(str_replace('\\', '/', dirname((string)($_SERVER['SCRIPT_NAME'] ?? ''))), '/');
+    define('BASE_URL', $scriptDir !== '' ? $scriptDir : '/module_assistance');
+}
+
+if (!defined('AI_PROVIDER')) define('AI_PROVIDER', 'gemini');
+if (!defined('AI_API_KEY')) define('AI_API_KEY', getenv('MEDLINK_AI_API_KEY') ?: '');
+if (!defined('AI_MODEL')) define('AI_MODEL', 'gemini-3.5-flash-lite');
+
+// Intégration sécurisée avec le module Rendez-vous (rendezvous)
+if (!defined('RDV_BASE_URL')) define('RDV_BASE_URL', '/rendezvous');
+if (!defined('RDV_API_SEARCH_URL')) define('RDV_API_SEARCH_URL', 'http://127.0.0.1/rendezvous/api/search-professionals.php');
+if (!defined('RDV_BOOKING_URL')) define('RDV_BOOKING_URL', '/rendezvous/index.php');
+if (!defined('RDV_API_TIMEOUT')) define('RDV_API_TIMEOUT', 8);
+if (!defined('MEDLINK_API_SECRET')) define('MEDLINK_API_SECRET', getenv('MEDLINK_API_SECRET') ?: 'medlink_sync_secret_2026_change_me');
