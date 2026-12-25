@@ -1,9 +1,12 @@
+# Fichiers privés
 .env
-Santé Mentale/
+
+# Ancien dossier dupliqué
+/Sant*/
 
 # Données privées et fichiers générés
-storage/*
-!storage/.htaccess
-!storage/bilans/
-storage/bilans/*
-!storage/bilans/.gitkeep
+/module-sante-mentale/storage/*
+!/module-sante-mentale/storage/.htaccess
+!/module-sante-mentale/storage/bilans/
+/module-sante-mentale/storage/bilans/*
+!/module-sante-mentale/storage/bilans/.gitkeep
