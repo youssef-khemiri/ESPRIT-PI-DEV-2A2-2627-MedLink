@@ -133,7 +133,7 @@ $donutValues = [
         <h3><i class="fa-solid fa-calendar-days"></i> Calendrier des Rendez-vous</h3>
         <small>Vue planning global (Bleu = Présentiel · Corail = WhatsApp)</small>
     </div>
-    <div id="boCalendar" style="min-height:420px;"
+    <div id="boCalendar" class="med-fc-card" style="min-height:420px;"
          data-events='<?= htmlspecialchars(json_encode($calendarEvents, JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') ?>'></div>
 </div>
 

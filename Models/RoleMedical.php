@@ -5,11 +5,26 @@ class RoleMedical
     private PDO $db;
 
     public const ROLES_AUTORISES = [
+        // Soins infirmiers
         'Infirmier',
+        'Infirmier à domicile',
         'Aide-soignant',
+        // Santé de la femme
         'Sage-femme',
+        // Santé mentale
         'Psychologue',
+        'Psychothérapeute',
+        // Nutrition
         'Nutritionniste',
+        'Diététicien',
+        // Rééducation
+        'Kinésithérapeute',
+        'Orthophoniste',
+        'Psychomotricien',
+        // Autres professions
+        'Biologiste',
+        'Pharmacien',
+        'Audioprothésiste',
     ];
 
     public function __construct()

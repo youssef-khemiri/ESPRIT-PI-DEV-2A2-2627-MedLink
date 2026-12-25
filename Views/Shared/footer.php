@@ -1,12 +1,11 @@
 <?php if ($isBack ?? false): ?>
-        </main><!-- /.bo-main -->
-    </div><!-- /.bo-shell -->
+        </main><!-- /.vx-main -->
+    </div><!-- /.vx-layout-nosidebar -->
 <?php else: ?>
         <footer class="app-footer">
             MEDLINK · Plateforme Médicale Tunisie — Module Rendez-vous, Carte des Cabinets, Calendrier, Secrétaire Clara &amp; IA Gemini
         </footer>
-        </div><!-- /.fo-main -->
-    </div><!-- /.app-shell -->
+    </div><!-- /#contenu -->
 
     <!-- Bouton flottant Chatbot IA Gemini + Réclamation intégrée -->
     <button type="button" class="ai-floating-trigger" id="aiFloatingTrigger" title="Parler à MediBot (Gemini IA) ou déposer une réclamation">
@@ -67,6 +66,7 @@
     </div>
 <?php endif; ?>
 
+<script src="Views/assets/js/i18n.js?v=1"></script>
 <script src="Views/assets/js/app.js?v=5"></script>
 </body>
 </html>

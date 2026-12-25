@@ -55,16 +55,32 @@ $lngInit = $val('longitude', '10.1815');
                     <label>Spécialité *</label>
                     <input type="text" name="specialite" list="specList" required placeholder="Cardiologie, Pédiatrie..." value="<?= htmlspecialchars($val('specialite')) ?>">
                     <datalist id="specList">
-                        <option value="Cardiologie">
-                        <option value="Médecine Générale">
-                        <option value="Pédiatrie">
-                        <option value="Dermatologie">
-                        <option value="Gynécologie">
-                        <option value="Ophtalmologie">
-                        <option value="Neurologie">
-                        <option value="Orthopédie">
+                        <!-- Médecine générale -->
+                        <option value="Généraliste">
+                        <option value="Médecin de famille">
+                        <!-- Spécialistes -->
+                        <option value="Cardiologue">
+                        <option value="Dermatologue">
+                        <option value="Neurologue">
+                        <option value="Pneumologue">
+                        <option value="Endocrinologue">
+                        <option value="Ophtalmologue">
+                        <option value="Orthopédiste">
                         <option value="ORL">
-                        <option value="Psychiatrie">
+                        <!-- Santé de la femme -->
+                        <option value="Gynécologue">
+                        <option value="Obstétricien">
+                        <!-- Santé mentale -->
+                        <option value="Psychiatre">
+                        <!-- Enfants -->
+                        <option value="Pédiatre">
+                        <option value="Pédopsychiatre">
+                        <!-- Santé bucco-dentaire -->
+                        <option value="Dentiste">
+                        <option value="Orthodontiste">
+                        <option value="Parodontiste">
+                        <!-- Autres spécialités médicales -->
+                        <option value="Radiologue">
                     </datalist>
                 </div>
                 <div>

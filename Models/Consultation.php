@@ -40,11 +40,6 @@ class Consultation
 
         $params = [];
 
-        if (!empty($filters['user_id'])) {
-            $sql .= " AND c.user_id = :user_id";
-            $params[':user_id'] = (int) $filters['user_id'];
-        }
-
         if (!empty($filters['type_consultation'])) {
             $sql .= " AND c.type_consultation = :type_consultation";
             $params[':type_consultation'] = $filters['type_consultation'];
@@ -182,7 +177,7 @@ class Consultation
 
         $stmt = $this->db->prepare($sql);
         $stmt->execute([
-            ':user_id'              => $data['user_id'] ?? null,
+            ':user_id'              => $data['user_id'] ?? 1,
             ':medecin_id'           => $data['medecin_id'],
             ':role_medical_id'      => $data['role_medical_id'],
             ':patient_nom'          => $data['patient_nom'],

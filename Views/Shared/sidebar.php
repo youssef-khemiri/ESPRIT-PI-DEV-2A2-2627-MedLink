@@ -3,9 +3,9 @@ $activeSide = $activeSide ?? 'dashboard';
 $activeNav  = $activeNav ?? 'front';
 $isBack     = ($space ?? 'front') === 'back';
 $hasLogoImg = file_exists(__DIR__ . '/../assets/img/logo.png');
-$hasUserModule = is_dir(__DIR__ . '/../../../Etudiant_1_Yasmine_Ben_Miled');
+$hasUserModule = file_exists(__DIR__ . '/../../../controllers/UserController.php');
 $homeUrl       = $hasUserModule
-    ? '../Etudiant_2_Tasnim_Debbiche/views/FrontOffice/index.php'
+    ? '../views/FrontOffice/index.php'
     : 'index.php?space=front&controller=consultation&action=index#intro-hero';
 ?>
 <?php if (!$isBack): ?>
@@ -32,13 +32,13 @@ $homeUrl       = $hasUserModule
         </li>
         <?php if ($hasUserModule): ?>
         <li>
-            <a href="../Etudiant_1_Yasmine_Ben_Miled/views/FrontOffice/login.php">
-                <span><i class="fa-solid fa-right-to-bracket"></i> Connexion</span>
+            <a href="../views/FrontOffice/profile.php">
+                <span><i class="fa-solid fa-user"></i> Mon Profil</span>
             </a>
         </li>
         <li>
-            <a href="../Etudiant_1_Yasmine_Ben_Miled/views/FrontOffice/profile.php">
-                <span><i class="fa-solid fa-user"></i> Mon Profil</span>
+            <a href="../controllers/UserController.php?action=logout">
+                <span><i class="fa-solid fa-right-from-bracket"></i> Déconnexion</span>
             </a>
         </li>
         <?php endif; ?>
@@ -173,7 +173,7 @@ $homeUrl       = $hasUserModule
         </li>
         <?php if ($hasUserModule): ?>
         <li>
-            <a href="../Etudiant_3_Mariem_Chiboub/views/BackOffice/index.php">
+            <a href="../views/BackOffice/index.php">
                 <span><i class="fa-solid fa-users-gear nav-ico"></i> Utilisateurs</span>
                 <i class="fa-solid fa-chevron-right chev"></i>
             </a>

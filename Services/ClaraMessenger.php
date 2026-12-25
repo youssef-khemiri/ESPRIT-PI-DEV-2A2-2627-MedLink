@@ -50,10 +50,12 @@ class ClaraMessenger
             . ($config['nom_secretaire'] ?? 'Clara — Secrétaire Médicale MEDLINK');
 
         $pratWaPhone = TunisiaHelper::formatWhatsAppNumber($praticien['telephone']);
+        $waUrl       = $pratWaPhone !== '' ? ('https://wa.me/' . $pratWaPhone . '?text=' . rawurlencode($waMessage)) : '';
 
         return [
             'phone'   => $pratWaPhone,
             'message' => $waMessage,
+            'url'     => $waUrl,
         ];
     }
 
@@ -72,6 +74,7 @@ class ClaraMessenger
         return [
             'phone'             => $payload['phone'],
             'message'           => $payload['message'],
+            'url'               => $payload['url'],
             'whatsapp_api_sent' => $waApiResult['sent'],
             'whatsapp_api_msg'  => $waApiResult['message'],
             'whatsapp_provider' => $config['whatsapp_api_provider'] ?? 'none',

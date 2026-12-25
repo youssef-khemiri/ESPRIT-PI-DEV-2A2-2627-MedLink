@@ -10,9 +10,12 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
+    initHeaderControls();
+    initCustomDatePicker();
     initHeroCarousel();
     initConsultationForm();
     initBackOfficeValidation();
+    initAutoWhatsappOpen();
     initCabinetsMap();
     initDetailMap();
     initBackOfficeMapPicker();
@@ -20,6 +23,171 @@ document.addEventListener('DOMContentLoaded', () => {
     initBackOfficeCharts();
     initChatbotAndReclamations();
 });
+
+function initCustomDatePicker() {
+    const hiddenInput = document.getElementById('date_rdv');
+    const displayInput = document.getElementById('date_rdv_display');
+    const openBtn = document.getElementById('openDateModalBtn');
+    if (!hiddenInput || !displayInput) return;
+
+    const monthsFr = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+    const todayStr = hiddenInput.getAttribute('min') || new Date().toISOString().split('T')[0];
+
+    const backdrop = document.createElement('div');
+    backdrop.className = 'med-cal-backdrop';
+    backdrop.innerHTML = `
+        <div class="med-cal-modal" role="dialog" aria-modal="true" aria-label="Choisir une date">
+            <div class="med-cal-head">
+                <div>
+                    <h3>Choisir une date</h3>
+                    <div class="med-cal-selects">
+                        <select id="medCalMonth"></select>
+                        <select id="medCalYear"></select>
+                    </div>
+                </div>
+                <div class="med-cal-badge" id="medCalBadge">01</div>
+            </div>
+            <div class="med-cal-weekdays">
+                <span>DIM</span><span>LUN</span><span>MAR</span><span>MER</span><span>JEU</span><span>VEN</span><span>SAM</span>
+            </div>
+            <div class="med-cal-grid" id="medCalGrid"></div>
+            <button type="button" class="med-cal-confirm" id="medCalConfirm">Confirmer</button>
+        </div>
+    `;
+    document.body.appendChild(backdrop);
+
+    const monthSel = backdrop.querySelector('#medCalMonth');
+    const yearSel = backdrop.querySelector('#medCalYear');
+    const grid = backdrop.querySelector('#medCalGrid');
+    const badge = backdrop.querySelector('#medCalBadge');
+    const confirmBtn = backdrop.querySelector('#medCalConfirm');
+
+    monthsFr.forEach((m, i) => {
+        const opt = document.createElement('option');
+        opt.value = String(i);
+        opt.textContent = m;
+        monthSel.appendChild(opt);
+    });
+
+    const curYear = new Date().getFullYear();
+    for (let y = curYear; y <= curYear + 3; y++) {
+        const opt = document.createElement('option');
+        opt.value = String(y);
+        opt.textContent = String(y);
+        yearSel.appendChild(opt);
+    }
+
+    let selectedStr = hiddenInput.value || todayStr;
+    let viewYear = parseInt(selectedStr.split('-')[0], 10);
+    let viewMonth = parseInt(selectedStr.split('-')[1], 10) - 1;
+
+    function render() {
+        monthSel.value = String(viewMonth);
+        yearSel.value = String(viewYear);
+        const selDay = selectedStr.split('-')[2] || '01';
+        badge.textContent = selDay;
+
+        grid.innerHTML = '';
+        const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+        const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+        for (let i = 0; i < firstDay; i++) {
+            grid.appendChild(document.createElement('span'));
+        }
+
+        for (let d = 1; d <= daysInMonth; d++) {
+            const mm = String(viewMonth + 1).padStart(2, '0');
+            const dd = String(d).padStart(2, '0');
+            const iso = `${viewYear}-${mm}-${dd}`;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'med-cal-day';
+            if (new Date(viewYear, viewMonth, d).getDay() === 0) btn.classList.add('sunday');
+            if (iso === selectedStr) btn.classList.add('selected');
+            btn.textContent = dd;
+            if (iso < todayStr) btn.disabled = true;
+            btn.addEventListener('click', () => {
+                selectedStr = iso;
+                render();
+            });
+            grid.appendChild(btn);
+        }
+    }
+
+    function openModal() {
+        selectedStr = hiddenInput.value || todayStr;
+        viewYear = parseInt(selectedStr.split('-')[0], 10);
+        viewMonth = parseInt(selectedStr.split('-')[1], 10) - 1;
+        render();
+        backdrop.classList.add('open');
+    }
+
+    displayInput.addEventListener('click', openModal);
+    openBtn?.addEventListener('click', openModal);
+    backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) backdrop.classList.remove('open');
+    });
+    monthSel.addEventListener('change', () => {
+        viewMonth = parseInt(monthSel.value, 10);
+        render();
+    });
+    yearSel.addEventListener('change', () => {
+        viewYear = parseInt(yearSel.value, 10);
+        render();
+    });
+    confirmBtn.addEventListener('click', () => {
+        hiddenInput.value = selectedStr;
+        const [y, m, d] = selectedStr.split('-');
+        displayInput.value = `${d}/${m}/${y}`;
+        backdrop.classList.remove('open');
+        hiddenInput.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+}
+
+function initAutoWhatsappOpen() {
+    const card = document.getElementById('autoWhatsappDispatch');
+    if (!card) return;
+    const waUrl = card.dataset.waUrl;
+    if (waUrl) {
+        setTimeout(() => {
+            window.open(waUrl, '_blank', 'noopener');
+        }, 700);
+    }
+}
+
+function initHeaderControls() {
+    const drop = document.getElementById('modulesDropdown');
+    const dropBtn = drop?.querySelector('.fo-dropdown-btn');
+    if (drop && dropBtn) {
+        dropBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const open = drop.classList.toggle('open');
+            dropBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        document.addEventListener('click', () => {
+            drop.classList.remove('open');
+            dropBtn.setAttribute('aria-expanded', 'false');
+        });
+    }
+
+    const seniorBtn = document.getElementById('seniorToggleBtn');
+    if (seniorBtn) {
+        seniorBtn.addEventListener('click', () => {
+            const active = document.body.classList.toggle('senior-mode');
+            seniorBtn.classList.toggle('active', active);
+        });
+    }
+
+    document.querySelectorAll('.lang-switch .lang-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.lang-switch .lang-btn').forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            const lang = btn.dataset.lang || 'fr';
+            document.documentElement.lang = lang;
+            document.documentElement.dir = (lang === 'ar') ? 'rtl' : 'ltr';
+        });
+    });
+}
 
 /* =========================================================
    1. CARROUSEL INTRO HERO

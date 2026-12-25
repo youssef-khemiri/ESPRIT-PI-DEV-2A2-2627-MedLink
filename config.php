@@ -10,6 +10,10 @@ define('DB_USER', 'root');
 define('DB_PASS', '');
 define('DB_CHARSET', 'utf8mb4');
 
+// Clé secrète partagée pour la synchronisation inter-modules (module_assistance <-> rendezvous)
+define('MEDLINK_API_SECRET', 'medlink_sync_secret_2026_change_me');
+define('DEFAULT_ASSISTANCE_CALLBACK_URL', 'http://127.0.0.1/module_assistance/index.php?entity=rdv_sync&action=callback');
+
 // Clé API Gemini optionnelle par défaut (peut aussi être définie depuis le Back Office)
 define('GEMINI_API_KEY', getenv('GEMINI_API_KEY') ?: '');
 

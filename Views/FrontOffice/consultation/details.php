@@ -165,11 +165,11 @@ require __DIR__ . '/../../Shared/header.php';
                     <?php endif; ?>
                     <h4 style="margin-top:16px;">Message Secrétaire Clara (WhatsApp : +<?= htmlspecialchars($waPhone) ?>)</h4>
                     <pre style="background:#F4F1EA;padding:12px;border-radius:10px;font-size:12px;white-space:pre-wrap;border:1px solid #E6E1D7;font-family:'DM Sans',sans-serif;"><?= htmlspecialchars($consultation['whatsapp_message'] ?? '') ?></pre>
-                    <p style="margin-top:10px;font-size:12.5px;">
-                        <span class="module-status <?= !empty($consultation['whatsapp_envoye']) ? 'status-ok' : 'status-warn' ?>">
-                            <?= !empty($consultation['whatsapp_envoye']) ? 'Envoyé automatiquement par WhatsApp' : 'Enregistré (passerelle WhatsApp non connectée)' ?>
-                        </span>
-                    </p>
+                    <?php if ($waPhone): ?>
+                        <a href="<?= htmlspecialchars($waUrl) ?>" target="_blank" rel="noopener" class="module-btn module-btn-wa" style="margin-top:12px;">
+                            <i class="fa-brands fa-whatsapp"></i> Envoyer sur WhatsApp
+                        </a>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>

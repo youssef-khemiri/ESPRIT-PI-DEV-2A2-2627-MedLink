@@ -1,5 +1,68 @@
 [
     {
+        "created_at": "2026-12-23 13:17:41",
+        "rdv_id": 4,
+        "praticien": "Dr Khaoula Hajlaoui (Dermatologie)",
+        "phone": "21695711733",
+        "patient": "mariem marzouk",
+        "wa_sent": false,
+        "wa_msg": "Aucune passerelle WhatsApp expéditrice connectée dans Back Office > Config Clara (le message destiné au +21695711733 est enregistré en base)."
+    },
+    {
+        "created_at": "2026-12-23 13:16:48",
+        "rdv_id": 3,
+        "praticien": "Dr Khaoula Hajlaoui (Dermatologie)",
+        "phone": "21695711733",
+        "patient": "mariem marzouk",
+        "wa_sent": false,
+        "wa_msg": "Aucune passerelle WhatsApp expéditrice connectée dans Back Office > Config Clara (le message destiné au +21695711733 est enregistré en base)."
+    },
+    {
+        "created_at": "2026-12-23 13:10:55",
+        "rdv_id": 2,
+        "praticien": "Dr Khaoula Hajlaoui (Dermatologie)",
+        "phone": "21695711733",
+        "patient": "testttt test",
+        "wa_sent": false,
+        "wa_msg": "Aucune passerelle WhatsApp expéditrice connectée dans Back Office > Config Clara (le message destiné au +21695711733 est enregistré en base)."
+    },
+    {
+        "created_at": "2026-12-23 13:06:12",
+        "rdv_id": 0,
+        "praticien": "Test Back Office",
+        "phone": "21695711733",
+        "patient": "Admin Test",
+        "wa_sent": false,
+        "wa_msg": "Aucune passerelle WhatsApp expéditrice connectée dans Back Office > Config Clara (le message destiné au +21695711733 est enregistré en base)."
+    },
+    {
+        "created_at": "2026-12-23 13:04:04",
+        "rdv_id": 0,
+        "praticien": "Test Back Office",
+        "phone": "21695711733",
+        "patient": "Admin Test",
+        "wa_sent": false,
+        "wa_msg": "Échec UltraMsg (Your instance has been Stopped due to non-payment. you can activate this instance by extending your subscription. Payment information updates every 5 minutes.)."
+    },
+    {
+        "created_at": "2026-12-23 13:02:18",
+        "rdv_id": 0,
+        "praticien": "Test Back Office",
+        "phone": "21695711733",
+        "patient": "Admin Test",
+        "wa_sent": false,
+        "wa_msg": "Échec UltraMsg (Your instance has been Stopped due to non-payment. you can activate this instance by extending your subscription. Payment information updates every 5 minutes.)."
+    },
+    {
+        "created_at": "2026-12-23 12:58:02",
+        "rdv_id": 1,
+        "praticien": "Dr Khaoula Hajlaoui (Dermatologie)",
+        "phone": "21655569449",
+        "patient": "mariem chiboub",
+        "wa_sent": false,
+        "wa_msg": "Échec UltraMsg (Your instance has been Stopped due to non-payment. you can activate this instance by extending your subscription. Payment information updates every 5 minutes.)."
+    },
+    {
         "created_at": "2026-12-08 01:27:01",
         "rdv_id": 6,
         "praticien": "Mme Rim SAYADI (Psychologue)",

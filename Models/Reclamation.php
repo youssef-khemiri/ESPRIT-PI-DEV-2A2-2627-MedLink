@@ -169,4 +169,40 @@ class Reclamation
         }
         return array_slice($items, 0, $limit);
     }
+
+    public function getDemandesModules(): array
+    {
+        $file = dirname($this->configFile) . '/demandes_modules.json';
+        if (!file_exists($file)) {
+            return [];
+        }
+        $items = json_decode((string) file_get_contents($file), true);
+        if (!is_array($items)) {
+            return [];
+        }
+        usort($items, static fn($a, $b) => strcmp($b['created_at'] ?? '', $a['created_at'] ?? ''));
+        return $items;
+    }
+
+    public function addDemandeModule(array $data): int
+    {
+        $file  = dirname($this->configFile) . '/demandes_modules.json';
+        $items = $this->getDemandesModules();
+        $maxId = 0;
+        foreach ($items as $it) {
+            if ((int) ($it['id'] ?? 0) > $maxId) {
+                $maxId = (int) $it['id'];
+            }
+        }
+        $newId = $maxId + 1;
+
+        $items[] = array_merge([
+            'id'         => $newId,
+            'statut'     => 'repondue_clara',
+            'created_at' => date('Y-m-d H:i:s'),
+        ], $data);
+
+        file_put_contents($file, json_encode($items, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+        return $newId;
+    }
 }

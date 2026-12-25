@@ -1333,3 +1333,684 @@ a {
         height: 270px;
     }
 }
+
+/* =========================================================
+   CHARTE OFFICIELLE MEDLINK FRONT OFFICE (SANS SIDEBAR)
+   ========================================================= */
+:root {
+    --fo-navy: #141B2D;
+    --bleu-encre: #141B2D;
+    --fo-teal: #FF5A4E;
+    --corail-electrique: #FF5A4E;
+    --fo-teal-dark: #E5483D;
+    --corail-hover: #E5483D;
+    --fo-teal-soft: #FFF0EE;
+    --fo-bg: #F4F1EA;
+    --blanc-perle: #F4F1EA;
+    --surface-blanc: #FFFFFF;
+    --fo-border: #E6E1D7;
+    --bordure-sable: #E6E1D7;
+    --fo-muted: #5B657A;
+    --texte-secondaire: #5B657A;
+    --fo-shadow: 0 12px 32px rgba(20, 27, 45, 0.06);
+    --fo-radius: 18px;
+}
+
+body.fo-body {
+    margin: 0;
+    font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--fo-navy);
+    background-color: #f6f5f2;
+    background-image: var(--fo-marble);
+    background-size: 1000px 1000px;
+}
+
+body.fo-body.senior-mode {
+    font-size: 17px;
+}
+
+body.fo-body h1,
+body.fo-body h2,
+body.fo-body h3 {
+    font-family: 'Manrope', system-ui, sans-serif;
+    font-weight: 800;
+    color: var(--fo-navy);
+}
+
+.fo-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: var(--fo-navy);
+    color: #FFFFFF;
+    box-shadow: 0 8px 24px rgba(20, 27, 45, 0.14);
+}
+
+.fo-header-top {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.fo-brand-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #FFFFFF;
+    color: var(--fo-navy);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-family: 'Manrope', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.fo-brand-pill img {
+    height: 24px;
+    width: auto;
+    object-fit: contain;
+}
+
+.fo-brand-pill strong {
+    color: var(--fo-teal);
+}
+
+.fo-quick-info {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 12.5px;
+    color: #DCE2EE;
+}
+
+.fo-quick-info i {
+    color: var(--fo-teal);
+}
+
+.fo-header-tools {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.lang-switch {
+    display: inline-flex;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 999px;
+    padding: 3px;
+}
+
+.lang-btn {
+    border: 0;
+    background: transparent;
+    color: #DCE2EE;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.lang-btn.active {
+    background: var(--fo-teal);
+    color: #FFFFFF;
+}
+
+.senior-toggle-btn {
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.08);
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.senior-toggle-btn.active {
+    background: var(--fo-teal);
+    border-color: var(--fo-teal);
+}
+
+.fo-notif-bell {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+.fo-header-navrow {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.fo-dropdown {
+    position: relative;
+}
+
+.fo-dropdown-btn {
+    background: rgba(255, 255, 255, 0.1);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.fo-dropdown-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    min-width: 220px;
+    background: #FFFFFF;
+    border: 1px solid var(--fo-border);
+    border-radius: 14px;
+    box-shadow: var(--fo-shadow);
+    padding: 8px;
+    z-index: 1200;
+}
+
+.fo-dropdown.open .fo-dropdown-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.fo-dropdown-menu a {
+    color: var(--fo-navy);
+    text-decoration: none;
+    padding: 8px 12px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.fo-dropdown-menu a:hover {
+    background: var(--fo-teal-soft);
+    color: var(--fo-teal);
+}
+
+.fo-main-links {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.fo-main-link {
+    color: #DCE2EE;
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 10px;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.fo-main-link:hover,
+.fo-main-link.active {
+    background: rgba(255, 90, 78, 0.18);
+    color: #FFFFFF;
+}
+
+.fo-header-cta {
+    background: var(--fo-teal);
+    color: #FFFFFF;
+    text-decoration: none;
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.fo-header-cta:hover {
+    background: var(--fo-teal-dark);
+}
+
+.fo-subnav {
+    background: #FFFFFF;
+    border-top: 1px solid var(--fo-border);
+    border-bottom: 1px solid var(--fo-border);
+    padding: 10px 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.fo-subnav-pill {
+    text-decoration: none;
+    color: var(--fo-navy);
+    background: var(--fo-bg);
+    border: 1px solid var(--fo-border);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.fo-subnav-pill:hover,
+.fo-subnav-pill.active {
+    background: var(--fo-teal);
+    border-color: var(--fo-teal);
+    color: #FFFFFF;
+}
+
+#contenu {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px 20px 44px;
+}
+
+#contenu .module-main {
+    max-width: 100%;
+    padding: 0;
+}
+
+/* Composants réutilisables MEDLINK */
+.fo-hero {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 28px;
+    align-items: center;
+}
+
+.fo-plate {
+    border-radius: 50%;
+    border: 6px solid #FFFFFF;
+    box-shadow: var(--fo-shadow);
+    overflow: hidden;
+}
+
+.fo-meal,
+.fo-item-card,
+.geo-panel {
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid var(--fo-border);
+    border-radius: var(--fo-radius);
+    box-shadow: var(--fo-shadow);
+    padding: 22px;
+}
+
+.fo-btn-primary {
+    background: var(--fo-teal);
+    color: #FFFFFF;
+    border: 0;
+    border-radius: 999px;
+    padding: 10px 20px;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.fo-btn-primary:hover {
+    background: var(--fo-teal-dark);
+}
+
+.fo-btn-line {
+    background: transparent;
+    color: var(--fo-navy);
+    border: 1.5px solid var(--fo-navy);
+    border-radius: 999px;
+    padding: 9px 19px;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+[dir="rtl"] .fo-header-top,
+[dir="rtl"] .fo-header-navrow,
+[dir="rtl"] .fo-subnav {
+    direction: rtl;
+}
+
+@media (max-width: 960px) {
+    .fo-quick-info {
+        display: none;
+    }
+    .fo-hero {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .fo-header-top,
+    .fo-header-navrow {
+        flex-wrap: wrap;
+        padding: 10px 14px;
+    }
+    .fo-main-links {
+        display: none;
+    }
+    #contenu {
+        padding: 18px 14px 36px;
+    }
+}
+
+/* =========================================================
+   MODALE SÉLECTEUR DE DATE PERSONNALISÉ (STYLE MEDLINK)
+   ========================================================= */
+.med-date-trigger-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.med-date-display {
+    cursor: pointer;
+    padding-right: 44px !important;
+    background: #FFFFFF;
+}
+
+.med-date-icon-btn {
+    position: absolute;
+    right: 10px;
+    background: transparent;
+    border: 0;
+    color: var(--fo-teal);
+    font-size: 16px;
+    cursor: pointer;
+    padding: 4px 6px;
+}
+
+.med-cal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 27, 45, 0.42);
+    backdrop-filter: blur(5px);
+    z-index: 2500;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+.med-cal-backdrop.open {
+    display: flex;
+}
+
+.med-cal-modal {
+    width: 100%;
+    max-width: 340px;
+    background: #FFFFFF;
+    border-radius: 22px;
+    border: 1px solid #E6E1D7;
+    box-shadow: 0 24px 60px rgba(20, 27, 45, 0.24);
+    padding: 22px 20px 20px;
+    font-family: 'DM Sans', sans-serif;
+}
+
+.med-cal-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.med-cal-head h3 {
+    margin: 0 0 10px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 19px;
+    font-weight: 800;
+    color: #141B2D;
+}
+
+.med-cal-selects {
+    display: flex;
+    gap: 8px;
+}
+
+.med-cal-selects select {
+    border: 1px solid #E6E1D7;
+    background: #FFFFFF;
+    color: #141B2D;
+    border-radius: 9px;
+    padding: 5px 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.med-cal-badge {
+    width: 48px;
+    height: 50px;
+    border-radius: 12px;
+    background: #FF5A4E;
+    color: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Manrope', sans-serif;
+    font-weight: 800;
+    font-size: 17px;
+    line-height: 1;
+    box-shadow: 0 8px 18px rgba(255, 90, 78, 0.35);
+    flex-shrink: 0;
+}
+
+.med-cal-badge::before {
+    content: '';
+    width: 24px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.55);
+    margin-bottom: 5px;
+}
+
+.med-cal-weekdays,
+.med-cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    gap: 4px;
+}
+
+.med-cal-weekdays span {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #141B2D;
+    padding: 6px 0;
+}
+
+.med-cal-weekdays span:first-child {
+    color: #FF5A4E;
+}
+
+.med-cal-day {
+    border: 0;
+    background: transparent;
+    color: #141B2D;
+    font-size: 13px;
+    font-weight: 600;
+    height: 36px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.med-cal-day.sunday {
+    color: #FF5A4E;
+}
+
+.med-cal-day:hover:not(:disabled) {
+    background: #FFF0EE;
+}
+
+.med-cal-day.selected {
+    background: #FFF0EE;
+    color: #FF5A4E;
+    font-weight: 800;
+    box-shadow: inset 0 0 0 1.5px #FF5A4E;
+}
+
+.med-cal-day:disabled {
+    color: #CBD3E3;
+    cursor: not-allowed;
+}
+
+.med-cal-confirm {
+    width: 100%;
+    margin-top: 16px;
+    background: #FF5A4E;
+    color: #FFFFFF;
+    border: 0;
+    border-radius: 12px;
+    padding: 11px 18px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(255, 90, 78, 0.28);
+}
+
+.med-cal-confirm:hover {
+    background: #E5483D;
+}
+
+.med-inline-cal-wrap {
+    display: flex;
+    justify-content: center;
+    padding: 8px 0;
+}
+
+.med-inline-cal-wrap .med-cal-modal {
+    max-width: 380px;
+    box-shadow: 0 12px 32px rgba(20, 27, 45, 0.08);
+}
+
+.med-cal-day.has-rdv {
+    position: relative;
+}
+
+.med-cal-day.has-rdv::after {
+    content: '';
+    position: absolute;
+    bottom: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #141B2D;
+}
+
+.fo-header.fo-header-single-white {
+    background: #FFFFFF;
+    color: var(--fo-navy);
+    box-shadow: 0 6px 20px rgba(20, 27, 45, 0.06);
+}
+
+/* =========================================================
+   FULLCALENDAR AU DESIGN DE LA NOUVELLE CARTE MEDLINK
+   ========================================================= */
+.med-fc-card {
+    background: #FFFFFF;
+    border: 1px solid #E6E1D7;
+    border-radius: 22px;
+    box-shadow: 0 12px 32px rgba(20, 27, 45, 0.08);
+    padding: 20px;
+}
+
+.med-fc-card .fc-toolbar-title {
+    font-family: 'Manrope', sans-serif !important;
+    font-weight: 800 !important;
+    font-size: 19px !important;
+    color: #141B2D !important;
+    text-transform: capitalize;
+}
+
+.med-fc-card .fc-button {
+    border-radius: 10px !important;
+    font-family: 'DM Sans', sans-serif !important;
+    font-weight: 700 !important;
+    font-size: 12.5px !important;
+    border: 1px solid #E6E1D7 !important;
+    background: #F4F1EA !important;
+    color: #141B2D !important;
+    box-shadow: none !important;
+}
+
+.med-fc-card .fc-button-active,
+.med-fc-card .fc-today-button:not(:disabled) {
+    background: #FF5A4E !important;
+    border-color: #FF5A4E !important;
+    color: #FFFFFF !important;
+}
+
+.med-fc-card .fc-col-header-cell-cushion {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #141B2D;
+    text-decoration: none !important;
+}
+
+.med-fc-card .fc-day-sun .fc-col-header-cell-cushion,
+.med-fc-card .fc-day-sun .fc-daygrid-day-number {
+    color: #FF5A4E !important;
+}
+
+.med-fc-card .fc-day-today {
+    background: #FFF0EE !important;
+}
+
+.med-fc-card .fc-day-today .fc-daygrid-day-number {
+    background: #FF5A4E;
+    color: #FFFFFF !important;
+    border-radius: 8px;
+    padding: 2px 7px;
+    margin: 4px;
+    font-weight: 800;
+}
+
+.med-fc-card .fc-daygrid-day-frame {
+    border-radius: 10px;
+    transition: background 0.15s ease;
+}
+
+.med-fc-card .fc-daygrid-day:hover .fc-daygrid-day-frame {
+    background: #FFF7F6;
+}

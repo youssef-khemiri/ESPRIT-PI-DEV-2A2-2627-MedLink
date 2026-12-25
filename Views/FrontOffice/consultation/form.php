@@ -266,10 +266,13 @@ $telDefault  = TunisiaHelper::normalizePhone((string)($consultation['patient_tel
                 <div class="form-row">
                     <div>
                         <label for="date_rdv">Date du rendez-vous *</label>
-                        <input type="date" id="date_rdv" name="date_rdv"
-                               min="<?= date('Y-m-d') ?>"
-                               class="<?= !empty($fieldErrors['date_rdv']) ? 'input-invalid' : '' ?>"
-                               value="<?= htmlspecialchars($dateDefault) ?>">
+                        <div class="med-date-trigger-wrap">
+                            <input type="text" id="date_rdv_display" readonly class="med-date-display <?= !empty($fieldErrors['date_rdv']) ? 'input-invalid' : '' ?>" value="<?= htmlspecialchars(date('d/m/Y', strtotime($dateDefault))) ?>" placeholder="JJ/MM/AAAA">
+                            <input type="hidden" id="date_rdv" name="date_rdv" min="<?= date('Y-m-d') ?>" value="<?= htmlspecialchars($dateDefault) ?>">
+                            <button type="button" id="openDateModalBtn" class="med-date-icon-btn" title="Choisir une date">
+                                <i class="fa-regular fa-calendar"></i>
+                            </button>
+                        </div>
                         <?php if (!empty($fieldErrors['date_rdv'])): ?>
                             <span class="field-error"><?= htmlspecialchars($fieldErrors['date_rdv']) ?></span>
                         <?php endif; ?>

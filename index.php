@@ -5,29 +5,13 @@
 
 session_start();
 
-// ---------------------------------------------------------------------------
-// Intégration avec le module gestions-utilisateur (page de login)
-//   false : le Front Office s'affiche directement (pour tester le module seul)
-//   true  : si personne n'est connecté, redirection vers la page de login
-// ---------------------------------------------------------------------------
-$REQUIRE_LOGIN = true;
-
-$loginPath = 'Etudiant_1_Yasmine_Ben_Miled/views/FrontOffice/login.php';
-
-// Le login du module utilisateurs enregistre $_SESSION['user_id']
-$isLoggedIn = !empty($_SESSION['user_id']);
-
-if ($REQUIRE_LOGIN && !$isLoggedIn && file_exists(__DIR__ . '/' . $loginPath)) {
-    header('Location: ' . $loginPath);
-    exit;
-}
-
 require_once __DIR__ . '/config.php';
 
 // Chargement des Services
 require_once __DIR__ . '/Services/TunisiaHelper.php';
 require_once __DIR__ . '/Services/ClaraMessenger.php';
 require_once __DIR__ . '/Services/GeminiAssistant.php';
+require_once __DIR__ . '/Services/AssistanceSync.php';
 
 // Chargement des Modèles
 require_once __DIR__ . '/Models/Medecin.php';
@@ -84,6 +68,12 @@ if ($space === 'front') {
             break;
         case 'slots_ajax':
             $ctrl->slotsAjax();
+            break;
+        case 'demande_module':
+            $ctrl->receiveModuleDemande();
+            break;
+        case 'book':
+            $ctrl->bookFromAssistance();
             break;
         default:
             $ctrl->index();

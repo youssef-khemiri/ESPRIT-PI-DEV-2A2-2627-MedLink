@@ -19,7 +19,7 @@ $totalDispos = count($medecinsDispos) + count($rolesDispos);
     <?php endif; ?>
 
     <?php if ($waDispatch): ?>
-        <div class="clara-dispatch-card" id="autoWhatsappDispatch">
+        <div class="clara-dispatch-card" id="autoWhatsappDispatch" data-wa-url="<?= htmlspecialchars($waDispatch['url'] ?? '') ?>">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;">
                 <div style="flex:1;min-width:260px;">
                     <span class="eyebrow">SECRÉTAIRE CLARA · ENVOI AUTOMATIQUE WHATSAPP</span>
@@ -52,6 +52,11 @@ $totalDispos = count($medecinsDispos) + count($rolesDispos);
                     <pre style="background:#F4F1EA;padding:12px 14px;border-radius:10px;font-size:12px;border:1px solid #E6E1D7;white-space:pre-wrap;font-family:'DM Sans',sans-serif;color:#141B2D;"><?= htmlspecialchars($waDispatch['message']) ?></pre>
                 </div>
                 <div style="display:flex;flex-direction:column;gap:8px;">
+                    <?php if (!empty($waDispatch['url'])): ?>
+                        <a href="<?= htmlspecialchars($waDispatch['url']) ?>" target="_blank" rel="noopener" class="module-btn module-btn-wa">
+                            <i class="fa-brands fa-whatsapp"></i> Envoyer sur WhatsApp
+                        </a>
+                    <?php endif; ?>
                     <?php if (!empty($waDispatch['id'])): ?>
                         <a href="index.php?space=front&controller=consultation&action=details&type=consultation&id=<?= (int)$waDispatch['id'] ?>" class="module-btn module-btn-light module-btn-sm">
                             <i class="fa-solid fa-print"></i> Ticket &amp; Détails RDV
@@ -174,12 +179,12 @@ $totalDispos = count($medecinsDispos) + count($rolesDispos);
             <h2 style="font-size:22px;">Rechercher un praticien dans votre zone</h2>
         </div>
 
-        <form method="GET" action="index.php" class="med-form">
+        <form method="GET" action="index.php#praticiens-espace" id="smartFilterForm" class="med-form">
             <input type="hidden" name="space" value="front">
             <input type="hidden" name="controller" value="consultation">
             <input type="hidden" name="action" value="index">
 
-            <div class="filter-grid">
+            <div class="filter-grid" style="grid-template-columns:1.2fr 1.1fr 1.1fr 0.9fr auto;">
                 <div>
                     <label for="filterLocalisation">Localisation / Zone</label>
                     <input type="text" id="filterLocalisation" name="localisation"
@@ -194,16 +199,43 @@ $totalDispos = count($medecinsDispos) + count($rolesDispos);
                 </div>
 
                 <div>
-                    <label for="filterCategorie">Catégorie</label>
-                    <select id="filterCategorie" name="categorie">
-                        <option value="tous" <?= $categorie === 'tous' ? 'selected' : '' ?>>Tous</option>
-                        <option value="medecins" <?= $categorie === 'medecins' ? 'selected' : '' ?>>Médecins</option>
-                        <option value="roles" <?= $categorie === 'roles' ? 'selected' : '' ?>>Rôles Médicaux</option>
+                    <label for="filterSpecialite">Médecins</label>
+                    <?php
+                    $allSpecialites = array_values(array_unique(array_merge([
+                        'Généraliste',
+                        'Médecin de famille',
+                        'Cardiologue',
+                        'Dermatologue',
+                        'Neurologue',
+                        'Pneumologue',
+                        'Endocrinologue',
+                        'Ophtalmologue',
+                        'Orthopédiste',
+                        'ORL',
+                        'Gynécologue',
+                        'Obstétricien',
+                        'Psychiatre',
+                        'Pédiatre',
+                        'Pédopsychiatre',
+                        'Dentiste',
+                        'Orthodontiste',
+                        'Parodontiste',
+                        'Radiologue',
+                    ], $specialites)));
+                    sort($allSpecialites);
+                    ?>
+                    <select id="filterSpecialite" name="specialite">
+                        <option value="">Toutes les spécialités</option>
+                        <?php foreach ($allSpecialites as $sp): ?>
+                            <option value="<?= htmlspecialchars($sp) ?>" <?= $specialite === $sp ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($sp) ?>
+                            </option>
+                        <?php endforeach; ?>
                     </select>
                 </div>
 
                 <div>
-                    <label for="filterRoleType">Rôle Médical</label>
+                    <label for="filterRoleType">Rôles médicaux</label>
                     <select id="filterRoleType" name="role_type">
                         <option value="">Tous les rôles</option>
                         <?php foreach (RoleMedical::ROLES_AUTORISES as $rt): ?>
@@ -215,16 +247,7 @@ $totalDispos = count($medecinsDispos) + count($rolesDispos);
                 </div>
 
                 <div>
-                    <label for="filterDispo">Disponibilité</label>
-                    <select id="filterDispo" name="disponible">
-                        <option value="" <?= $dispoOnly === '' ? 'selected' : '' ?>>Tous</option>
-                        <option value="1" <?= $dispoOnly === '1' ? 'selected' : '' ?>>Disponibles</option>
-                        <option value="0" <?= $dispoOnly === '0' ? 'selected' : '' ?>>Indisponibles</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label for="filterHeure">Heure souhaitée</label>
+                    <label for="filterHeure">Temps</label>
                     <input type="time" id="filterHeure" name="heure_souhaitee" value="<?= htmlspecialchars($heureSouhaitee) ?>">
                 </div>
 
@@ -232,12 +255,25 @@ $totalDispos = count($medecinsDispos) + count($rolesDispos);
                     <button type="submit" class="module-btn module-btn-coral" style="flex:1;">
                         <i class="fa-solid fa-search"></i> Filtrer
                     </button>
-                    <a href="index.php?space=front&controller=consultation&action=index" class="module-btn module-btn-light module-btn-sm" title="Réinitialiser">
+                    <a href="index.php?space=front&controller=consultation&action=index#recherche-zone" class="module-btn module-btn-light module-btn-sm" title="Réinitialiser">
                         <i class="fa-solid fa-rotate-left"></i>
                     </a>
                 </div>
             </div>
         </form>
+        <script>
+        (function () {
+            const form = document.getElementById('smartFilterForm');
+            const specSel = document.getElementById('filterSpecialite');
+            const roleSel = document.getElementById('filterRoleType');
+            if (!form) return;
+
+            form.addEventListener('submit', function () {
+                const isRoles = (roleSel && roleSel.value !== '' && (!specSel || specSel.value === ''));
+                form.action = 'index.php' + (isRoles ? '#roles-espace' : '#praticiens-espace');
+            });
+        })();
+        </script>
     </div>
 
     <!-- =========================================
@@ -471,7 +507,96 @@ $totalDispos = count($medecinsDispos) + count($rolesDispos);
                 <span class="module-status" style="background:#FF5A4E;color:#fff;">En ligne WhatsApp</span>
             </div>
         </div>
-        <div id="rdvCalendar" class="calendar-box" data-events='<?= htmlspecialchars(json_encode($calendarEvents, JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') ?>'></div>
+        <div id="rdvCalendar" class="calendar-box med-fc-card" data-events='<?= htmlspecialchars(json_encode($calendarEvents, JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') ?>'></div>
+    </section>
+
+    <!-- =========================================
+         7b. DEMANDES INTER-MODULES & RÉPONSES AUTOMATIQUES DE CLARA
+         ========================================= -->
+    <section class="module-panel" id="demandes-clara">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+            <div class="module-title" style="margin-bottom:0;">
+                <span class="eyebrow">SECRÉTAIRE CLARA · PASSERELLE INTER-MODULES</span>
+                <h2 style="font-size:24px;">Demandes des modules &amp; Réponses automatiques de Clara</h2>
+                <p>Clara lit automatiquement les demandes envoyées depuis <strong>Nutrition</strong> (Mariem), <strong>Santé mentale</strong> (Tasnim) et <strong>Assistance</strong> (Khadija) et propose en direct les praticiens disponibles.</p>
+            </div>
+        </div>
+
+        <form method="POST" action="index.php?space=front&controller=consultation&action=demande_module" class="med-form" style="background:var(--ml-bg);padding:16px;border-radius:14px;border:1px solid var(--ml-border);margin-bottom:18px;">
+            <div class="form-row">
+                <div>
+                    <label>Module source</label>
+                    <select name="source_module">
+                        <option value="nutrition">Nutrition — Mariem Marzouk</option>
+                        <option value="sante_mentale">Santé mentale — Tasnim Debbiche</option>
+                        <option value="assistance">Assistance — Khadija Arfa</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Rôle médical demandé</label>
+                    <select name="role_demande">
+                        <option value="Nutritionniste">Nutritionniste</option>
+                        <option value="Psychologue">Psychologue</option>
+                        <option value="Infirmier">Infirmier</option>
+                        <option value="Aide-soignant">Aide-soignant</option>
+                        <option value="Sage-femme">Sage-femme</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Nom du patient</label>
+                    <input type="text" name="patient_nom" placeholder="Ex : Ahmed Ben Ali" required>
+                </div>
+                <div>
+                    <label>Zone</label>
+                    <input type="text" name="patient_localisation" placeholder="Ex : Tunis">
+                </div>
+            </div>
+            <div class="form-row" style="margin-bottom:0;align-items:end;">
+                <div style="grid-column:span 3;">
+                    <label>Besoin / Motif envoyé par le module</label>
+                    <input type="text" name="motif" placeholder="Ex : Suivi nutritionnel, accompagnement psychologique ou soin à domicile..." required>
+                </div>
+                <div>
+                    <button type="submit" class="module-btn module-btn-coral" style="width:100%;">
+                        <i class="fa-solid fa-paper-plane"></i> Envoyer à Clara
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        <?php if (empty($demandesModules)): ?>
+            <p style="color:var(--ml-text-muted);font-size:13.5px;">Aucune demande inter-modules reçue pour le moment. Utilisez le formulaire ci-dessus pour simuler un envoi vers Clara.</p>
+        <?php else: ?>
+            <div style="display:flex;flex-direction:column;gap:14px;">
+                <?php foreach ($demandesModules as $dm): ?>
+                    <div style="background:var(--ml-white);border:1px solid var(--ml-border);border-left:4px solid var(--ml-terracotta);border-radius:14px;padding:16px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+                            <div>
+                                <span class="module-status status-ok"><?= htmlspecialchars($dm['source_label'] ?? $dm['source_module']) ?></span>
+                                <span class="module-status status-warn"><?= htmlspecialchars($dm['role_demande'] ?? '') ?></span>
+                                <strong style="margin-left:6px;color:var(--ml-forest);"><?= htmlspecialchars($dm['patient_nom'] ?? '') ?></strong>
+                            </div>
+                            <small style="color:var(--ml-text-muted);"><?= htmlspecialchars($dm['created_at'] ?? '') ?></small>
+                        </div>
+                        <p style="font-size:13px;color:var(--ml-text-muted);margin-bottom:8px;"><strong>Besoin :</strong> <?= htmlspecialchars($dm['motif'] ?? '') ?></p>
+                        <p style="font-size:13.5px;color:var(--ml-forest);background:var(--ml-terracotta-soft);padding:10px 12px;border-radius:10px;margin-bottom:10px;">
+                            <i class="fa-solid fa-headset" style="color:var(--ml-terracotta);"></i>
+                            <strong>Réponse automatique de Clara :</strong> <?= htmlspecialchars($dm['clara_reply'] ?? '') ?>
+                        </p>
+                        <?php if (!empty($dm['propositions'])): ?>
+                            <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                                <?php foreach ($dm['propositions'] as $p): ?>
+                                    <a href="<?= htmlspecialchars($p['bookUrl']) ?>" class="module-btn module-btn-light module-btn-sm">
+                                        <i class="fa-solid fa-calendar-check" style="color:var(--ml-terracotta);"></i>
+                                        <?= htmlspecialchars($p['nom']) ?> (<?= htmlspecialchars($p['meta']) ?> · <?= htmlspecialchars($p['tarif']) ?>)
+                                    </a>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
     </section>
 
     <!-- =========================================
