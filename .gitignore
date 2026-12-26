@@ -1,8 +1,0 @@
-# Secrets locaux (clé Gemini) : ne jamais publier
-config.local.php
-_legacy/
-*.log
-*.tmp
-cj.*
-.DS_Store
-Thumbs.db
