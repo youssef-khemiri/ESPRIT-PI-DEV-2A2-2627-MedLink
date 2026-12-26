@@ -1,0 +1,15 @@
+# Module Gestion des dons : /public/ -> front office, /admin/ -> back office
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Les vrais fichiers et dossiers (css, images, uploads...) sont servis tels quels
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # /public/... et /admin/... passent par le routeur unique
+    RewriteRule ^(public|admin)(/.*)?$ index.php [L,QSA]
+</IfModule>
