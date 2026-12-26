@@ -1,0 +1,96 @@
+/* MEDLINK — charte Forêt & Terracotta sur fond Lin. Chargée en dernier. */
+:root {
+  --ml-forest: #173B3F;
+  --ml-terracotta: #C58B65;
+  --ml-terracotta-hover: #B07550;
+  --ml-terracotta-soft: rgba(197, 139, 101, 0.14);
+  --ml-bg: #F5F1E9;
+  --ml-sage-soft: #D5E5DE;
+  --ml-mint: #D5E5DE;
+  --ml-champagne: #E7A49A;
+  --ml-text: #293638;
+  --ml-text-muted: #526163;
+  --ml-white: #FFFFFF;
+  --ml-border: rgba(23, 59, 63, 0.11);
+  --ml-font-heading: 'Playfair Display', Georgia, serif;
+  --ml-font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --ml-shadow: 0 10px 28px rgba(23, 59, 63, 0.05);
+}
+/* variables du module reliées à la charte */
+:root {
+  --fo-bg: var(--ml-bg); --fo-surface: var(--ml-white); --fo-border: var(--ml-border); --fo-text: var(--ml-text); --fo-muted: var(--ml-text-muted);
+  --fo-teal: var(--ml-terracotta); --fo-teal-dark: var(--ml-terracotta-hover); --fo-teal-soft: var(--ml-terracotta-soft); --fo-navy: var(--ml-forest);
+  --fo-coral: var(--ml-terracotta); --fo-coral-dark: var(--ml-terracotta-hover); --fo-coral-soft: var(--ml-terracotta-soft);
+  --fo-serif: var(--ml-font-heading); --fo-radius: 18px; --fo-shadow: var(--ml-shadow);
+  --adm-bg: var(--ml-bg); --adm-surface: var(--ml-white); --adm-border: var(--ml-border); --adm-line: var(--ml-border); --adm-text: var(--ml-text); --adm-muted: var(--ml-text-muted);
+  --adm-primary: var(--ml-terracotta); --adm-primary-dark: var(--ml-terracotta-hover); --adm-primary-soft: var(--ml-terracotta-soft); --adm-navy: var(--ml-forest);
+  --adm-success: #16805E; --adm-success-soft: #E5F7F1; --adm-radius: 14px; --adm-shadow: var(--ml-shadow); --adm-serif: var(--ml-font-heading);
+}
+body.fo-body, body.adm-body { background: var(--ml-bg); color: var(--ml-text); font-family: var(--ml-font-body); font-size: 14.5px; line-height: 1.55; }
+body h1, body h2, body h3, body h4 { font-family: var(--ml-font-heading); color: var(--ml-forest); }
+body .fo-info h2, body .fo-info h3, body .fo-chat-head h2, body .fo-chat-head h3 { color: #fff; }
+
+/* cartes */
+.adm-card, .og-card, .fo-shopping, .fo-advice-item, .fo-empty { background: var(--ml-white); border: 1px solid var(--ml-border); box-shadow: var(--ml-shadow); }
+.adm-card { border-radius: 14px; }
+.og-card, .fo-shopping, .fo-advice-item { border-radius: 18px; }
+
+/* boutons */
+body .fo-btn, body .adm-btn { border-radius: 10px; transition: transform .2s, background .2s, color .2s, box-shadow .2s; }
+body .fo-btn:hover, body .adm-btn:hover { transform: translateY(-1px); }
+body .fo-btn-primary, body .adm-btn-primary { background: var(--ml-forest); color: #fff !important; box-shadow: none; }
+body .fo-btn-primary:hover, body .adm-btn-primary:hover { background: var(--ml-terracotta); box-shadow: 0 4px 12px rgba(197, 139, 101, 0.35); }
+body .fo-btn-line, body .adm-btn-secondary { background: var(--ml-white); border: 1px solid var(--ml-border); color: var(--ml-forest) !important; }
+body .fo-btn-line:hover, body .adm-btn-secondary:hover { background: var(--ml-terracotta-soft); color: var(--ml-forest) !important; }
+
+/* formulaires */
+body input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), body select, body textarea { border: 1px solid var(--ml-border); border-radius: 10px; background-color: var(--ml-white); font-family: var(--ml-font-body); color: var(--ml-text); }
+body input[type=search] { border-radius: 20px; }
+body input:focus, body select:focus, body textarea:focus { border-color: var(--ml-terracotta); outline: none; }
+
+/* tableaux et badges */
+.adm-table th { color: var(--ml-text-muted); background: transparent; border-bottom: 1px solid var(--ml-border); }
+.adm-table td { border-bottom: 1px solid var(--ml-border); }
+.adm-table tbody tr:hover td { background: rgba(23, 59, 63, .025); }
+.adm-badge, .fo-badge, .og-badge { border-radius: 999px; }
+.adm-badge.neutral { background: rgba(23, 59, 63, .08); color: #173B3F; }
+.adm-badge.success { background: #E5F7F1; color: #16805E; }
+
+/* en-tête Front Office */
+.fo-shell { display: block; }
+.ml-header { position: sticky; top: 0; z-index: 30; }
+.ml-header a { text-decoration: none; }
+.ml-header-bar { background: var(--ml-forest); }
+.ml-header-inner { max-width: 1180px; margin: 0 auto; display: flex; align-items: center; gap: 28px; padding: 10px 24px; }
+.ml-header .ml-brand { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 700; font-size: 20px; letter-spacing: .02em; }
+.ml-brand span { color: #fff; }
+.ml-brand img { height: 40px; width: auto; }
+.ml-links { display: flex; gap: 24px; }
+.ml-links a { color: var(--ml-sage-soft); font-weight: 500; padding: 6px 0; border-bottom: 2px solid transparent; }
+.ml-links a:hover, .ml-links a.is-active { color: #fff; border-bottom-color: var(--ml-terracotta); }
+.ml-cta { margin-left: auto; padding: 9px 16px; border-radius: 10px; background: var(--ml-terracotta); color: #fff; font-weight: 600; white-space: nowrap; }
+.ml-cta:hover { background: var(--ml-terracotta-hover); }
+.ml-subnav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 10px 20px; background: var(--ml-white); border-bottom: 1px solid var(--ml-border); }
+.ml-subnav a { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--ml-border); color: var(--ml-forest); font-size: 13px; font-weight: 500; }
+.ml-subnav a i { color: var(--ml-terracotta); }
+.ml-subnav a:hover { background: var(--ml-terracotta-soft); }
+.ml-subnav a.is-active { background: var(--ml-forest); border-color: var(--ml-forest); color: #fff; }
+.ml-subnav .sidebar-count { min-width: 18px; padding: 0 5px; border-radius: 999px; background: var(--ml-terracotta); color: #fff; font-size: 11px; text-align: center; }
+.fo-section, .fo-group, #resultat, #questionnaire, #assistant { scroll-margin-top: 130px; }
+@media (max-width: 760px) { .ml-subnav { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; } }
+@media (max-width: 600px) { .ml-links, .ml-brand span { display: none; } .ml-header-inner { padding: 8px 14px; } }
+@media print { .ml-header { display: none !important; } }
+
+/* Fond marbre nuageux (SVG inline, sans image externe). */
+body.fo-body { --fo-marble: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='1000'%3E%3Cfilter id='m' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.005 0.01' numOctaves='6' seed='14' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 .42  0 0 0 0 .44  0 0 0 0 .47  0 0 0 1.5 -.62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' fill='%23F5F1E9'/%3E%3Crect width='100%25' height='100%25' filter='url(%23m)' opacity='.45'/%3E%3C/svg%3E"); }
+body.adm-body { --fo-marble: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='1000'%3E%3Cfilter id='m' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.005 0.01' numOctaves='6' seed='14' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 .42  0 0 0 0 .44  0 0 0 0 .47  0 0 0 1.5 -.62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' fill='%230E2629'/%3E%3Crect width='100%25' height='100%25' filter='url(%23m)' opacity='.22'/%3E%3C/svg%3E"); }
+body.fo-body, body.adm-body { background-color: #F5F1E9; background-image: var(--fo-marble); background-size: 1000px 1000px; }
+body.fo-body .fo-shell, body.fo-body .fo-main { background: transparent; }
+body.adm-body { background-color: #0E2629; }
+body.adm-body .adm-pagehead h1 { color: #fff; }
+body.adm-body .adm-pagehead h1::before { color: var(--ml-terracotta); }
+body.adm-body .adm-pagehead p { color: var(--ml-sage-soft); }
+body.adm-body .adm-pagehead .adm-btn-primary { background: var(--ml-terracotta); }
+body.adm-body .adm-pagehead .adm-btn-primary:hover { background: var(--ml-terracotta-hover); }
+@media print { body.adm-body { background-color: #fff; } body.adm-body .adm-pagehead h1, body.adm-body .adm-pagehead p { color: #173B3F; } }
+@media print { body.fo-body, body.adm-body { background-image: none; } }

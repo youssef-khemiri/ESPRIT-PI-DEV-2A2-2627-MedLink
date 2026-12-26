@@ -1,0 +1,64 @@
+<?php
+// Chemin web du module, calculé d'après son emplacement dans htdocs (ex. /clinique-medicale-modules/module-nutrition
+// ou /MedLink/module-nutrition) : le module fonctionne donc dans n'importe quel dossier.
+$nutDocRoot = rtrim(str_replace('\\', '/', (string)realpath($_SERVER['DOCUMENT_ROOT'] ?? '')), '/');
+$nutDir = str_replace('\\', '/', __DIR__);
+$nutRel = ($nutDocRoot !== '' && stripos($nutDir, $nutDocRoot) === 0) ? substr($nutDir, strlen($nutDocRoot)) : '/clinique-medicale-modules/module-nutrition';
+define('BASE_URL', implode('/', array_map('rawurlencode', explode('/', $nutRel))));
+unset($nutDocRoot, $nutDir, $nutRel);
+
+// Session partagée avec le projet Utilisateurs (même nom de cookie et même chemin) : une seule connexion pour tous les modules.
+function nutrition_start_session(): void {
+    if (session_status() !== PHP_SESSION_NONE) return;
+    ini_set('session.use_strict_mode', '1');
+    ini_set('session.use_only_cookies', '1');
+    session_name('MEDLINKSESSID');
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path' => '/',
+        'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+    session_start();
+}
+
+// Réglages privés (clé Gemini) : copiez config.local.example.php en config.local.php.
+// À défaut, les variables d'environnement GEMINI_API_KEY / GEMINI_MODEL sont utilisées.
+if (is_file(__DIR__ . '/config.local.php')) require_once __DIR__ . '/config.local.php';
+if (!defined('GEMINI_API_KEY')) define('GEMINI_API_KEY', (string)(getenv('GEMINI_API_KEY') ?: ''));
+if (!defined('GEMINI_MODEL')) define('GEMINI_MODEL', (string)(getenv('GEMINI_MODEL') ?: 'gemini-3.5-flash-lite'));
+// Modèles de secours (séparés par des virgules), essayés quand le principal est saturé ou retiré.
+if (!defined('GEMINI_FALLBACK_MODELS')) define('GEMINI_FALLBACK_MODELS', (string)(getenv('GEMINI_FALLBACK_MODELS') ?: 'gemini-3.6-flash,gemini-3.5-flash,gemini-3.8-flash,gemini-3.7-flash,gemini-flash-latest,gemini-3.1-flash-lite,gemini-flash-lite-latest'));
+
+// Le module est autonome (sans comptes) : chaque personne est un visiteur, reconnu par son cookie.
+// Point d'intégration : renvoyer ici le compte connecté quand la gestion des utilisateurs sera rebranchée.
+function current_user(): ?array {
+    return null;
+}
+
+// Échappement HTML court, utilisé dans les vues (appel : e($valeur))
+function e(?string $value): string {
+    return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
+}
+
+// Version d'un fichier de Views/assets (date de modification) : force le navigateur
+// à recharger un CSS/JS modifié au lieu d'utiliser une ancienne copie en cache.
+function asset_version(string $file): int {
+    return (int)@filemtime(__DIR__ . '/Views/assets/' . $file);
+}
+
+// Connexion à la base de données (définie une seule fois pour tout le module)
+class Database {
+    private string $host = 'localhost';
+    private string $db_name = 'gestion_utilisateurs';   // base unique : tables Nutrition + table users du projet Utilisateurs
+    private string $username = 'root';
+    private string $password = '';
+    public function connect(): PDO {
+        $dsn = "mysql:host={$this->host};dbname={$this->db_name};charset=utf8mb4";
+        return new PDO($dsn, $this->username, $this->password, [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        ]);
+    }
+}

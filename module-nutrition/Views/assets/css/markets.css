@@ -1,0 +1,66 @@
+/* Carte « Où acheter ces ingrédients ? » (sous « Ingrédients à prévoir ») */
+.fo-markets { margin-top: 22px; padding: 22px 24px 18px; border-radius: 28px; background: rgba(255, 255, 255, .72); backdrop-filter: blur(8px); }
+.fo-markets-head h3 { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; font-family: var(--fo-serif); font-size: 18px; color: var(--fo-navy); }
+.fo-markets-head h3 i { color: var(--fo-teal); }
+.fo-markets-head p { margin: 0 0 14px; font-size: 13.5px; color: var(--fo-muted); }
+
+/* Barre de recherche */
+.fo-markets-search { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.fo-markets-field { flex: 1 1 260px; position: relative; }
+.fo-markets-field i { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--fo-muted); pointer-events: none; }
+.fo-markets-field input { width: 100%; height: 46px; padding: 0 16px 0 42px; border-radius: 999px; border: 1px solid var(--fo-border); background: #fff; font: inherit; font-size: 14px; color: var(--fo-text); }
+.fo-markets-field input:focus { outline: none; border-color: var(--fo-teal); box-shadow: 0 0 0 3px var(--fo-teal-soft); }
+.fo-markets-search .fo-btn { height: 46px; }
+.fo-markets-locate { background: #fff; color: var(--fo-navy) !important; border-color: var(--fo-border); }
+.fo-markets-locate:hover { border-color: var(--fo-teal); color: var(--fo-teal) !important; }
+.fo-markets-locate:disabled { opacity: .6; cursor: progress; }
+
+/* Filtres par enseigne */
+.fo-markets-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.fo-markets-filters button { padding: 6px 14px; border-radius: 999px; border: 1px solid var(--fo-border); background: #fff; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--fo-text); cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+.fo-markets-filters button:hover { border-color: var(--fo-teal); color: var(--fo-teal); }
+.fo-markets-filters button.is-active { background: var(--fo-navy); border-color: var(--fo-navy); color: #fff; }
+
+/* Liste à gauche, carte à droite (comme une appli de cartes) */
+.fo-markets-body { display: grid; grid-template-columns: minmax(250px, 340px) 1fr; gap: 14px; height: 460px; }
+.fo-markets-panel { display: flex; flex-direction: column; min-height: 0; border-radius: 20px; background: #fff; border: 1px solid var(--fo-border); overflow: hidden; }
+.fo-markets-status { margin: 0; padding: 12px 16px; font-size: 12.5px; color: var(--fo-muted); border-bottom: 1px solid var(--fo-border); }
+.fo-markets-status.is-error { color: var(--fo-coral-dark); background: var(--fo-coral-soft); }
+.fo-markets-list { flex: 1; min-height: 0; margin: 0; padding: 8px; list-style: none; overflow-y: auto; position: relative; }
+.fo-markets-list[aria-busy="true"] { opacity: .5; }
+.fo-markets-item { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border-radius: 14px; cursor: pointer; transition: background .2s; }
+.fo-markets-item + .fo-markets-item { margin-top: 2px; }
+.fo-markets-item:hover, .fo-markets-item:focus-visible { background: var(--fo-bg); outline: none; }
+.fo-markets-item.is-active { background: var(--fo-teal-soft); }
+.fo-markets-info { flex: 1; min-width: 0; display: grid; gap: 2px; font-size: 12.5px; color: var(--fo-muted); }
+.fo-markets-info strong { font-size: 14px; color: var(--fo-navy); }
+.fo-markets-item.is-brand strong::after { content: ''; display: inline-block; width: 7px; height: 7px; margin-left: 6px; vertical-align: middle; border-radius: 50%; background: var(--fo-teal); }
+.fo-markets-kind { color: var(--fo-text); font-weight: 600; }
+.fo-markets-hours { color: #2f8a4c; }
+.fo-markets-tel { color: var(--fo-teal-dark); text-decoration: none; }
+.fo-markets-tel:hover { text-decoration: underline; }
+.fo-markets-go { flex: none; align-self: center; padding: 6px 12px; border-radius: 999px; background: var(--fo-navy); color: #fff !important; font-size: 12px; font-weight: 600; text-decoration: none; }
+.fo-markets-go:hover { background: var(--fo-teal); }
+
+.fo-markets-mapwrap { position: relative; min-height: 0; border-radius: 20px; overflow: hidden; border: 1px solid var(--fo-border); }
+.fo-markets-map { width: 100%; height: 100%; background: #e8e4dc; }
+.fo-markets-area { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 500; display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border: 0; border-radius: 999px; background: var(--fo-navy); color: #fff; font: inherit; font-size: 13px; font-weight: 600; box-shadow: 0 6px 18px rgba(0, 0, 0, .25); cursor: pointer; }
+.fo-markets-area:hover { background: var(--fo-teal); }
+.fo-markets-area[hidden] { display: none; }
+.fo-markets-note { margin: 12px 0 0; font-size: 11.5px; color: var(--fo-muted); }
+
+/* Marqueurs */
+.fo-mk { background: none; border: 0; }
+.fo-mk span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: #526163; border: 2px solid #fff; box-shadow: 0 3px 8px rgba(0, 0, 0, .3); }
+.fo-mk span i { transform: rotate(45deg); color: #fff; font-size: 13px; }
+.fo-mk-brand span { background: var(--fo-coral); }
+.fo-mk-market span { background: #2f8a4c; }
+.fo-mk-pop { display: grid; gap: 3px; min-width: 170px; font-family: inherit; font-size: 12.5px; color: var(--fo-muted); }
+.fo-mk-pop strong { font-size: 14px; color: var(--fo-navy); }
+.fo-mk-pop .fo-markets-go { justify-self: start; margin-top: 6px; }
+
+@media (max-width: 900px) {
+    .fo-markets { padding: 18px 16px 14px; }
+    .fo-markets-body { grid-template-columns: 1fr; grid-template-rows: 340px 280px; height: auto; }
+    .fo-markets-mapwrap { order: -1; }
+}
