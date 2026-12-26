@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/bootstrap.php';
+require_once __DIR__ . '/Controllers/Gateway/bootstrap.php';
 $area=(($_GET['url']??'')==='admin')?'back':($_GET['area']??'front');
 $entity=$_GET['entity']??(($area==='front')?'home':'demande');
 $action=$_GET['action']??'index';
