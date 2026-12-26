@@ -1,0 +1,176 @@
+[
+    {
+        "id": 4,
+        "statut": "repondue_clara",
+        "created_at": "2026-12-25 22:24:53",
+        "source_module": "assistance",
+        "source_label": "Assistance (Khadija Arfa) · API #99",
+        "role_demande": "Assistant à domicile",
+        "patient_nom": "Demande API #99",
+        "patient_telephone": "",
+        "patient_localisation": "Tunis",
+        "motif": "Test",
+        "clara_reply": "Clara a traité la demande API #99 (Assistant à domicile) et transmis 1 professionnel(s) vérifié(s).",
+        "propositions": [
+            {
+                "type": "role",
+                "id": 38,
+                "nom": "Kais Cherni",
+                "meta": "Aide-soignant · Soins & accompagnement · Tunis",
+                "horaire": "2026-12-26 09:00",
+                "tarif": "",
+                "bookUrl": "index.php?space=front&controller=consultation&action=form&role_medical_id=38&date=2026-12-26"
+            }
+        ]
+    },
+    {
+        "id": 3,
+        "statut": "repondue_clara",
+        "created_at": "2026-12-25 21:25:17",
+        "source_module": "assistance",
+        "source_label": "Assistance (Khadija Arfa) · API #12",
+        "role_demande": "Infirmier",
+        "patient_nom": "Demande API #12",
+        "patient_telephone": "",
+        "patient_localisation": "Tunis, Tunisie",
+        "motif": "Soins infirmiers a domicile — Injection",
+        "clara_reply": "Clara a traité la demande API #12 et transmis 3 professionnel(s) vérifié(s) à module_assistance.",
+        "propositions": [
+            {
+                "type": "role",
+                "id": 36,
+                "nom": "Skander Ayari",
+                "meta": "Infirmier · Soins & accompagnement · Tunis",
+                "horaire": "2026-12-26 09:00",
+                "tarif": "",
+                "bookUrl": "index.php?space=front&controller=consultation&action=form&role_medical_id=36&date=2026-12-26"
+            },
+            {
+                "type": "role",
+                "id": 22,
+                "nom": "Karim Bouazizi",
+                "meta": "Infirmier · Soins & accompagnement · Tunis",
+                "horaire": "2026-12-26 09:00",
+                "tarif": "",
+                "bookUrl": "index.php?space=front&controller=consultation&action=form&role_medical_id=22&date=2026-12-26"
+            },
+            {
+                "type": "role",
+                "id": 15,
+                "nom": "Meriem Cherni",
+                "meta": "Soins infirmiers et pansements · Tunis",
+                "horaire": "2026-12-26 09:00",
+                "tarif": "",
+                "bookUrl": "index.php?space=front&controller=consultation&action=form&role_medical_id=15&date=2026-12-26"
+            }
+        ]
+    },
+    {
+        "id": 2,
+        "statut": "repondue_clara",
+        "created_at": "2026-12-25 17:22:46",
+        "source_module": "nutrition",
+        "source_label": "Nutrition (Mariem Marzouk)",
+        "role_demande": "Nutritionniste",
+        "patient_nom": "test test",
+        "patient_telephone": "",
+        "patient_localisation": "tunis",
+        "motif": "il a besoin dun nutritionniste urgent",
+        "clara_reply": "Bonjour ! Ici Clara (secrétaire virtuelle MEDLINK). J'ai bien reçu la demande du module Nutrition (Mariem Marzouk) pour test test. Voici 2 professionnel(s) disponible(s) en ce moment pour vous orienter :",
+        "propositions": [
+            {
+                "type": "role",
+                "id": 7,
+                "nom": "Olfa Baccari Kaddour",
+                "meta": "Nutritionniste · ben aarous",
+                "horaire": "08:00 - 19:00",
+                "tarif": "80.00 DT",
+                "bookUrl": "index.php?space=front&controller=consultation&action=form&role_medical_id=7"
+            },
+            {
+                "type": "role",
+                "id": 8,
+                "nom": "Amira Doghmen",
+                "meta": "Nutritionniste · ben aarous",
+                "horaire": "08:00 - 19:00",
+                "tarif": "70.00 DT",
+                "bookUrl": "index.php?space=front&controller=consultation&action=form&role_medical_id=8"
+            }
+        ]
+    },
+    {
+        "id": 1,
+        "statut": "repondue_clara",
+        "created_at": "2026-12-25 15:36:52",
+        "source_module": "nutrition",
+        "source_label": "Nutrition (Mariem Marzouk)",
+        "role_demande": "Nutritionniste",
+        "patient_nom": "test test",
+        "patient_telephone": "",
+        "patient_localisation": "tunis",
+        "motif": "il a besoin dun nutritionniste urgent",
+        "clara_reply": "Bonjour ! Ici Clara (secrétaire virtuelle MEDLINK). J'ai bien reçu la demande du module Nutrition (Mariem Marzouk) pour test test. Voici 1 professionnel(s) disponible(s) en ce moment pour vous orienter :",
+        "propositions": [
+            {
+                "type": "medecin",
+                "id": 2,
+                "nom": "Dr Khaoula Hajlaoui",
+                "meta": "Dermatologie · Tunis, Tunisie",
+                "horaire": "08:30 - 17:30",
+                "tarif": "70.00 DT",
+                "bookUrl": "index.php?space=front&controller=consultation&action=form&medecin_id=2"
+            }
+        ]
+    },
+    {
+        "id": 5,
+        "statut": "repondue_clara",
+        "created_at": "2026-12-25 22:28:55",
+        "source_module": "sante_mentale",
+        "source_label": "Santé mentale (Tasnim Debbiche)",
+        "role_demande": "Psychologue",
+        "patient_nom": "test test",
+        "patient_telephone": "",
+        "patient_localisation": "Tunisie",
+        "motif": "urgent",
+        "clara_reply": "Bonjour ! Ici Clara (secrétaire virtuelle MEDLINK). J'ai bien reçu la demande du module Santé mentale (Tasnim Debbiche) pour test test. Voici 4 professionnel(s) disponible(s) en ce moment pour vous orienter :",
+        "propositions": [
+            {
+                "type": "role",
+                "id": 4,
+                "nom": "Marwa Ben Arfi",
+                "meta": "Psychologue · Ariana",
+                "horaire": "08:00 - 19:00",
+                "tarif": "80.00 DT",
+                "bookUrl": "index.php?space=front&controller=consultation&action=form&role_medical_id=4"
+            },
+            {
+                "type": "role",
+                "id": 26,
+                "nom": "Youssef Kefi",
+                "meta": "Psychologue · Ariana",
+                "horaire": "08:00 - 19:00",
+                "tarif": "30.00 DT",
+                "bookUrl": "index.php?space=front&controller=consultation&action=form&role_medical_id=26"
+            },
+            {
+                "type": "role",
+                "id": 6,
+                "nom": "Emira Khelifi",
+                "meta": "Psychologue · tunis",
+                "horaire": "08:00 - 19:00",
+                "tarif": "60.00 DT",
+                "bookUrl": "index.php?space=front&controller=consultation&action=form&role_medical_id=6"
+            },
+            {
+                "type": "role",
+                "id": 40,
+                "nom": "Mehdi Zouari",
+                "meta": "Psychologue · Ariana",
+                "horaire": "08:00 - 19:00",
+                "tarif": "50.00 DT",
+                "bookUrl": "index.php?space=front&controller=consultation&action=form&role_medical_id=40"
+            }
+        ]
+    }
+]

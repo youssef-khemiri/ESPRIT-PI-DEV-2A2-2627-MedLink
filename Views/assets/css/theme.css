@@ -1,0 +1,426 @@
+/* =========================================================
+   CHARTE GRAPHIQUE OFFICIELLE MEDLINK — theme.css
+   (Chargé avant style.css et backoffice.css)
+   ========================================================= */
+:root {
+    --ml-forest: #173B3F;
+    --ml-terracotta: #C58B65;
+    --ml-forest-hover: #C58B65;
+    --ml-terracotta-hover: #B07550;
+    --ml-terracotta-soft: rgba(197, 139, 101, 0.14);
+    --ml-bg: #F5F1E9;
+    --ml-sage-soft: #D5E5DE;
+    --ml-mint: #D5E5DE;
+    --ml-text: #293638;
+    --ml-text-muted: #526163;
+    --ml-champagne: #E7A49A;
+    --ml-white: #FFFFFF;
+    --ml-border: rgba(23, 59, 63, 0.11);
+
+    --ml-font-heading: 'Playfair Display', Georgia, serif;
+    --ml-font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+    /* Mapping des variables héritées pour compatibilité complète */
+    --fo-navy: var(--ml-forest);
+    --bleu-encre: var(--ml-forest);
+    --fo-teal: var(--ml-terracotta);
+    --corail-electrique: var(--ml-terracotta);
+    --fo-teal-dark: var(--ml-terracotta-hover);
+    --corail-hover: var(--ml-terracotta-hover);
+    --fo-teal-soft: var(--ml-terracotta-soft);
+    --fo-bg: var(--ml-bg);
+    --blanc-perle: var(--ml-bg);
+    --surface-blanc: var(--ml-white);
+    --fo-border: var(--ml-border);
+    --bordure-sable: var(--ml-border);
+    --fo-muted: var(--ml-text-muted);
+    --texte-secondaire: var(--ml-text-muted);
+    --coral: var(--ml-terracotta);
+    --navy: var(--ml-forest);
+    --text-muted: var(--ml-text-muted);
+    --bo-muted: var(--ml-text-muted);
+}
+
+body,
+body.fo-body,
+body.vx-body {
+    font-family: var(--ml-font-body) !important;
+    color: var(--ml-text) !important;
+    background-color: var(--ml-bg) !important;
+}
+
+h1, h2, h3, h4, h5, h6,
+body.fo-body h1, body.fo-body h2, body.fo-body h3,
+.intro-hero-title, .med-fc-card .fc-toolbar-title {
+    font-family: var(--ml-font-heading) !important;
+    color: var(--ml-forest) !important;
+}
+
+button, input, select, textarea {
+    font-family: var(--ml-font-body) !important;
+}
+
+/* Override des anciens accents vers la palette Forest & Terracotta */
+.fo-header.fo-header-single-white,
+.vx-navbar {
+    background: var(--ml-white) !important;
+    border-bottom: 1px solid var(--ml-border) !important;
+}
+
+.fo-subnav {
+    background: var(--ml-white) !important;
+    border-color: var(--ml-border) !important;
+}
+
+.fo-subnav-pill {
+    background: var(--ml-bg) !important;
+    border: 1px solid var(--ml-border) !important;
+    color: var(--ml-forest) !important;
+}
+
+.fo-subnav-pill:hover,
+.fo-subnav-pill.active,
+.vx-top-link:hover,
+.vx-top-link.active {
+    background: var(--ml-forest) !important;
+    border-color: var(--ml-forest) !important;
+    color: var(--ml-white) !important;
+}
+
+.module-btn,
+.bo-btn,
+.vx-btn-primary,
+.med-cal-confirm,
+.med-fc-card .fc-button-active,
+.med-fc-card .fc-today-button:not(:disabled) {
+    background: var(--ml-forest) !important;
+    border-color: var(--ml-forest) !important;
+    color: var(--ml-white) !important;
+}
+
+.module-btn:hover,
+.bo-btn:hover,
+.vx-btn-primary:hover,
+.med-cal-confirm:hover {
+    background: var(--ml-terracotta) !important;
+    border-color: var(--ml-terracotta) !important;
+}
+
+.module-btn-coral,
+.bo-btn-coral {
+    background: var(--ml-terracotta) !important;
+    border-color: var(--ml-terracotta) !important;
+    color: var(--ml-white) !important;
+}
+
+.module-btn-coral:hover,
+.bo-btn-coral:hover {
+    background: var(--ml-terracotta-hover) !important;
+    border-color: var(--ml-terracotta-hover) !important;
+}
+
+.module-btn-light,
+.bo-btn-light {
+    background: var(--ml-white) !important;
+    color: var(--ml-forest) !important;
+    border: 1px solid var(--ml-border) !important;
+}
+
+.module-panel,
+.vx-card,
+.vx-table-card,
+.bo-panel,
+.med-card,
+.med-fc-card {
+    background: var(--ml-white) !important;
+    border: 1px solid var(--ml-border) !important;
+}
+
+.eyebrow,
+.med-card-meta,
+.intro-hero-title span {
+    color: var(--ml-terracotta) !important;
+}
+
+.apple-welcome,
+.ai-chat-header,
+.ai-floating-trigger {
+    background: var(--ml-forest) !important;
+    color: var(--ml-white) !important;
+}
+
+.apple-welcome .highlight {
+    color: var(--ml-champagne) !important;
+}
+
+.bo-kpi-card.kpi-ink,
+.bo-kpi-card.kpi-slate {
+    background: var(--ml-forest) !important;
+}
+
+.bo-kpi-card.kpi-emerald {
+    background: #2C5E5A !important;
+}
+
+.bo-kpi-card.kpi-coral {
+    background: var(--ml-terracotta) !important;
+}
+
+.med-fc-card .fc-day-today {
+    background: var(--ml-sage-soft) !important;
+}
+
+.med-fc-card .fc-day-today .fc-daygrid-day-number,
+.med-cal-badge {
+    background: var(--ml-terracotta) !important;
+    color: var(--ml-white) !important;
+}
+
+.med-fc-card .fc-day-sun .fc-col-header-cell-cushion,
+.med-fc-card .fc-day-sun .fc-daygrid-day-number,
+.med-cal-day.sunday {
+    color: var(--ml-terracotta) !important;
+}
+
+.med-cal-day.selected {
+    background: var(--ml-terracotta-soft) !important;
+    color: var(--ml-forest) !important;
+    box-shadow: inset 0 0 0 1.5px var(--ml-terracotta) !important;
+}
+
+/* Sélecteur de langue FR / AR / EN + Mode senior + Cloche (style capture) */
+.ml-topbar-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.ml-lang-pill {
+    display: inline-flex;
+    align-items: center;
+    background: var(--ml-white);
+    border: 1px solid var(--ml-border);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+}
+
+.ml-lang-btn {
+    border: 0;
+    background: transparent;
+    color: var(--ml-text-muted);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.ml-lang-btn.active {
+    background: var(--ml-terracotta);
+    color: var(--ml-white);
+    box-shadow: 0 3px 10px rgba(197, 139, 101, 0.35);
+}
+
+.ml-senior-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--ml-white);
+    border: 1px solid var(--ml-border);
+    color: var(--ml-forest);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ml-senior-btn.active {
+    background: var(--ml-forest);
+    color: var(--ml-white);
+}
+
+.ml-notif-btn {
+    position: relative;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--ml-white);
+    border: 1px solid var(--ml-border);
+    color: var(--ml-forest);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+.ml-notif-badge {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    background: var(--ml-terracotta);
+    color: var(--ml-white);
+    font-size: 10px;
+    font-weight: 700;
+    min-width: 17px;
+    height: 17px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* =========================================================
+   NOUVELLE NAVBAR FRONT OFFICE (CAPTURE UTILISATEUR) + LOGO SANS FOND
+   ========================================================= */
+.ml-logo-nobg {
+    display: inline-flex;
+    align-items: center;
+    background: transparent !important;
+    border: 0 !important;
+    padding: 0 !important;
+    text-decoration: none;
+}
+
+.ml-fo-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: var(--ml-forest);
+    box-shadow: 0 8px 24px rgba(23, 59, 63, 0.14);
+}
+
+.ml-fo-top {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+.ml-fo-top-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.ml-fo-info-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: #FFFFFF;
+}
+
+.ml-fo-info-item strong {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.ml-fo-info-item small {
+    display: block;
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.72);
+    line-height: 1.2;
+}
+
+.ml-fo-ico-circle {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--ml-terracotta);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+}
+
+.ml-lang-pill-dark {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+.ml-lang-pill-dark .ml-lang-btn {
+    color: rgba(255, 255, 255, 0.86);
+}
+
+.ml-lang-pill-dark .ml-lang-btn.active {
+    background: var(--ml-terracotta);
+    color: #FFFFFF;
+}
+
+.ml-notif-btn-dark {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border-color: rgba(255, 255, 255, 0.16) !important;
+    color: #FFFFFF !important;
+}
+
+.ml-fo-subnav {
+    background: var(--ml-white);
+    border-bottom: 1px solid var(--ml-border);
+}
+
+.ml-fo-subnav-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.ml-fo-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    color: var(--ml-forest);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.ml-fo-link i {
+    color: var(--ml-terracotta);
+}
+
+.ml-fo-link:hover {
+    background: var(--ml-terracotta-soft);
+}
+
+.ml-fo-link.active {
+    background: var(--ml-terracotta);
+    color: #FFFFFF;
+}
+
+.ml-fo-link.active i {
+    color: #FFFFFF;
+}
+
+.ml-fo-link-bo {
+    background: var(--ml-bg);
+    border: 1px solid var(--ml-border);
+    margin-left: 12px;
+}
+
+@media (max-width: 960px) {
+    .ml-fo-info-item {
+        display: none;
+    }
+    .ml-fo-link-bo {
+        margin-left: 0;
+    }
+}
