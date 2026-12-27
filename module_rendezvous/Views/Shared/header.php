@@ -503,10 +503,10 @@ if (!$isBack) {
                 <?php endforeach; ?>
               </div>
             </div>
-            <a href="<?= UserController::profileUrl() ?>" class="rdv-nav-link">Mon profil</a>
+            <a href="../views/FrontOffice/profile.php" class="rdv-nav-link">Mon profil</a>
           </div>
           <div class="rdv-nav-user">
-            <a href="<?= UserController::profileUrl() ?>" class="rdv-user-pill">
+            <a href="../views/FrontOffice/profile.php" class="rdv-user-pill">
               <?php if ($foPhoto): ?>
                 <img class="rdv-user-avatar" src="<?= $foH($foPhoto) ?>" alt="">
               <?php else: ?>
