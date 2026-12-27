@@ -532,6 +532,24 @@
             else if (e.key === 'ArrowRight') showAt(currentIndex + 1);
         });
     })();
+
+    // Menu déroulant "Pages" dans le bandeau MEDLINK (clic + fermeture extérieure)
+    (function () {
+        var wrap = document.getElementById('mlPagesDropdown');
+        var btn = document.getElementById('mlPagesToggle');
+        if (!wrap || !btn) return;
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var isOpen = wrap.classList.toggle('open');
+            btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+        document.addEventListener('click', function (e) {
+            if (!wrap.contains(e.target)) {
+                wrap.classList.remove('open');
+                btn.setAttribute('aria-expanded', 'false');
+            }
+        });
+    })();
 </script>
 </body>
 </html>

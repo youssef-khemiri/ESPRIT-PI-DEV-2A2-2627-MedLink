@@ -1,7 +1,10 @@
 <?php
 /**
- * Layout commun MEDLINK : Header 2 niveaux conforme à la charte graphique
- * (bandeau supérieur #173B3F avec logo transparent + barre de navigation blanche #FFFFFF).
+ * Layout commun MEDLINK — Module Dons
+ * - Front Office : Header unifié MEDLINK (bandeau #173B3F + barre de navigation User Module
+ *   sans bouton Back Office) + sous-navbar blanche des pages Dons.
+ * - Back Office  : Navbar blanche flottante (sans sidebar) avec onglets, FR/AR/EN,
+ *   bouton « Front Office » et bouton « Back Office principal ».
  */
 $zone    = $zone ?? 'front';
 $hero    = $hero ?? [];
@@ -21,12 +24,77 @@ $pageLabels = [
 $pageLabel = $pageLabels[$pageNow] ?? t('nav_dons');
 $kickerTxt = $zone === 'back' ? $pageLabel : ($hero['sub'] ?? t('kicker_solidarity'));
 
+// Détection de l'intégration avec le module User parent (MEDLINK)
+$parentRoot    = dirname(ROOT_PATH);
+$hasUserModule = is_file($parentRoot . '/controllers/UserController.php')
+              && is_file($parentRoot . '/views/FrontOffice/index.php');
+
+// Récupération légère du profil utilisateur connecté (pour la barre User MEDLINK)
+$mlUser = null;
+$mlCsrf = '';
+if ($hasUserModule && $zone === 'front') {
+    if (empty($_SESSION['csrf'])) {
+        $_SESSION['csrf'] = bin2hex(random_bytes(32));
+    }
+    $mlCsrf = (string)$_SESSION['csrf'];
+
+    $sessionUid = (int)($_SESSION['user_id'] ?? ($_SESSION['user']['id'] ?? 0));
+    if ($sessionUid > 0) {
+        if (!empty($_SESSION['user']) && is_array($_SESSION['user']) && !empty($_SESSION['user']['first_name'])) {
+            $mlUser = $_SESSION['user'];
+        } else {
+            try {
+                $uPdo = new PDO(
+                    'mysql:host=127.0.0.1;dbname=gestion_utilisateurs;charset=utf8mb4',
+                    DB_USER,
+                    DB_PASS,
+                    [
+                        PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+                        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                        PDO::ATTR_EMULATE_PREPARES   => false,
+                    ]
+                );
+                $uStmt = $uPdo->prepare('SELECT id, first_name, last_name, email, type, photo FROM users WHERE id = ? LIMIT 1');
+                $uStmt->execute([$sessionUid]);
+                $foundUser = $uStmt->fetch();
+                if ($foundUser) {
+                    $mlUser = $foundUser;
+                }
+            } catch (Throwable $e) {
+                $mlUser = null;
+            }
+        }
+    }
+}
+
+$mlUserName    = '';
+$mlUserInitial = 'U';
+$mlUserPhoto   = null;
+if ($mlUser) {
+    $fn = (string)($mlUser['first_name'] ?? $mlUser['prenom'] ?? '');
+    $ln = (string)($mlUser['last_name'] ?? $mlUser['nom'] ?? '');
+    $mlUserName = trim($fn . ' ' . $ln) ?: ($mlUser['email'] ?? 'Utilisateur');
+    $mlUserInitial = mb_strtoupper(mb_substr($fn !== '' ? $fn : $mlUserName, 0, 1));
+    if (!empty($mlUser['photo'])) {
+        $mlUserPhoto = SITE_URL . '/views/assets/uploads/' . rawurlencode((string)$mlUser['photo']);
+    }
+}
+
+$userModules = [
+    ['title' => $lang === 'ar' ? 'التغذية' : ($lang === 'en' ? 'Nutrition' : 'Nutrition'), 'href' => SITE_URL . '/views/FrontOffice/nutrition.php', 'soon' => true],
+    ['title' => $lang === 'ar' ? 'المتجر' : ($lang === 'en' ? 'Marketplace' : 'Marketplace'), 'href' => SITE_URL . '/views/FrontOffice/marketplace.php', 'soon' => true],
+    ['title' => t('nav_dons'), 'href' => url('front', 'accueil'), 'soon' => false],
+    ['title' => $lang === 'ar' ? 'الصحة النفسية' : ($lang === 'en' ? 'Mental Health' : 'Santé mentale'), 'href' => SITE_URL . '/views/FrontOffice/sante-mentale.php', 'soon' => true],
+    ['title' => $lang === 'ar' ? 'طلب مساعدة' : ($lang === 'en' ? 'Assistance Request' : "Demande d'assistance"), 'href' => SITE_URL . '/views/FrontOffice/assistance.php', 'soon' => false],
+    ['title' => $lang === 'ar' ? 'المواعيد' : ($lang === 'en' ? 'Appointments' : 'Rendez-vous'), 'href' => SITE_URL . '/views/FrontOffice/rendez-vous.php', 'soon' => true],
+];
+
 $unreadNotifs = 0;
 $recentNotifs = [];
 if ($zone === 'front' && class_exists('Notification')) {
     try {
-        $uid   = AuthContext::userId();
-        $tok   = AuthContext::actorToken();
+        $uid = AuthContext::userId();
+        $tok = AuthContext::actorToken();
         $unreadNotifs = Notification::unreadCount($uid, $tok);
         $recentNotifs = Notification::recent(12, $uid, $tok);
     } catch (PDOException $e) {
@@ -63,6 +131,15 @@ $langOptions = [
     'en' => ['code' => 'EN', 'title' => 'English'],
 ];
 
+$lblHome    = $lang === 'ar' ? 'الرئيسية' : ($lang === 'en' ? 'Home' : 'Accueil');
+$lblPages   = $lang === 'ar' ? 'الصفحات' : ($lang === 'en' ? 'Pages' : 'Pages');
+$lblProfile = $lang === 'ar' ? 'ملفي الشخصي' : ($lang === 'en' ? 'My profile' : 'Mon profil');
+$lblLogout  = $lang === 'ar' ? 'تسجيل الخروج' : ($lang === 'en' ? 'Log out' : 'Déconnexion');
+$lblLogin   = $lang === 'ar' ? 'تسجيل الدخول' : ($lang === 'en' ? 'Sign in' : 'Connexion');
+$lblSoon    = $lang === 'ar' ? 'قريباً' : ($lang === 'en' ? 'Soon' : 'À venir');
+$lblMainBo  = $lang === 'ar' ? 'الإدارة الرئيسية' : ($lang === 'en' ? 'Main Back Office' : 'Back Office principal');
+$lblFo      = $lang === 'ar' ? 'الواجهة الأمامية' : ($lang === 'en' ? 'Front Office' : 'Front Office');
+
 $themeVer = @filemtime(ROOT_PATH . '/Views/assets/css/theme.css') ?: 1;
 $cssVer   = @filemtime(ROOT_PATH . '/Views/assets/css/style.css') ?: 1;
 ?>
@@ -83,12 +160,79 @@ $cssVer   = @filemtime(ROOT_PATH . '/Views/assets/css/style.css') ?: 1;
 <body class="zone-<?= e($zone) ?> lang-<?= e($lang) ?>">
 
 <div class="app<?= $zone === 'back' ? ' is-back' : ' is-front' ?>">
-    <!-- Header 2 niveaux officiel MEDLINK -->
+
+<?php if ($zone === 'back'): ?>
+    <!-- BACK OFFICE DONS : Navbar blanche flottante (sans sidebar) -->
+    <header class="ml-bo-header-wrap" role="banner">
+        <div class="ml-bo-navbar">
+            <div class="ml-bo-nav-row">
+                <a class="ml-bo-logo-link" href="<?= e(url('back', 'don')) ?>" aria-label="MEDLink">
+                    <img src="<?= e(ASSET_URL) ?>img/medlink-logo.png" alt="MEDLink" class="ml-bo-logo-img">
+                </a>
+
+                <nav class="ml-nav-bar ml-bo-nav-bar" aria-label="Administration">
+                    <div class="ml-nav-track">
+                        <a href="<?= e(url('back', 'don')) ?>" class="ml-nav-tab <?= $pageNow === 'don' ? 'is-active' : '' ?>">
+                            <i class="fas fa-chart-line" aria-hidden="true"></i>
+                            <span>Dashboard &amp; Dons</span>
+                        </a>
+                        <a href="<?= e(url('back', 'moderation')) ?>" class="ml-nav-tab <?= $pageNow === 'moderation' ? 'is-active' : '' ?>">
+                            <i class="fas fa-shield-halved" aria-hidden="true"></i>
+                            <span><?= e(t('nav_moderation')) ?></span>
+                            <?php if ($pendingMod > 0): ?><span class="ml-nav-count"><?= (int)$pendingMod ?></span><?php endif; ?>
+                        </a>
+                        <a href="<?= e(url('back', 'demande')) ?>" class="ml-nav-tab <?= $pageNow === 'demande' ? 'is-active' : '' ?>">
+                            <i class="fas fa-hand-holding-medical" aria-hidden="true"></i>
+                            <span><?= e(t('nav_demandes')) ?></span>
+                        </a>
+                        <a href="<?= e(url('back', 'rdv')) ?>" class="ml-nav-tab <?= $pageNow === 'rdv' ? 'is-active' : '' ?>">
+                            <i class="fas fa-calendar-check" aria-hidden="true"></i>
+                            <span><?= e(t('nav_appointments')) ?></span>
+                        </a>
+                        <a href="<?= e(url('back', 'categorie')) ?>" class="ml-nav-tab <?= $pageNow === 'categorie' ? 'is-active' : '' ?>">
+                            <i class="fas fa-tags" aria-hidden="true"></i>
+                            <span><?= e(t('nav_categories')) ?></span>
+                        </a>
+                        <a href="<?= e(url('back', 'messagerie')) ?>" class="ml-nav-tab <?= $pageNow === 'messagerie' ? 'is-active' : '' ?>">
+                            <i class="fas fa-inbox" aria-hidden="true"></i>
+                            <span><?= e(t('nav_messages')) ?></span>
+                            <?php if ($adminUnreadMsgs > 0): ?><span class="ml-nav-count"><?= (int)$adminUnreadMsgs ?></span><?php endif; ?>
+                        </a>
+                    </div>
+                </nav>
+            </div>
+
+            <div class="ml-bo-tools-row">
+                <nav class="ml-bo-lang-pills" aria-label="Langue">
+                    <?php foreach ($langOptions as $code => $info): ?>
+                        <a href="<?= e(I18n::switchUrl($code)) ?>"
+                           class="ml-bo-lang-pill <?= $lang === $code ? 'is-active' : '' ?>"
+                           title="<?= e($info['title']) ?>"><?= e($info['code']) ?></a>
+                    <?php endforeach; ?>
+                </nav>
+
+                <div class="ml-bo-actions">
+                    <a href="<?= e(url('front', 'accueil')) ?>" class="ml-bo-action-btn">
+                        <i class="fas fa-globe" aria-hidden="true"></i>
+                        <span><?= e($lblFo) ?></span>
+                    </a>
+                    <?php if ($hasUserModule): ?>
+                    <a href="<?= e(SITE_URL . '/views/BackOffice/index.php') ?>" class="ml-bo-action-btn">
+                        <i class="fas fa-home" aria-hidden="true"></i>
+                        <span><?= e($lblMainBo) ?></span>
+                    </a>
+                    <?php endif; ?>
+                </div>
+            </div>
+        </div>
+    </header>
+<?php else: ?>
+    <!-- FRONT OFFICE DONS : Header unifié MEDLINK (sans bouton Back Office) + sous-navbar blanche -->
     <header class="ml-header" role="banner">
-        <!-- Niveau 1 : Bandeau supérieur Forest (#173B3F) -->
+        <!-- Bandeau supérieur Forest (#173B3F) -->
         <div class="ml-header-top">
             <div class="ml-header-top-inner">
-                <a class="ml-logo-link" href="<?= e($zone === 'back' ? url('back', 'don') : url('front', 'accueil')) ?>" aria-label="MEDLink">
+                <a class="ml-logo-link" href="<?= e($hasUserModule ? SITE_URL . '/views/FrontOffice/index.php' : url('front', 'accueil')) ?>" aria-label="MEDLink">
                     <img src="<?= e(ASSET_URL) ?>img/medlink-logo-light.png" alt="MEDLink" class="ml-logo-img">
                 </a>
 
@@ -96,7 +240,7 @@ $cssVer   = @filemtime(ROOT_PATH . '/Views/assets/css/style.css') ?: 1;
                     <div class="ml-info-item">
                         <span class="ml-info-ico"><i class="far fa-clock" aria-hidden="true"></i></span>
                         <div class="ml-info-txt">
-                            <strong>Assistance 24/7</strong>
+                            <strong>24/7 Assistance</strong>
                             <span>SAMU 190 - Urgences</span>
                         </div>
                     </div>
@@ -109,6 +253,14 @@ $cssVer   = @filemtime(ROOT_PATH . '/Views/assets/css/style.css') ?: 1;
                         </div>
                     </div>
 
+                    <div class="ml-info-item ml-info-hide-sm">
+                        <span class="ml-info-ico"><i class="fas fa-map-marker-alt" aria-hidden="true"></i></span>
+                        <div class="ml-info-txt">
+                            <strong>Tunis, Tunisie</strong>
+                            <span>Soins &amp; Bien-être</span>
+                        </div>
+                    </div>
+
                     <nav class="ml-lang-pills" aria-label="Langue">
                         <?php foreach ($langOptions as $code => $info): ?>
                             <a href="<?= e(I18n::switchUrl($code)) ?>"
@@ -117,7 +269,6 @@ $cssVer   = @filemtime(ROOT_PATH . '/Views/assets/css/style.css') ?: 1;
                         <?php endforeach; ?>
                     </nav>
 
-                    <?php if ($zone === 'front'): ?>
                     <div class="notif-wrap" id="notif-wrap">
                         <button type="button"
                                 class="ml-bell-btn"
@@ -166,15 +317,71 @@ $cssVer   = @filemtime(ROOT_PATH . '/Views/assets/css/style.css') ?: 1;
                             </div>
                         </div>
                     </div>
-                    <?php endif; ?>
                 </div>
             </div>
+
+            <?php if ($hasUserModule): ?>
+            <!-- Barre de navigation MEDLINK (Accueil, Pages, Mon profil, Utilisateur, Déconnexion — sans Back Office) -->
+            <nav class="ml-user-nav-row" aria-label="Navigation principale MEDLINK">
+                <div class="ml-user-nav-inner">
+                    <div class="ml-u-links">
+                        <a href="<?= e(SITE_URL . '/views/FrontOffice/index.php') ?>" class="ml-u-link"><?= e($lblHome) ?></a>
+
+                        <div class="ml-u-dropdown-wrap" id="mlPagesDropdown">
+                            <button type="button" class="ml-u-link is-active" id="mlPagesToggle" aria-expanded="false" aria-haspopup="true">
+                                <span><?= e($lblPages) ?></span>
+                                <i class="fas fa-chevron-down" style="font-size:11px;"></i>
+                            </button>
+                            <div class="ml-u-dropdown" role="menu">
+                                <?php foreach ($userModules as $mod): ?>
+                                <a href="<?= e($mod['href']) ?>" class="ml-u-dropdown-item" role="menuitem">
+                                    <span class="ml-u-dropdown-item-left">
+                                        <i class="fas fa-chevron-right"></i>
+                                        <span><?= e($mod['title']) ?></span>
+                                    </span>
+                                    <?php if (!empty($mod['soon'])): ?>
+                                        <span class="ml-u-badge-soon"><?= e($lblSoon) ?></span>
+                                    <?php endif; ?>
+                                </a>
+                                <?php endforeach; ?>
+                            </div>
+                        </div>
+
+                        <a href="<?= e(SITE_URL . '/views/FrontOffice/profile.php') ?>" class="ml-u-link"><?= e($lblProfile) ?></a>
+                    </div>
+
+                    <div class="ml-u-right">
+                        <?php if ($mlUser): ?>
+                        <a href="<?= e(SITE_URL . '/views/FrontOffice/profile.php') ?>" class="ml-u-pill">
+                            <?php if ($mlUserPhoto): ?>
+                                <img class="ml-u-avatar" src="<?= e($mlUserPhoto) ?>" alt="">
+                            <?php else: ?>
+                                <span class="ml-u-avatar"><?= e($mlUserInitial) ?></span>
+                            <?php endif; ?>
+                            <span><?= e($mlUserName) ?></span>
+                        </a>
+                        <form method="post" action="<?= e(SITE_URL . '/controllers/UserController.php?action=logout') ?>" style="margin:0;">
+                            <input type="hidden" name="csrf" value="<?= e($mlCsrf) ?>">
+                            <button type="submit" class="ml-u-logout">
+                                <i class="fas fa-sign-out-alt"></i>
+                                <span><?= e($lblLogout) ?></span>
+                            </button>
+                        </form>
+                        <?php else: ?>
+                        <a href="<?= e(SITE_URL . '/views/FrontOffice/login.php') ?>" class="ml-u-logout">
+                            <i class="fas fa-sign-in-alt"></i>
+                            <span><?= e($lblLogin) ?></span>
+                        </a>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </nav>
+            <?php endif; ?>
         </div>
 
-        <!-- Niveau 2 : Barre de navigation blanche (#FFFFFF) -->
+        <!-- Niveau 2 : Sous-navbar blanche du module Dons (#FFFFFF) -->
         <div class="ml-header-nav">
             <div class="ml-header-nav-inner">
-                <?php if ($zone !== 'back'): ?>
                 <nav class="ml-nav-bar" aria-label="<?= e(t('menu_main')) ?>">
                     <div class="ml-nav-track">
                         <?php foreach ($frontNavItems as $item):
@@ -189,51 +396,10 @@ $cssVer   = @filemtime(ROOT_PATH . '/Views/assets/css/style.css') ?: 1;
                         <?php endforeach; ?>
                     </div>
                 </nav>
-
-                <a href="<?= e(url('back', 'don')) ?>" class="ml-zone-btn">
-                    <i class="fas fa-user-shield" aria-hidden="true"></i>
-                    <span>Back Office</span>
-                </a>
-                <?php else: ?>
-                <nav class="ml-nav-bar" aria-label="Administration">
-                    <div class="ml-nav-track">
-                        <a href="<?= e(url('back', 'don')) ?>" class="ml-nav-tab <?= $pageNow === 'don' ? 'is-active' : '' ?>">
-                            <i class="fas fa-chart-line" aria-hidden="true"></i>
-                            <span>Dashboard &amp; Dons</span>
-                        </a>
-                        <a href="<?= e(url('back', 'moderation')) ?>" class="ml-nav-tab <?= $pageNow === 'moderation' ? 'is-active' : '' ?>">
-                            <i class="fas fa-shield-halved" aria-hidden="true"></i>
-                            <span><?= e(t('nav_moderation')) ?></span>
-                            <?php if ($pendingMod > 0): ?><span class="ml-nav-count"><?= (int)$pendingMod ?></span><?php endif; ?>
-                        </a>
-                        <a href="<?= e(url('back', 'demande')) ?>" class="ml-nav-tab <?= $pageNow === 'demande' ? 'is-active' : '' ?>">
-                            <i class="fas fa-hand-holding-medical" aria-hidden="true"></i>
-                            <span><?= e(t('nav_demandes')) ?></span>
-                        </a>
-                        <a href="<?= e(url('back', 'rdv')) ?>" class="ml-nav-tab <?= $pageNow === 'rdv' ? 'is-active' : '' ?>">
-                            <i class="fas fa-calendar-check" aria-hidden="true"></i>
-                            <span><?= e(t('nav_appointments')) ?></span>
-                        </a>
-                        <a href="<?= e(url('back', 'categorie')) ?>" class="ml-nav-tab <?= $pageNow === 'categorie' ? 'is-active' : '' ?>">
-                            <i class="fas fa-tags" aria-hidden="true"></i>
-                            <span><?= e(t('nav_categories')) ?></span>
-                        </a>
-                        <a href="<?= e(url('back', 'messagerie')) ?>" class="ml-nav-tab <?= $pageNow === 'messagerie' ? 'is-active' : '' ?>">
-                            <i class="fas fa-inbox" aria-hidden="true"></i>
-                            <span><?= e(t('nav_messages')) ?></span>
-                            <?php if ($adminUnreadMsgs > 0): ?><span class="ml-nav-count"><?= (int)$adminUnreadMsgs ?></span><?php endif; ?>
-                        </a>
-                    </div>
-                </nav>
-
-                <a href="<?= e(url('front', 'accueil')) ?>" class="ml-zone-btn">
-                    <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
-                    <span>Front Office</span>
-                </a>
-                <?php endif; ?>
             </div>
         </div>
     </header>
+<?php endif; ?>
 
     <main class="main<?= $zone === 'back' ? ' main-back' : ' main-front' ?><?= !empty($hero['compact']) ? ' main-accueil' : '' ?>">
         <?php if (empty($hero['compact'])): ?>

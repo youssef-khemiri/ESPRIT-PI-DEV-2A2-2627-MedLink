@@ -29,7 +29,7 @@ $modules = [
         'icon'  => 'fas fa-hand-holding-heart',
         'desc'  => 'Soutenez les campagnes médicales solidaires et contribuez aux actions de santé communautaire.',
         'href'  => BASE_URL . '/module-don/public/',
-        'soon'  => true,
+        'soon'  => false,
     ],
     [
         'title' => 'Santé mentale',
@@ -55,7 +55,7 @@ $modules = [
 ];
 ?>
 <!DOCTYPE html>
-<html lang="fr">
+<?php $mlLang = $_SESSION['lang'] ?? 'fr'; ?><html lang="<?= htmlspecialchars($mlLang, ENT_QUOTES, 'UTF-8') ?>" dir="<?= $mlLang === 'ar' ? 'rtl' : 'ltr' ?>">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -104,9 +104,9 @@ $modules = [
 
           <div class="fo-topbar-controls">
             <div class="fo-lang-switch" role="group" aria-label="Choix de la langue">
-              <button type="button" class="fo-lang-btn active" data-lang="fr">FR</button>
-              <button type="button" class="fo-lang-btn" data-lang="ar">AR</button>
-              <button type="button" class="fo-lang-btn" data-lang="en">EN</button>
+              <button type="button" class="fo-lang-btn <?= $mlLang === 'fr' ? 'active' : '' ?>" data-lang="fr">FR</button>
+              <button type="button" class="fo-lang-btn <?= $mlLang === 'ar' ? 'active' : '' ?>" data-lang="ar">AR</button>
+              <button type="button" class="fo-lang-btn <?= $mlLang === 'en' ? 'active' : '' ?>" data-lang="en">EN</button>
             </div>
 
             <button type="button" class="fo-notif-btn" aria-label="Notifications" title="Notifications">
@@ -401,5 +401,6 @@ $modules = [
   });
 })();
 </script>
+<script src="<?= BASE_URL ?>/views/assets/i18n.js?v=<?= (int) @filemtime(__DIR__ . '/../assets/i18n.js') ?>"></script>
 </body>
 </html>

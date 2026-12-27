@@ -39,6 +39,17 @@ if (isset($_SESSION['last_activity']) && (time() - $_SESSION['last_activity']) >
 }
 $_SESSION['last_activity'] = time();
 
+// ---- Langue partagée (FR / AR / EN) entre tous les modules ----
+if (isset($_GET['lang'])) {
+    $reqLang = strtolower(trim((string) $_GET['lang']));
+    if (in_array($reqLang, ['fr', 'ar', 'en'], true)) {
+        $_SESSION['lang'] = $reqLang;
+    }
+}
+if (empty($_SESSION['lang']) || !in_array($_SESSION['lang'], ['fr', 'ar', 'en'], true)) {
+    $_SESSION['lang'] = 'fr';
+}
+
 // En-têtes de sécurité HTTP
 header('X-Frame-Options: SAMEORIGIN');         // empêche l'affichage du site dans une iframe étrangère (clickjacking)
 header('X-Content-Type-Options: nosniff');

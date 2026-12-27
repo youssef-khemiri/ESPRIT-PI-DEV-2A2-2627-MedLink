@@ -57,7 +57,8 @@ class AuthContext
     }
 
     /**
-     * Retourne le rôle / profil MEDLink si fourni par la session centrale.
+     * Retourne le rôle / profil MEDLink si fourni par la session centrale
+     * ou relu en direct depuis gestion_utilisateurs.users quand seul user_id est en session.
      */
     public static function userRole(): string
     {
@@ -67,7 +68,44 @@ class AuthContext
             ?? $_SESSION['role']
             ?? $_SESSION['user_type']
             ?? '';
-        return strtolower(trim((string)$role));
+        $role = strtolower(trim((string)$role));
+        if ($role !== '') {
+            return $role;
+        }
+
+        // ESPRIT-PI-DEV-2A2-2627-MedLink stocke uniquement $_SESSION['user_id']
+        static $dbRoleCache = [];
+        $uid = self::userId();
+        if ($uid !== null && $uid > 0) {
+            if (array_key_exists($uid, $dbRoleCache)) {
+                return $dbRoleCache[$uid];
+            }
+            $dbRoleCache[$uid] = '';
+            $parentRoot = defined('ROOT_PATH') ? dirname(ROOT_PATH) : dirname(__DIR__, 2);
+            if (is_file($parentRoot . '/controllers/UserController.php')) {
+                try {
+                    $uPdo = new PDO(
+                        'mysql:host=127.0.0.1;dbname=gestion_utilisateurs;charset=utf8mb4',
+                        defined('DB_USER') ? DB_USER : 'root',
+                        defined('DB_PASS') ? DB_PASS : '',
+                        [
+                            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+                            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                            PDO::ATTR_EMULATE_PREPARES   => false,
+                        ]
+                    );
+                    $stmt = $uPdo->prepare('SELECT `type` FROM `users` WHERE `id` = ? LIMIT 1');
+                    $stmt->execute([$uid]);
+                    $dbType = strtolower(trim((string)($stmt->fetchColumn() ?: '')));
+                    $dbRoleCache[$uid] = $dbType;
+                    return $dbType;
+                } catch (Throwable $e) {
+                    return '';
+                }
+            }
+        }
+
+        return '';
     }
 
     /**
