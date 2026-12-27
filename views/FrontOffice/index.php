@@ -28,7 +28,7 @@ $modules = [
         'title' => 'Dons',
         'icon'  => 'fas fa-hand-holding-heart',
         'desc'  => 'Soutenez les campagnes médicales solidaires et contribuez aux actions de santé communautaire.',
-        'href'  => 'dons.php',
+        'href'  => BASE_URL . '/module-don/public/',
         'soon'  => true,
     ],
     [

@@ -1,0 +1,61 @@
+/* ==========================================================================
+   MEDLINK — Charte Graphique Officielle (theme.css)
+   Chargé AVANT tous les autres fichiers CSS.
+   ========================================================================== */
+
+:root {
+  --ml-forest: #173B3F;
+  --ml-terracotta: #C58B65;
+  --ml-forest-hover: #C58B65;
+  --ml-terracotta-hover: #B07550;
+  --ml-terracotta-soft: rgba(197, 139, 101, 0.14);
+  --ml-bg: #F5F1E9;
+  --ml-sage-soft: #D5E5DE;
+  --ml-mint: #D5E5DE;
+  --ml-text: #293638;
+  --ml-text-muted: #526163;
+  --ml-champagne: #E7A49A;
+  --ml-white: #FFFFFF;
+  --ml-border: rgba(23, 59, 63, 0.11);
+
+  --ml-font-heading: 'Playfair Display', Georgia, serif;
+  --ml-font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Mapping unifié vers les alias historiques du module Dons */
+  --ink: var(--ml-forest);
+  --ink-2: #1f4d52;
+  --coral: var(--ml-terracotta);
+  --coral-dark: var(--ml-terracotta-hover);
+  --pearl: var(--ml-bg);
+  --pearl-2: var(--ml-border);
+  --white: var(--ml-white);
+  --text: var(--ml-text);
+  --muted: var(--ml-text-muted);
+
+  --fo-navy: var(--ml-forest);
+  --fo-teal: var(--ml-terracotta);
+  --fo-teal-dark: var(--ml-terracotta-hover);
+  --fo-teal-soft: var(--ml-terracotta-soft);
+  --fo-bg: var(--ml-bg);
+  --surface-blanc: var(--ml-white);
+  --fo-border: var(--ml-border);
+  --fo-muted: var(--ml-text-muted);
+  --fo-radius: 18px;
+  --fo-shadow: 0 8px 26px rgba(23, 59, 63, 0.08);
+  --fo-shadow-sm: 0 3px 12px rgba(23, 59, 63, 0.05);
+}
+
+body {
+  font-family: var(--ml-font-body);
+  color: var(--ml-text);
+  background-color: var(--ml-bg);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--ml-font-heading);
+  color: var(--ml-forest);
+}
+
+button, input, select, textarea {
+  font-family: var(--ml-font-body);
+}

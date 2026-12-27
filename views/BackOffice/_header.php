@@ -46,6 +46,10 @@ $currentScript = basename($_SERVER['SCRIPT_NAME'] ?? 'index.php');
       <span class="bo-nav-link-main"><i class="fas fa-user-plus nav-ico"></i><span>Ajouter un compte</span></span>
       <i class="fas fa-chevron-right" style="font-size:10px;"></i>
     </a>
+    <a class="bo-nav-link" href="<?= BASE_URL ?>/module-don/admin/">
+      <span class="bo-nav-link-main"><i class="fas fa-hand-holding-heart nav-ico"></i><span>Gestion des dons</span></span>
+      <i class="fas fa-chevron-right" style="font-size:10px;"></i>
+    </a>
     <a class="bo-nav-link" href="<?= UserController::profileUrl() ?>">
       <span class="bo-nav-link-main"><i class="fas fa-id-badge nav-ico"></i><span>Mon profil</span></span>
       <i class="fas fa-chevron-right" style="font-size:10px;"></i>
