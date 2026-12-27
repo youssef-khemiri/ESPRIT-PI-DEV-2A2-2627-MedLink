@@ -21,7 +21,17 @@ function nutrition_start_session(): void {
         'samesite' => 'Lax',
     ]);
     session_start();
+    // Même règle que le projet Utilisateurs : déconnexion après 30 minutes d'inactivité.
+    if (isset($_SESSION['user_id'], $_SESSION['last_activity']) && time() - $_SESSION['last_activity'] > 1800) {
+        unset($_SESSION['user_id']);
+        session_regenerate_id(true);
+    }
+    $_SESSION['last_activity'] = time();
 }
+
+// Projet Utilisateurs : détecté quand il est présent dans le dossier parent. Sans lui, le module reste autonome.
+define('USERS_APP_URL', is_file(dirname(__DIR__) . '/controllers/UserController.php')
+    ? rtrim(str_replace('\\', '/', dirname(BASE_URL)), '/') : null);
 
 // Réglages privés (clé Gemini) : copiez config.local.example.php en config.local.php.
 // À défaut, les variables d'environnement GEMINI_API_KEY / GEMINI_MODEL sont utilisées.
@@ -31,10 +41,15 @@ if (!defined('GEMINI_MODEL')) define('GEMINI_MODEL', (string)(getenv('GEMINI_MOD
 // Modèles de secours (séparés par des virgules), essayés quand le principal est saturé ou retiré.
 if (!defined('GEMINI_FALLBACK_MODELS')) define('GEMINI_FALLBACK_MODELS', (string)(getenv('GEMINI_FALLBACK_MODELS') ?: 'gemini-3.6-flash,gemini-3.5-flash,gemini-3.8-flash,gemini-3.7-flash,gemini-flash-latest,gemini-3.1-flash-lite,gemini-flash-lite-latest'));
 
-// Le module est autonome (sans comptes) : chaque personne est un visiteur, reconnu par son cookie.
-// Point d'intégration : renvoyer ici le compte connecté quand la gestion des utilisateurs sera rebranchée.
+// Compte connecté via le projet Utilisateurs, ou null : la personne est alors un visiteur reconnu par son cookie.
 function current_user(): ?array {
-    return null;
+    static $user = false;
+    if ($user !== false) return $user;
+    $id = (int)($_SESSION['user_id'] ?? 0);
+    if (USERS_APP_URL === null || $id <= 0) return $user = null;
+    $st = (new Database())->connect()->prepare('SELECT id, last_name AS nom, first_name AS prenom, email, phone AS telephone, age, type, photo FROM users WHERE id = ?');
+    $st->execute([$id]);
+    return $user = ($st->fetch() ?: null);
 }
 
 // Échappement HTML court, utilisé dans les vues (appel : e($valeur))

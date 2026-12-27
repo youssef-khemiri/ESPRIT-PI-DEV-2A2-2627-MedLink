@@ -14,3 +14,6 @@ _*.php
 _*.txt
 .DS_Store
 Thumbs.db
+
+# Gabarits partagés (commencent par _) : ils doivent être versionnés
+!Views/Shared/_*.php

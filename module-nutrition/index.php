@@ -69,6 +69,14 @@ $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $base = rtrim(BASE_URL, '/');
 $path = '/' . ltrim(substr($path, strlen($base)), '/');
 $method = $_SERVER['REQUEST_METHOD'];
+// Back Office réservé aux administrateurs quand le projet Utilisateurs est présent.
+if (USERS_APP_URL !== null && ($path === '/admin' || str_starts_with($path, '/admin/'))) {
+    $me = current_user();
+    if (($me['type'] ?? '') !== 'admin') {
+        header('Location: ' . USERS_APP_URL . '/views/FrontOffice/' . ($me ? 'index.php' : 'login.php'));
+        exit;
+    }
+}
 // Compteurs et notifications du Back Office (cloche = nouveaux bilans « objectif poids » depuis la dernière consultation).
 if (str_starts_with($path, '/admin')) {
     $seenCookie = 'nutrition_admin_bilans_vu';
