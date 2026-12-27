@@ -1,0 +1,23 @@
+/* ==========================================================================
+   MEDLINK — Design System Global Variables (Forêt & Terracotta sur fond Lin)
+   ========================================================================== */
+
+:root {
+  /* Couleurs principales */
+  --ml-forest: #173B3F;               /* Vert forêt profond (titres, header, boutons principaux) */
+  --ml-terracotta: #C58B65;           /* Terracotta / cuivre doux (accents, CTA, états actifs) */
+  --ml-terracotta-hover: #B07550;     /* Terracotta foncé au survol */
+  --ml-terracotta-soft: rgba(197, 139, 101, 0.14);
+  --ml-bg: #F5F1E9;                   /* Fond lin / beige perle chaleureux */
+  --ml-sage-soft: #D5E5DE;            /* Sauge / menthe douce (textes secondaires sur fond sombre, badges) */
+  --ml-mint: #D5E5DE;
+  --ml-champagne: #E7A49A;            /* Accent secondaire doux */
+  --ml-text: #293638;                 /* Texte principal */
+  --ml-text-muted: #526163;           /* Texte secondaire / labels */
+  --ml-white: #FFFFFF;                /* Fond des cartes et surfaces */
+  --ml-border: rgba(23, 59, 63, 0.11);/* Bordures fines et discrètes */
+
+  /* Typographie */
+  --ml-font-heading: 'Playfair Display', Georgia, serif;
+  --ml-font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}

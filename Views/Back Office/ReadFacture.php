@@ -14,13 +14,21 @@ $nomClient = static function (array $facture): string {
 
     return $nom !== '' ? $nom : 'Client #' . (int) ($facture['id_user'] ?? 0);
 };
+
+$statutBadge = static function (string $statut): string {
+    return match ($statut) {
+        'Confirmée', 'Livrée', 'Payée' => 'bo-status ok',
+        'Annulée', 'Refusée' => 'bo-status error',
+        default => 'bo-status pending',
+    };
+};
 ?>
 <section class="admin-page" aria-labelledby="titre-factures">
     <div class="container">
         <div class="page-head">
             <div>
-                <p class="module-eyebrow">Back Office · Facturation</p>
-                <h1 class="page-title module-title" id="titre-factures">Gestion des factures</h1>
+                <span class="eyebrow">Back Office · Facturation</span>
+                <h1 class="bo-title" id="titre-factures">Gestion des factures</h1>
                 <p class="muted">
                     <?php echo count($factures); ?> facture(s) · total facturé
                     <strong><?php echo e(formatPrix($totalFacture)); ?></strong>
@@ -34,8 +42,8 @@ $nomClient = static function (array $facture): string {
                 <p>Les factures sont créées automatiquement lors de la validation d'une commande.</p>
             </div>
         <?php else: ?>
-            <div class="table-wrap">
-                <table class="table">
+            <div class="bo-table-wrap">
+                <table class="bo-table">
                     <caption class="sr-only">Toutes les factures</caption>
                     <thead>
                         <tr>
@@ -54,7 +62,7 @@ $nomClient = static function (array $facture): string {
                             <tr>
                                 <td><strong><?php echo e($facture['numero'] ?? '—'); ?></strong></td>
                                 <td>
-                                    <a href="index.php?page=admin-commande&amp;action=show&amp;id=<?php echo (int) $facture['id_commande']; ?>">
+                                    <a href="<?php echo e(marketplace_url('index.php?page=admin-commande&action=show&id=' . (int) $facture['id_commande'])); ?>">
                                         <?php echo e($facture['numero_commande'] ?? '—'); ?>
                                     </a>
                                 </td>
@@ -62,7 +70,7 @@ $nomClient = static function (array $facture): string {
                                 <td><?php echo e(date_fr($facture['date_emission'] ?? null)); ?></td>
                                 <td><?php echo e(formatPrix($facture['total_ttc'] ?? 0)); ?></td>
                                 <td>
-                                    <span class="<?php echo badge_statut((string) ($facture['status'] ?? '')); ?>">
+                                    <span class="<?php echo $statutBadge((string) ($facture['status'] ?? '')); ?>">
                                         <?php echo e($facture['status'] ?? ''); ?>
                                     </span>
                                     <?php if (($facture['status'] ?? '') === 'Annulée'): ?>
@@ -71,13 +79,13 @@ $nomClient = static function (array $facture): string {
                                 </td>
                                 <td>
                                     <div class="row-actions">
-                                        <a class="btn btn-small btn-primary"
-                                           href="index.php?page=admin-facture&amp;action=show&amp;id=<?php echo $idFacture; ?>">PDF</a>
+                                        <a class="bo-btn bo-btn-sm"
+                                           href="<?php echo e(marketplace_url('index.php?page=admin-facture&action=show&id=' . $idFacture)); ?>">PDF</a>
 
-                                        <form action="index.php?page=admin-facture&amp;action=regenerate&amp;id=<?php echo $idFacture; ?>"
+                                        <form class="bo-form" action="<?php echo e(marketplace_url('index.php?page=admin-facture&action=regenerate&id=' . $idFacture)); ?>"
                                               method="post"
                                               data-confirm="Resynchroniser les totaux de cette facture ?">
-                                            <button type="submit" class="btn btn-small btn-outline">Resynchroniser</button>
+                                            <button type="submit" class="bo-btn bo-btn-light bo-btn-sm">Resynchroniser</button>
                                         </form>
                                     </div>
                                 </td>

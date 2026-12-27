@@ -34,9 +34,9 @@ if ($initialJson === false) {
 }
 ?>
 <div class="chatbot" id="chatbot"
-     data-endpoint="index.php?page=chatbot&amp;action=message"
-     data-update-endpoint="index.php?page=update-message"
-     data-delete-endpoint="index.php?page=delete-message"
+     data-endpoint="<?php echo e(marketplace_url('index.php?page=chatbot&action=message')); ?>"
+     data-update-endpoint="<?php echo e(marketplace_url('index.php?page=update-message')); ?>"
+     data-delete-endpoint="<?php echo e(marketplace_url('index.php?page=delete-message')); ?>"
      data-csrf="<?php echo e($chatbotToken); ?>"
      data-max-length="<?php echo e((string) $chatbotMaxLength); ?>">
 

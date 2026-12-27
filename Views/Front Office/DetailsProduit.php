@@ -38,7 +38,7 @@ $firstIsVideo = ($firstMedia['type'] ?? 'image') === 'video';
 ?>
 <article class="page-details" aria-labelledby="titre-produit">
     <div class="container">
-        <a class="back-link" href="index.php?page=produit">← Retour au catalogue</a>
+        <a class="back-link" href="<?php echo e(marketplace_url('index.php?page=produit')); ?>">← Retour au catalogue</a>
 
         <div class="fo-page-header">
             <div>
@@ -135,7 +135,7 @@ $firstIsVideo = ($firstMedia['type'] ?? 'image') === 'video';
 
                     <div class="product-actions">
                         <?php if ($canSubmitCommande): ?>
-                            <form action="index.php?page=panier&amp;action=add" method="post" class="add-to-cart">
+                            <form action="<?php echo e(marketplace_url('index.php?page=panier&action=add')); ?>" method="post" class="add-to-cart">
                                 <input type="hidden" name="id_prod" value="<?php echo $idProduit; ?>">
                                 <div class="form-group form-group--inline">
                                     <label for="quantite">Quantité</label>
@@ -148,7 +148,7 @@ $firstIsVideo = ($firstMedia['type'] ?? 'image') === 'video';
                             <p class="alert alert-error" role="status">Ce produit est momentanément épuisé.</p>
                         <?php endif; ?>
 
-                        <a class="btn btn-outline" href="index.php?page=panier">Voir mon panier</a>
+                        <a class="btn btn-outline" href="<?php echo e(marketplace_url('index.php?page=panier')); ?>">Voir mon panier</a>
                     </div>
 
                     <dl class="product-facts">
@@ -200,7 +200,7 @@ $firstIsVideo = ($firstMedia['type'] ?? 'image') === 'video';
                     </p>
                 <?php elseif ($myAvis !== null): ?>
                     <h3>Mon avis</h3>
-                    <form action="index.php?page=avis&amp;action=update&amp;id=<?php echo (int) $myAvis['id_avis']; ?>" method="post" class="review-form">
+                    <form action="<?php echo e(marketplace_url('index.php?page=avis&action=update&id=' . (int) $myAvis['id_avis'])); ?>" method="post" class="review-form">
                         <input type="hidden" name="id_avis" value="<?php echo (int) $myAvis['id_avis']; ?>">
 
                         <div class="form-group">
@@ -225,7 +225,7 @@ $firstIsVideo = ($firstMedia['type'] ?? 'image') === 'video';
                         </div>
                     </form>
 
-                    <form action="index.php?page=avis&amp;action=delete&amp;id=<?php echo (int) $myAvis['id_avis']; ?>"
+                    <form action="<?php echo e(marketplace_url('index.php?page=avis&action=delete&id=' . (int) $myAvis['id_avis'])); ?>"
                           method="post"
                           data-confirm="Supprimer votre avis ?">
                         <input type="hidden" name="id_avis" value="<?php echo (int) $myAvis['id_avis']; ?>">
@@ -233,7 +233,7 @@ $firstIsVideo = ($firstMedia['type'] ?? 'image') === 'video';
                     </form>
                 <?php else: ?>
                     <h3>Publier un avis</h3>
-                    <form action="index.php?page=avis&amp;action=create" method="post" class="review-form">
+                    <form action="<?php echo e(marketplace_url('index.php?page=avis&action=create')); ?>" method="post" class="review-form">
                         <input type="hidden" name="id_prod" value="<?php echo $idProduit; ?>">
 
                         <div class="form-group">

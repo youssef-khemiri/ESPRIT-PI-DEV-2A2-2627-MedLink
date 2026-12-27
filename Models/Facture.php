@@ -19,7 +19,7 @@ final class Facture
      */
     public static function find(int $idFacture): ?array
     {
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'SELECT f.id_facture, f.id_commande, f.numero, f.date_emission,
                     f.total_ht, f.tva, f.total_ttc,
                     c.numero AS numero_commande, c.date_cmd, c.id_user, c.status,
@@ -45,7 +45,7 @@ final class Facture
      */
     public static function findByCommande(int $idCommande): ?array
     {
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'SELECT id_facture, id_commande, numero, date_emission, total_ht, tva, total_ttc
              FROM facture
              WHERE id_commande = :id_commande'
@@ -78,7 +78,7 @@ final class Facture
             $params[$key] = $id;
         }
 
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'SELECT id_facture, id_commande, numero, date_emission, total_ht, tva, total_ttc
              FROM facture
              WHERE id_commande IN (' . implode(', ', $placeholders) . ')'
@@ -100,7 +100,7 @@ final class Facture
      */
     public static function all(): array
     {
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'SELECT f.id_facture, f.id_commande, f.numero, f.date_emission,
                     f.total_ht, f.tva, f.total_ttc,
                     c.numero AS numero_commande, c.date_cmd, c.id_user, c.status,
@@ -128,7 +128,7 @@ final class Facture
             return (int) $existing['id_facture'];
         }
 
-        $pdo = Config::getConnexion();
+        $pdo = MarketplaceConfig::getConnexion();
         $numero = self::nextNumero($pdo);
 
         $stmt = $pdo->prepare(
@@ -157,7 +157,7 @@ final class Facture
             return false;
         }
 
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'UPDATE facture
              SET total_ht = :total_ht, tva = :tva, total_ttc = :total_ttc
              WHERE id_facture = :id_facture'
@@ -189,7 +189,7 @@ final class Facture
         }
 
         $where = $conditions === [] ? '' : ' WHERE ' . implode(' AND ', $conditions);
-        $stmt = Config::getConnexion()->prepare('SELECT COUNT(*) FROM facture' . $where);
+        $stmt = MarketplaceConfig::getConnexion()->prepare('SELECT COUNT(*) FROM facture' . $where);
         $stmt->execute($params);
 
         return (int) $stmt->fetchColumn();

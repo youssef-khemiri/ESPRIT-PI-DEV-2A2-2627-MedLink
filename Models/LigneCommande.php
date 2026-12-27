@@ -22,7 +22,7 @@ final class LigneCommande
         int $quantite,
         float $prixUnitaire
     ): bool {
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'INSERT INTO ligne_commande (id_commande, id_produit, nom_produit, quantite, prix_unitaire)
              VALUES (:id_commande, :id_produit, :nom_produit, :quantite, :prix_unitaire)'
         );
@@ -43,7 +43,7 @@ final class LigneCommande
      */
     public static function forCommande(int $idCommande): array
     {
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'SELECT l.id_ligne, l.id_commande, l.id_produit, l.nom_produit,
                     l.quantite, l.prix_unitaire, p.image
              FROM ligne_commande l
@@ -66,7 +66,7 @@ final class LigneCommande
         $limit = max(1, min(24, $limit));
 
         // Aggregate order lines first so joining reviews never multiplies quantities.
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'SELECT p.id_prod, p.nom_prod, p.description, p.prix, p.stock, p.categorie, p.image,
                     sales.total_vendus,
                     COALESCE(
@@ -107,7 +107,7 @@ final class LigneCommande
         $limit = max(1, min(25, $limit));
         [$conditions, $params] = self::buildCommandeDateConditions($from, $to);
 
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'SELECT MAX(l.id_produit) AS id_produit,
                     MAX(COALESCE(p.nom_prod, l.nom_produit)) AS nom_produit,
                     COALESCE(SUM(l.quantite), 0) AS quantite_vendue,
@@ -149,7 +149,7 @@ final class LigneCommande
     {
         [$conditions, $params] = self::buildCommandeDateConditions($from, $to);
 
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'SELECT COALESCE(p.categorie, \'Other\') AS categorie,
                     COALESCE(SUM(l.quantite), 0) AS quantite_vendue,
                     COALESCE(SUM(l.quantite * l.prix_unitaire), 0) AS ca_lignes

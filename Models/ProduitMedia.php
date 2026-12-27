@@ -38,7 +38,7 @@ final class ProduitMedia
      */
     public static function forProduit(int $idProduit): array
     {
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'SELECT id_media, id_produit, chemin, type, ordre, created_at
              FROM produit_media
              WHERE id_produit = :id_produit
@@ -56,7 +56,7 @@ final class ProduitMedia
      */
     public static function find(int $idMedia): ?array
     {
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'SELECT id_media, id_produit, chemin, type, ordre, created_at
              FROM produit_media
              WHERE id_media = :id_media'
@@ -73,7 +73,7 @@ final class ProduitMedia
     public static function insert(int $idProduit, string $chemin, string $type, int $ordre = 1): int
     {
         $type = $type === 'video' ? 'video' : 'image';
-        $pdo = Config::getConnexion();
+        $pdo = MarketplaceConfig::getConnexion();
         $stmt = $pdo->prepare(
             'INSERT INTO produit_media (id_produit, chemin, type, ordre)
              VALUES (:id_produit, :chemin, :type, :ordre)'
@@ -98,7 +98,7 @@ final class ProduitMedia
             return null;
         }
 
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'DELETE FROM produit_media WHERE id_media = :id_media'
         );
         $stmt->execute([':id_media' => $idMedia]);
@@ -116,7 +116,7 @@ final class ProduitMedia
             return false;
         }
 
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'DELETE FROM produit_media WHERE id_media = :id_media'
         );
         $deleted = $stmt->execute([':id_media' => $idMedia]);
@@ -135,7 +135,7 @@ final class ProduitMedia
     {
         $items = self::forProduit($idProduit);
 
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'DELETE FROM produit_media WHERE id_produit = :id_produit'
         );
         $stmt->execute([':id_produit' => $idProduit]);
@@ -150,7 +150,7 @@ final class ProduitMedia
      */
     public static function syncCover(int $idProduit): ?string
     {
-        $pdo = Config::getConnexion();
+        $pdo = MarketplaceConfig::getConnexion();
         $stmt = $pdo->prepare(
             'SELECT chemin
              FROM produit_media
@@ -178,7 +178,7 @@ final class ProduitMedia
      */
     public static function nextOrder(int $idProduit): int
     {
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'SELECT COALESCE(MAX(ordre), 0) + 1 FROM produit_media WHERE id_produit = :id_produit'
         );
         $stmt->execute([':id_produit' => $idProduit]);

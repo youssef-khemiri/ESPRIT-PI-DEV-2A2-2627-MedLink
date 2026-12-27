@@ -19,8 +19,8 @@ $nomAuteur = static function (array $avis): string {
     <div class="container">
         <div class="page-head">
             <div>
-                <p class="module-eyebrow">Back Office · Modération</p>
-                <h1 class="page-title module-title" id="titre-avis">Modération des avis</h1>
+                <span class="eyebrow">Back Office · Modération</span>
+                <h1 class="bo-title" id="titre-avis">Modération des avis</h1>
                 <p class="muted">
                     <?php echo count($avis); ?> avis · moyenne
                     <span class="stars" aria-hidden="true"><?php echo etoiles($noteMoyenne); ?></span>
@@ -35,8 +35,8 @@ $nomAuteur = static function (array $avis): string {
                 <p>Les avis publiés par les clients apparaîtront ici.</p>
             </div>
         <?php else: ?>
-            <div class="table-wrap">
-                <table class="table">
+            <div class="bo-table-wrap">
+                <table class="bo-table">
                     <caption class="sr-only">Avis publiés</caption>
                     <thead>
                         <tr>
@@ -64,10 +64,10 @@ $nomAuteur = static function (array $avis): string {
                                 <td class="cell-comment"><?php echo e($item['commentaire'] ?? ''); ?></td>
                                 <td><?php echo e(date_fr($item['date_creation'] ?? null)); ?></td>
                                 <td>
-                                    <form action="index.php?page=admin-avis&amp;action=delete&amp;id=<?php echo $idAvis; ?>"
+                                    <form class="bo-form" action="<?php echo e(marketplace_url('index.php?page=admin-avis&action=delete&id=' . $idAvis)); ?>"
                                           method="post"
                                           data-confirm="Supprimer cet avis ?">
-                                        <button type="submit" class="btn btn-small btn-danger">Supprimer</button>
+                                        <button type="submit" class="bo-btn bo-btn-danger bo-btn-sm">Supprimer</button>
                                     </form>
                                 </td>
                             </tr>

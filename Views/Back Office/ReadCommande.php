@@ -15,18 +15,26 @@ $nomClient = static function (array $commande): string {
 
     return $nom !== '' ? $nom : 'Client #' . (int) ($commande['id_user'] ?? 0);
 };
+
+$statutBadge = static function (string $statut): string {
+    return match ($statut) {
+        'Confirmée', 'Livrée' => 'bo-status ok',
+        'Annulée' => 'bo-status error',
+        default => 'bo-status pending',
+    };
+};
 ?>
 <section class="admin-page" aria-labelledby="titre-commandes">
     <div class="container">
         <div class="page-head">
             <div>
-                <p class="module-eyebrow">Back Office · Ventes</p>
-                <h1 class="page-title module-title" id="titre-commandes">Gestion des commandes</h1>
+                <span class="eyebrow">Back Office · Ventes</span>
+                <h1 class="bo-title" id="titre-commandes">Gestion des commandes</h1>
                 <p class="muted">Suivre et faire évoluer le statut des commandes.</p>
             </div>
         </div>
 
-        <form class="filter-bar filter-bar--compact" action="index.php" method="get">
+        <form class="bo-form filter-bar filter-bar--compact" action="<?php echo e(marketplace_url('index.php')); ?>" method="get">
             <input type="hidden" name="page" value="admin-commande">
             <div class="filter-field">
                 <label for="f-statut">Statut</label>
@@ -40,8 +48,8 @@ $nomClient = static function (array $commande): string {
                 </select>
             </div>
             <div class="filter-actions">
-                <button type="submit" class="btn btn-primary">Filtrer</button>
-                <a class="btn btn-outline" href="index.php?page=admin-commande">Réinitialiser</a>
+                <button type="submit" class="bo-btn bo-btn-coral">Filtrer</button>
+                <a class="bo-btn bo-btn-light" href="<?php echo e(marketplace_url('index.php?page=admin-commande')); ?>">Réinitialiser</a>
             </div>
         </form>
 
@@ -51,8 +59,8 @@ $nomClient = static function (array $commande): string {
                 <p>Aucune commande ne correspond à ce filtre.</p>
             </div>
         <?php else: ?>
-            <div class="table-wrap">
-                <table class="table">
+            <div class="bo-table-wrap">
+                <table class="bo-table">
                     <caption class="sr-only">Toutes les commandes</caption>
                     <thead>
                         <tr>
@@ -73,13 +81,13 @@ $nomClient = static function (array $commande): string {
                                 <td><?php echo e($nomClient($commande)); ?></td>
                                 <td><?php echo e(formatPrix($commande['montant_totale'] ?? 0)); ?></td>
                                 <td>
-                                    <span class="<?php echo badge_statut((string) ($commande['status'] ?? '')); ?>">
+                                    <span class="<?php echo $statutBadge((string) ($commande['status'] ?? '')); ?>">
                                         <?php echo e($commande['status'] ?? ''); ?>
                                     </span>
                                 </td>
                                 <td>
-                                    <a class="btn btn-small btn-primary"
-                                       href="index.php?page=admin-commande&amp;action=show&amp;id=<?php echo $idCommande; ?>">
+                                    <a class="bo-btn bo-btn-sm"
+                                       href="<?php echo e(marketplace_url('index.php?page=admin-commande&action=show&id=' . $idCommande)); ?>">
                                         Ouvrir
                                     </a>
                                 </td>

@@ -65,7 +65,7 @@ final class Commande
 
         $sql .= ' ORDER BY date_cmd DESC, id_cmd DESC';
 
-        $stmt = Config::getConnexion()->prepare($sql);
+        $stmt = MarketplaceConfig::getConnexion()->prepare($sql);
         $stmt->execute($params);
 
         return $stmt->fetchAll();
@@ -105,7 +105,7 @@ final class Commande
 
         $sql .= ' ORDER BY date_cmd DESC, id_cmd DESC';
 
-        $stmt = Config::getConnexion()->prepare($sql);
+        $stmt = MarketplaceConfig::getConnexion()->prepare($sql);
         $stmt->execute($params);
 
         return $stmt->fetchAll();
@@ -118,7 +118,7 @@ final class Commande
      */
     public static function find(int $idCmd): ?array
     {
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'SELECT id_cmd, numero, date_cmd, id_user, client_nom, client_email,
                     montant_totale, total_ht, tva, frais_livraison, remise, code_promo, status
              FROM commande
@@ -137,7 +137,7 @@ final class Commande
      */
     public static function findForUser(int $idCmd, int $idUser): ?array
     {
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'SELECT id_cmd, numero, date_cmd, id_user, client_nom, client_email,
                     montant_totale, total_ht, tva, frais_livraison, remise, code_promo, status
              FROM commande
@@ -157,7 +157,7 @@ final class Commande
      */
     public static function exists(int $idCmd): bool
     {
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'SELECT 1 FROM commande WHERE id_cmd = :id_cmd'
         );
         $stmt->execute([':id_cmd' => $idCmd]);
@@ -175,7 +175,7 @@ final class Commande
             return false;
         }
 
-        $pdo = Config::getConnexion();
+        $pdo = MarketplaceConfig::getConnexion();
         $pdo->beginTransaction();
 
         try {
@@ -222,7 +222,7 @@ final class Commande
      */
     public static function remove(int $idCmd): bool
     {
-        $pdo = Config::getConnexion();
+        $pdo = MarketplaceConfig::getConnexion();
         $pdo->beginTransaction();
 
         try {
@@ -296,7 +296,7 @@ final class Commande
         ?string $promoCode = null
     ): int
     {
-        $pdo = Config::getConnexion();
+        $pdo = MarketplaceConfig::getConnexion();
         $pdo->beginTransaction();
 
         try {
@@ -427,7 +427,7 @@ final class Commande
      */
     public static function countForUser(int $idUser): int
     {
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'SELECT COUNT(*) FROM commande WHERE id_user = :id_user'
         );
         $stmt->execute([':id_user' => $idUser]);
@@ -446,7 +446,7 @@ final class Commande
     {
         [$where, $params] = self::buildDateRangeWhere($from, $to);
 
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'SELECT COALESCE(SUM(CASE WHEN status <> \'Annulée\' THEN montant_totale ELSE 0 END), 0) AS ca,
                     COALESCE(SUM(CASE WHEN status <> \'Annulée\' THEN 1 ELSE 0 END), 0) AS commandes_valides,
                     COUNT(*) AS commandes_totales,
@@ -488,7 +488,7 @@ final class Commande
         [$conditions, $params] = self::buildDateRangeConditions($from, $to);
         array_unshift($conditions, "status <> 'Annulée'");
 
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'SELECT ' . $bucketExpr . ' AS bucket,
                     COALESCE(SUM(montant_totale), 0) AS ca,
                     COUNT(*) AS commandes
@@ -520,7 +520,7 @@ final class Commande
     {
         [$where, $params] = self::buildDateRangeWhere($from, $to);
 
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'SELECT status, COUNT(*) AS nb
              FROM commande'
             . $where
@@ -552,7 +552,7 @@ final class Commande
         $limit = max(1, min(50, $limit));
         [$where, $params] = self::buildDateRangeWhere($from, $to);
 
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'SELECT id_cmd, numero, date_cmd, id_user, client_nom, client_email, montant_totale, status
              FROM commande'
             . $where

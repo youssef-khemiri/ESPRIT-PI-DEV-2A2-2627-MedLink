@@ -40,7 +40,7 @@ if (!class_exists('CreateProduit')) {
 
                 if ($errors === []) {
                     $produit['image'] = $uploadedItems[0]['chemin'] ?? null;
-                    $pdo = Config::getConnexion();
+                    $pdo = MarketplaceConfig::getConnexion();
 
                     try {
                         $pdo->beginTransaction();
@@ -93,7 +93,7 @@ if (!class_exists('CreateProduit')) {
                     'produit' => $produit,
                     'errors' => $errors,
                     'success' => null,
-                    'actionUrl' => 'index.php?page=admin-produit&action=create',
+                    'actionUrl' => marketplace_url('index.php?page=admin-produit&action=create'),
                     'categories' => marketplace_produit_categories(),
                     'existingMedias' => [],
                 ]

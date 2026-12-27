@@ -40,7 +40,7 @@ $statuts = isset($statuts) && is_array($statuts) ? $statuts : [];
             </div>
         <?php endif; ?>
 
-        <form class="filter-bar filter-bar--compact" action="index.php" method="get" aria-label="Filtrer mes commandes">
+        <form class="filter-bar filter-bar--compact" action="<?php echo e(marketplace_url('index.php')); ?>" method="get" aria-label="Filtrer mes commandes">
             <input type="hidden" name="page" value="commande">
 
             <div class="filter-field">
@@ -67,7 +67,7 @@ $statuts = isset($statuts) && is_array($statuts) ? $statuts : [];
 
             <div class="filter-actions">
                 <button type="submit" class="btn btn-primary">Filtrer</button>
-                <a class="btn btn-outline" href="index.php?page=commande">Réinitialiser</a>
+                <a class="btn btn-outline" href="<?php echo e(marketplace_url('index.php?page=commande')); ?>">Réinitialiser</a>
             </div>
         </form>
 
@@ -75,7 +75,7 @@ $statuts = isset($statuts) && is_array($statuts) ? $statuts : [];
             <div class="empty">
                 <p class="empty-title">Aucune commande pour le moment</p>
                 <p>Vos commandes apparaîtront ici après validation de votre panier.</p>
-                <a class="btn btn-primary" href="index.php?page=produit">Retour au catalogue</a>
+                <a class="btn btn-primary" href="<?php echo e(marketplace_url('index.php?page=produit')); ?>">Retour au catalogue</a>
             </div>
         <?php else: ?>
             <div class="table-wrap">
@@ -109,7 +109,7 @@ $statuts = isset($statuts) && is_array($statuts) ? $statuts : [];
                                 <td>
                                     <?php if ($facture !== null): ?>
                                         <a class="btn btn-small btn-outline"
-                                           href="index.php?page=facture&amp;action=show&amp;id=<?php echo (int) $facture['id_facture']; ?>">
+                                           href="<?php echo e(marketplace_url('index.php?page=facture&action=show&id=' . (int) $facture['id_facture'])); ?>">
                                             PDF
                                         </a>
                                     <?php else: ?>
@@ -118,7 +118,7 @@ $statuts = isset($statuts) && is_array($statuts) ? $statuts : [];
                                 </td>
                                 <td>
                                     <a class="btn btn-small btn-primary"
-                                       href="index.php?page=commande&amp;action=show&amp;id=<?php echo $idCommande; ?>">
+                                       href="<?php echo e(marketplace_url('index.php?page=commande&action=show&id=' . $idCommande)); ?>">
                                         Détails
                                     </a>
                                 </td>

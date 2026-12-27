@@ -24,7 +24,7 @@ final class CodePromo
             return null;
         }
 
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'SELECT code, pourcentage, actif
              FROM code_promo
              WHERE UPPER(code) = :code AND actif = 1'
@@ -42,7 +42,7 @@ final class CodePromo
      */
     public static function all(): array
     {
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'SELECT code, pourcentage, actif FROM code_promo ORDER BY actif DESC, code ASC'
         );
         $stmt->execute();

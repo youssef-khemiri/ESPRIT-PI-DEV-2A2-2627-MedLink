@@ -18,42 +18,42 @@ $categorieActive = (string) ($_GET['categorie'] ?? '');
     <div class="container">
         <div class="page-head">
             <div>
-                <p class="module-eyebrow">Back Office · Catalogue</p>
-                <h1 class="page-title module-title" id="titre-produits">Gestion des produits</h1>
+                <span class="eyebrow">Back Office · Catalogue</span>
+                <h1 class="bo-title" id="titre-produits">Gestion des produits</h1>
                 <p class="muted">Créer, modifier et retirer les produits du catalogue.</p>
             </div>
             <div class="page-head-actions">
-                <a class="btn btn-primary" href="index.php?page=admin-produit&amp;action=create">Nouveau produit</a>
+                <a class="bo-btn bo-btn-coral" href="<?php echo e(marketplace_url('index.php?page=admin-produit&action=create')); ?>">Nouveau produit</a>
             </div>
         </div>
 
-        <div class="stats-grid stats-grid--3">
-            <div class="card stat-card">
-                <p class="stat-number"><?php echo count($produits); ?></p>
-                <p>Produits affichés</p>
+        <div class="bo-stats bo-stats--3">
+            <div class="bo-stat">
+                <p class="value"><?php echo count($produits); ?></p>
+                <p class="label">Produits affichés</p>
             </div>
-            <div class="card stat-card">
-                <p class="stat-number"><?php echo $totalStock; ?></p>
-                <p>Unités en stock</p>
+            <div class="bo-stat">
+                <p class="value"><?php echo $totalStock; ?></p>
+                <p class="label">Unités en stock</p>
             </div>
-            <div class="card stat-card">
-                <p class="stat-number"><?php echo e(formatPrix($valeurStock)); ?></p>
-                <p>Valeur du stock</p>
+            <div class="bo-stat">
+                <p class="value"><?php echo e(formatPrix($valeurStock)); ?></p>
+                <p class="label">Valeur du stock</p>
             </div>
         </div>
 
         <?php if ($alertes > 0): ?>
-            <div class="alert alert-error" role="status">
+            <div class="bo-notice bo-notice--error" role="status">
                 <?php echo $alertes; ?> produit(s) sous le seuil de <?php echo (int) MARKETPLACE_STOCK_FAIBLE; ?> unités.
             </div>
         <?php endif; ?>
 
         <div class="amount-chips">
             <a class="amount-chip <?php echo $categorieActive === '' ? 'active' : ''; ?>"
-               href="index.php?page=admin-produit">Toutes</a>
+               href="<?php echo e(marketplace_url('index.php?page=admin-produit')); ?>">Toutes</a>
             <?php foreach ($categories as $categorie): ?>
                 <a class="amount-chip <?php echo $categorieActive === $categorie ? 'active' : ''; ?>"
-                   href="<?php echo e('index.php?page=admin-produit&categorie=' . urlencode($categorie)); ?>">
+                   href="<?php echo e(marketplace_url('index.php?page=admin-produit&categorie=' . urlencode($categorie))); ?>">
                     <?php echo e(marketplace_produit_category_label($categorie)); ?>
                 </a>
             <?php endforeach; ?>
@@ -63,11 +63,11 @@ $categorieActive = (string) ($_GET['categorie'] ?? '');
             <div class="empty">
                 <p class="empty-title">Aucun produit</p>
                 <p>Commencez par publier un premier produit.</p>
-                <a class="btn btn-primary" href="index.php?page=admin-produit&amp;action=create">Nouveau produit</a>
+                <a class="bo-btn bo-btn-coral" href="<?php echo e(marketplace_url('index.php?page=admin-produit&action=create')); ?>">Nouveau produit</a>
             </div>
         <?php else: ?>
-            <div class="table-wrap">
-                <table class="table">
+            <div class="bo-table-wrap">
+                <table class="bo-table">
                     <caption class="sr-only">Produits du catalogue</caption>
                     <thead>
                         <tr>
@@ -83,7 +83,8 @@ $categorieActive = (string) ($_GET['categorie'] ?? '');
                             <?php
                             $idProduit = (int) $produit['id_prod'];
                             $stock = (int) $produit['stock'];
-                            [$stockClass, $stockLabel] = badge_stock($stock);
+                            $stockTone = $stock <= 0 ? 'error' : ($stock <= MARKETPLACE_STOCK_FAIBLE ? 'pending' : 'ok');
+                            $stockLabel = $stock <= 0 ? 'Épuisé' : ($stock <= MARKETPLACE_STOCK_FAIBLE ? 'Stock faible : ' . $stock : 'En stock');
                             ?>
                             <tr>
                                 <td>
@@ -100,15 +101,15 @@ $categorieActive = (string) ($_GET['categorie'] ?? '');
                                 </td>
                                 <td><?php echo e(marketplace_produit_category_label($produit['categorie'] ?? null)); ?></td>
                                 <td><?php echo e(formatPrix($produit['prix'] ?? 0)); ?></td>
-                                <td><span class="<?php echo $stockClass; ?>"><?php echo e($stockLabel); ?></span></td>
+                                <td><span class="bo-status <?php echo $stockTone; ?>"><?php echo e($stockLabel); ?></span></td>
                                 <td>
                                     <div class="row-actions">
-                                        <a class="btn btn-small btn-outline"
-                                           href="index.php?page=admin-produit&amp;action=update&amp;id=<?php echo $idProduit; ?>">Modifier</a>
-                                        <form action="index.php?page=admin-produit&amp;action=delete&amp;id=<?php echo $idProduit; ?>"
+                                        <a class="bo-btn bo-btn-light bo-btn-sm"
+                                           href="<?php echo e(marketplace_url('index.php?page=admin-produit&action=update&id=' . $idProduit)); ?>">Modifier</a>
+                                        <form action="<?php echo e(marketplace_url('index.php?page=admin-produit&action=delete&id=' . $idProduit)); ?>"
                                               method="post"
                                               data-confirm="Supprimer ce produit ? Les commandes passées conservent leur historique.">
-                                            <button type="submit" class="btn btn-small btn-danger">Supprimer</button>
+                                            <button type="submit" class="bo-btn bo-btn-danger bo-btn-sm">Supprimer</button>
                                         </form>
                                     </div>
                                 </td>

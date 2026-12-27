@@ -28,13 +28,13 @@ $promos = isset($promos) && is_array($promos) ? $promos : [];
                 </p>
 
                 <div class="home-hero-actions">
-                    <a class="btn btn-primary" href="index.php?page=produit">Voir le catalogue</a>
+                    <a class="btn btn-primary" href="<?php echo e(marketplace_url('index.php?page=produit')); ?>">Voir le catalogue</a>
                     <button type="button" class="btn home-btn-assistant" data-open-chatbot>
                         Parler à l'assistant
                     </button>
                 </div>
 
-                <form class="home-search-form" action="index.php" method="get" role="search" aria-label="Rechercher un produit sur la boutique">
+                <form class="home-search-form" action="<?php echo e(marketplace_url('index.php')); ?>" method="get" role="search" aria-label="Rechercher un produit sur la boutique">
                     <input type="hidden" name="page" value="produit">
                     <label class="sr-only" for="home-search-q">Rechercher un équipement médical</label>
                     <input class="input home-search-input"
@@ -55,7 +55,7 @@ $promos = isset($promos) && is_array($promos) ? $promos : [];
                         <p class="module-eyebrow">Parcourir par besoin</p>
                         <h2 id="titre-categories" class="section-title">Catégories</h2>
                     </div>
-                    <a class="btn btn-small btn-outline" href="index.php?page=produit">Tout voir</a>
+                    <a class="btn btn-small btn-outline" href="<?php echo e(marketplace_url('index.php?page=produit')); ?>">Tout voir</a>
                 </div>
 
                 <div class="home-categories-grid">
@@ -68,7 +68,7 @@ $promos = isset($promos) && is_array($promos) ? $promos : [];
                         }
                         ?>
                         <a class="home-category-card"
-                           href="index.php?page=produit&amp;categorie=<?php echo e(rawurlencode($catSlug)); ?>">
+                           href="<?php echo e(marketplace_url('index.php?page=produit&categorie=' . e(rawurlencode($catSlug)))); ?>">
                             <span class="home-category-icon" aria-hidden="true">
                                 <svg><use href="#i-grid"></use></svg>
                             </span>
@@ -101,7 +101,7 @@ $promos = isset($promos) && is_array($promos) ? $promos : [];
                             <p class="module-eyebrow">Derniers ajouts</p>
                             <h2 id="titre-nouveautes" class="section-title">Nouveautés</h2>
                         </div>
-                        <a class="btn btn-small btn-outline" href="index.php?page=produit&amp;tri=recent">Tout voir</a>
+                        <a class="btn btn-small btn-outline" href="<?php echo e(marketplace_url('index.php?page=produit&tri=recent')); ?>">Tout voir</a>
                     </div>
                     <div class="grid-4">
                         <?php foreach ($nouveautes as $produit): ?>
@@ -118,7 +118,7 @@ $promos = isset($promos) && is_array($promos) ? $promos : [];
                             <p class="module-eyebrow">Avis vérifiés</p>
                             <h2 id="titre-mieux-notes" class="section-title">Mieux notés</h2>
                         </div>
-                        <a class="btn btn-small btn-outline" href="index.php?page=produit&amp;tri=note">Voir le classement</a>
+                        <a class="btn btn-small btn-outline" href="<?php echo e(marketplace_url('index.php?page=produit&tri=note')); ?>">Voir le classement</a>
                     </div>
                     <div class="grid-4">
                         <?php foreach ($mieuxNotes as $produit): ?>
@@ -135,7 +135,7 @@ $promos = isset($promos) && is_array($promos) ? $promos : [];
                             <p class="module-eyebrow">Les plus commandés</p>
                             <h2 id="titre-meilleures-ventes" class="section-title">Meilleures ventes</h2>
                         </div>
-                        <a class="btn btn-small btn-outline" href="index.php?page=produit">Explorer le catalogue</a>
+                        <a class="btn btn-small btn-outline" href="<?php echo e(marketplace_url('index.php?page=produit')); ?>">Explorer le catalogue</a>
                     </div>
                     <div class="grid-4">
                         <?php foreach ($meilleuresVentes as $produit): ?>
@@ -193,7 +193,7 @@ $promos = isset($promos) && is_array($promos) ? $promos : [];
                     </div>
                     <div class="home-promo-chips">
                         <?php foreach ($promos as $promo): ?>
-                            <a class="home-promo-pill" href="index.php?page=panier">
+                            <a class="home-promo-pill" href="<?php echo e(marketplace_url('index.php?page=panier')); ?>">
                                 <span class="home-promo-code"><?php echo e($promo['code'] ?? ''); ?></span>
                                 <span class="home-promo-discount">-<?php echo (int) ($promo['pourcentage'] ?? 0); ?> %</span>
                             </a>

@@ -39,8 +39,9 @@
     }
 
     var endpoint = root.getAttribute('data-endpoint') || '';
-    var updateEndpoint = root.getAttribute('data-update-endpoint') || 'index.php?page=update-message';
-    var deleteEndpoint = root.getAttribute('data-delete-endpoint') || 'index.php?page=delete-message';
+    var scriptBasePath = window.location.pathname.replace(/[^/]*$/, '');
+    var updateEndpoint = root.getAttribute('data-update-endpoint') || (scriptBasePath + 'index.php?page=update-message');
+    var deleteEndpoint = root.getAttribute('data-delete-endpoint') || (scriptBasePath + 'index.php?page=delete-message');
     var csrf = root.getAttribute('data-csrf') || '';
     var maxLength = parseInt(root.getAttribute('data-max-length') || '1000', 10);
     if (!isFinite(maxLength) || maxLength < 1) {

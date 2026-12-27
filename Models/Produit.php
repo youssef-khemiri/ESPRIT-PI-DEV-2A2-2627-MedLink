@@ -138,7 +138,7 @@ final class Produit
 
         $sql .= ' ORDER BY p.id_prod DESC';
 
-        $stmt = Config::getConnexion()->prepare($sql);
+        $stmt = MarketplaceConfig::getConnexion()->prepare($sql);
         $stmt->execute($params);
 
         return $stmt->fetchAll();
@@ -154,7 +154,7 @@ final class Produit
      */
     public static function search(array $filters): array
     {
-        $pdo = Config::getConnexion();
+        $pdo = MarketplaceConfig::getConnexion();
         [$where, $params] = self::buildSearchWhere($filters);
 
         $perPage = max(1, min(48, (int) ($filters['per_page'] ?? 9)));
@@ -202,7 +202,7 @@ final class Produit
     {
         [$where, $params] = self::buildSearchWhere($filters);
 
-        $stmt = Config::getConnexion()->prepare('SELECT COUNT(*) FROM produit p' . $where);
+        $stmt = MarketplaceConfig::getConnexion()->prepare('SELECT COUNT(*) FROM produit p' . $where);
         $stmt->execute($params);
 
         return (int) $stmt->fetchColumn();
@@ -215,7 +215,7 @@ final class Produit
      */
     public static function categories(): array
     {
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'SELECT DISTINCT categorie FROM produit ORDER BY categorie'
         );
         $stmt->execute();
@@ -230,7 +230,7 @@ final class Produit
      */
     public static function find(int $idProd): ?array
     {
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'SELECT p.id_prod, p.nom_prod, p.description, p.prix, p.stock, p.categorie, p.image,
                     COALESCE(ROUND(AVG(a.note), 1), 0) AS note_moyenne,
                     COUNT(a.id_avis) AS nb_avis
@@ -267,7 +267,7 @@ final class Produit
             $params[$key] = $id;
         }
 
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'SELECT id_prod, nom_prod, description, prix, stock, categorie, image
              FROM produit
              WHERE id_prod IN (' . implode(', ', $placeholders) . ')'
@@ -309,7 +309,7 @@ final class Produit
      */
     public static function exists(int $idProd): bool
     {
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'SELECT 1 FROM produit WHERE id_prod = :id_prod'
         );
         $stmt->execute([':id_prod' => $idProd]);
@@ -323,7 +323,7 @@ final class Produit
     public static function remove(int $idProd): bool
     {
         $image = null;
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'SELECT image FROM produit WHERE id_prod = :id_prod'
         );
         $stmt->execute([':id_prod' => $idProd]);
@@ -334,7 +334,7 @@ final class Produit
 
         ProduitMedia::deleteForProduit($idProd);
 
-        $delete = Config::getConnexion()->prepare(
+        $delete = MarketplaceConfig::getConnexion()->prepare(
             'DELETE FROM produit WHERE id_prod = :id_prod'
         );
         $removed = $delete->execute([':id_prod' => $idProd]);
@@ -351,7 +351,7 @@ final class Produit
      */
     public function create(): bool
     {
-        $pdo = Config::getConnexion();
+        $pdo = MarketplaceConfig::getConnexion();
 
         $stmt = $pdo->prepare(
             'INSERT INTO produit (nom_prod, description, prix, stock, categorie, image)
@@ -377,7 +377,7 @@ final class Produit
      */
     public function update(): bool
     {
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'UPDATE produit
              SET nom_prod = :nom_prod,
                  description = :description,
@@ -413,18 +413,19 @@ final class Produit
     public static function imageUrl(?string $image): string
     {
         if ($image === null || trim($image) === '') {
-            return 'Views/assets/img/placeholder-product.svg';
+            return self::placeholderUrl();
         }
 
         $clean = ltrim(str_replace('\\', '/', trim($image)), '/');
         if (str_starts_with($clean, 'Views/')) {
-            return $clean;
-        }
-        if (str_starts_with($clean, 'uploads/')) {
-            return 'Views/assets/' . $clean;
+            $path = $clean;
+        } elseif (str_starts_with($clean, 'uploads/')) {
+            $path = 'Views/assets/' . $clean;
+        } else {
+            $path = 'Views/assets/img/' . $clean;
         }
 
-        return 'Views/assets/img/' . $clean;
+        return function_exists('marketplace_asset_url') ? marketplace_asset_url($path) : $path;
     }
 
     /**
@@ -432,7 +433,9 @@ final class Produit
      */
     public static function placeholderUrl(): string
     {
-        return 'Views/assets/img/placeholder-product.svg';
+        return function_exists('marketplace_asset_url')
+            ? marketplace_asset_url('Views/assets/img/placeholder-product.svg')
+            : 'Views/assets/img/placeholder-product.svg';
     }
 
     /**
@@ -504,7 +507,7 @@ final class Produit
     {
         $limit = max(1, min(48, $limit));
 
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'SELECT p.id_prod, p.nom_prod, p.description, p.prix, p.stock, p.categorie, p.image,
                     COALESCE(
                         (SELECT pm.chemin FROM produit_media pm WHERE pm.id_produit = p.id_prod ORDER BY pm.ordre ASC, pm.id_media ASC LIMIT 1),
@@ -535,7 +538,7 @@ final class Produit
      */
     public static function countByCategory(): array
     {
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'SELECT categorie, COUNT(*) AS nb_produits
              FROM produit
              GROUP BY categorie
@@ -564,7 +567,7 @@ final class Produit
         $threshold = max(0, $threshold);
         $limit = max(1, min(50, $limit));
 
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'SELECT id_prod, nom_prod, categorie, stock, prix
              FROM produit
              WHERE stock <= :threshold
@@ -588,7 +591,7 @@ final class Produit
         $threshold = max(0, $threshold);
 
         // Native prepared statements forbid reusing the same named marker twice.
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'SELECT COUNT(*) AS total,
                     COALESCE(SUM(CASE WHEN stock > :threshold_in THEN 1 ELSE 0 END), 0) AS in_stock,
                     COALESCE(SUM(CASE WHEN stock > 0 AND stock <= :threshold_low THEN 1 ELSE 0 END), 0) AS low_stock,

@@ -28,6 +28,14 @@ $nomClient = static function (array $commande): string {
     return $nom !== '' ? $nom : 'Client #' . (int) ($commande['id_user'] ?? 0);
 };
 
+$statutBadge = static function (string $statut): string {
+    return match ($statut) {
+        'Confirmée', 'Livrée' => 'bo-status ok',
+        'Annulée' => 'bo-status error',
+        default => 'bo-status pending',
+    };
+};
+
 $renderTrend = static function (string $key) use ($trends): string {
     $trend = $trends[$key] ?? ['label' => '—', 'direction' => 'neutral'];
     $direction = (string) ($trend['direction'] ?? 'neutral');
@@ -56,8 +64,8 @@ $totalAvisPeriod = (int) ($ratingSummary['total'] ?? 0);
     <div class="container">
         <div class="page-head">
             <div>
-                <p class="module-eyebrow">Back Office · Pilotage</p>
-                <h1 class="page-title module-title" id="titre-dashboard">Tableau de bord</h1>
+                <span class="eyebrow">Back Office · Pilotage</span>
+                <h1 class="bo-title" id="titre-dashboard">Tableau de bord</h1>
                 <p class="muted">
                     Statistiques et indicateurs de la Marketplace MedLink
                     <?php if ($rangeLabel !== ''): ?>
@@ -66,7 +74,7 @@ $totalAvisPeriod = (int) ($ratingSummary['total'] ?? 0);
                 </p>
             </div>
             <div class="page-head-actions">
-                <a class="btn btn-primary" href="index.php?page=admin-produit&amp;action=create">Nouveau produit</a>
+                <a class="bo-btn bo-btn-coral" href="<?php echo e(marketplace_url('index.php?page=admin-produit&action=create')); ?>">Nouveau produit</a>
             </div>
         </div>
 
@@ -76,7 +84,7 @@ $totalAvisPeriod = (int) ($ratingSummary['total'] ?? 0);
             <div class="bo-period-group">
                 <?php foreach ($periodLabels as $slug => $label): ?>
                     <a class="bo-period-link<?php echo $periode === $slug ? ' is-active' : ''; ?>"
-                       href="index.php?page=dashboard&amp;periode=<?php echo e($slug); ?>"
+                       href="<?php echo e(marketplace_url('index.php?page=dashboard&periode=' . e($slug))); ?>"
                        <?php echo $periode === $slug ? 'aria-current="page"' : ''; ?>>
                         <?php echo e($label); ?>
                     </a>
@@ -85,72 +93,72 @@ $totalAvisPeriod = (int) ($ratingSummary['total'] ?? 0);
         </nav>
 
         <!-- 8 indicateurs clés -->
-        <div class="stats-grid bo-kpi-grid" aria-label="Indicateurs clés de performance">
-            <article class="card stat-card">
+        <div class="bo-stats bo-kpi-grid" aria-label="Indicateurs clés de performance">
+            <article class="bo-stat">
                 <div class="bo-kpi-top">
                     <span class="bo-kpi-label">Chiffre d'affaires</span>
                     <?php echo $renderTrend('ca'); ?>
                 </div>
-                <p class="stat-number"><?php echo e(formatPrix($kpis['ca'] ?? 0)); ?></p>
+                <p class="value"><?php echo e(formatPrix($kpis['ca'] ?? 0)); ?></p>
                 <p class="bo-kpi-sub">Hors commandes annulées</p>
             </article>
 
-            <article class="card stat-card">
+            <article class="bo-stat">
                 <div class="bo-kpi-top">
                     <span class="bo-kpi-label">Commandes</span>
                     <?php echo $renderTrend('commandes'); ?>
                 </div>
-                <p class="stat-number"><?php echo (int) ($kpis['commandes_valides'] ?? 0); ?></p>
+                <p class="value"><?php echo (int) ($kpis['commandes_valides'] ?? 0); ?></p>
                 <p class="bo-kpi-sub">Commandes validées</p>
             </article>
 
-            <article class="card stat-card">
+            <article class="bo-stat">
                 <div class="bo-kpi-top">
                     <span class="bo-kpi-label">Panier moyen</span>
                     <?php echo $renderTrend('panier_moyen'); ?>
                 </div>
-                <p class="stat-number"><?php echo e(formatPrix($kpis['panier_moyen'] ?? 0)); ?></p>
+                <p class="value"><?php echo e(formatPrix($kpis['panier_moyen'] ?? 0)); ?></p>
                 <p class="bo-kpi-sub">TTC par commande valide</p>
             </article>
 
-            <article class="card stat-card">
+            <article class="bo-stat">
                 <div class="bo-kpi-top">
                     <span class="bo-kpi-label">Taux d'annulation</span>
                     <?php echo $renderTrend('taux_annulation'); ?>
                 </div>
-                <p class="stat-number"><?php echo e(number_format((float) ($kpis['taux_annulation'] ?? 0), 1, ',', ' ')); ?> %</p>
+                <p class="value"><?php echo e(number_format((float) ($kpis['taux_annulation'] ?? 0), 1, ',', ' ')); ?> %</p>
                 <p class="bo-kpi-sub"><?php echo (int) ($kpis['annulees'] ?? 0); ?> sur <?php echo (int) ($kpis['commandes_totales'] ?? 0); ?> commande(s)</p>
             </article>
 
-            <article class="card stat-card">
+            <article class="bo-stat">
                 <div class="bo-kpi-top">
                     <span class="bo-kpi-label">Clients distincts</span>
                 </div>
-                <p class="stat-number"><?php echo (int) ($kpis['clients_distincts'] ?? 0); ?></p>
+                <p class="value"><?php echo (int) ($kpis['clients_distincts'] ?? 0); ?></p>
                 <p class="bo-kpi-sub">Acheteurs actifs sur la période</p>
             </article>
 
-            <article class="card stat-card">
+            <article class="bo-stat">
                 <div class="bo-kpi-top">
                     <span class="bo-kpi-label">Produits au catalogue</span>
                 </div>
-                <p class="stat-number"><?php echo (int) ($stockSummary['total'] ?? 0); ?></p>
+                <p class="value"><?php echo (int) ($stockSummary['total'] ?? 0); ?></p>
                 <p class="bo-kpi-sub"><?php echo (int) ($stockSummary['out_of_stock'] ?? 0); ?> en rupture · <?php echo (int) ($stockSummary['low_stock'] ?? 0); ?> stock faible</p>
             </article>
 
-            <article class="card stat-card">
+            <article class="bo-stat">
                 <div class="bo-kpi-top">
                     <span class="bo-kpi-label">Note moyenne avis</span>
                 </div>
-                <p class="stat-number"><?php echo $avgRating > 0 ? e(number_format($avgRating, 1, ',', ' ')) . ' / 5' : '—'; ?></p>
+                <p class="value"><?php echo $avgRating > 0 ? e(number_format($avgRating, 1, ',', ' ')) . ' / 5' : '—'; ?></p>
                 <p class="bo-kpi-sub"><?php echo $totalAvisPeriod; ?> avis sur la période</p>
             </article>
 
-            <article class="card stat-card">
+            <article class="bo-stat">
                 <div class="bo-kpi-top">
                     <span class="bo-kpi-label">Factures émises</span>
                 </div>
-                <p class="stat-number"><?php echo $facturesCount; ?></p>
+                <p class="value"><?php echo $facturesCount; ?></p>
                 <p class="bo-kpi-sub">Sur la période sélectionnée</p>
             </article>
         </div>
@@ -159,7 +167,7 @@ $totalAvisPeriod = (int) ($ratingSummary['total'] ?? 0);
         <section class="bo-charts-section" aria-labelledby="titre-graphiques">
             <h2 id="titre-graphiques" class="sr-only">Graphiques statistiques</h2>
             <div class="bo-charts-grid">
-                <article class="card bo-chart-card">
+                <article class="bo-panel bo-chart-card">
                     <div class="bo-chart-head">
                         <h3 class="card-title">Chiffre d'affaires et commandes dans le temps</h3>
                         <p class="muted small">Évolution hors commandes annulées</p>
@@ -173,7 +181,7 @@ $totalAvisPeriod = (int) ($ratingSummary['total'] ?? 0);
                     <?php endif; ?>
                 </article>
 
-                <article class="card bo-chart-card">
+                <article class="bo-panel bo-chart-card">
                     <div class="bo-chart-head">
                         <h3 class="card-title">Commandes par statut</h3>
                         <p class="muted small">Répartition des 5 statuts dont annulées</p>
@@ -187,7 +195,7 @@ $totalAvisPeriod = (int) ($ratingSummary['total'] ?? 0);
                     <?php endif; ?>
                 </article>
 
-                <article class="card bo-chart-card">
+                <article class="bo-panel bo-chart-card">
                     <div class="bo-chart-head">
                         <h3 class="card-title">Ventes par catégorie</h3>
                         <p class="muted small">Chiffre d'affaires des lignes vendues (TND)</p>
@@ -201,7 +209,7 @@ $totalAvisPeriod = (int) ($ratingSummary['total'] ?? 0);
                     <?php endif; ?>
                 </article>
 
-                <article class="card bo-chart-card">
+                <article class="bo-panel bo-chart-card">
                     <div class="bo-chart-head">
                         <h3 class="card-title">Top 5 produits vendus</h3>
                         <p class="muted small">Quantités commandées hors annulations</p>
@@ -215,7 +223,7 @@ $totalAvisPeriod = (int) ($ratingSummary['total'] ?? 0);
                     <?php endif; ?>
                 </article>
 
-                <article class="card bo-chart-card">
+                <article class="bo-panel bo-chart-card">
                     <div class="bo-chart-head">
                         <h3 class="card-title">Distribution des notes avis</h3>
                         <p class="muted small">Nombre d'avis de 1 à 5 étoiles</p>
@@ -229,7 +237,7 @@ $totalAvisPeriod = (int) ($ratingSummary['total'] ?? 0);
                     <?php endif; ?>
                 </article>
 
-                <article class="card bo-chart-card">
+                <article class="bo-panel bo-chart-card">
                     <div class="bo-chart-head">
                         <h3 class="card-title">État du stock</h3>
                         <p class="muted small">Seuil stock faible : <?php echo (int) MARKETPLACE_STOCK_FAIBLE; ?> unités</p>
@@ -251,7 +259,7 @@ $totalAvisPeriod = (int) ($ratingSummary['total'] ?? 0);
             <section class="bo-table-section" aria-labelledby="titre-dernieres-commandes">
                 <div class="section-head">
                     <h2 class="section-title" id="titre-dernieres-commandes">Dernières commandes</h2>
-                    <a class="btn btn-small btn-outline" href="index.php?page=admin-commande">Tout voir</a>
+                    <a class="bo-btn bo-btn-light bo-btn-sm" href="<?php echo e(marketplace_url('index.php?page=admin-commande')); ?>">Tout voir</a>
                 </div>
 
                 <?php if ($dernieresCommandes === []): ?>
@@ -260,8 +268,8 @@ $totalAvisPeriod = (int) ($ratingSummary['total'] ?? 0);
                         <p>Aucune commande enregistrée sur cette période.</p>
                     </div>
                 <?php else: ?>
-                    <div class="table-wrap bo-compact-table-wrap">
-                        <table class="table">
+                    <div class="bo-table-wrap bo-compact-table-wrap">
+                        <table class="bo-table">
                             <thead>
                                 <tr>
                                     <th scope="col">N°</th>
@@ -278,13 +286,13 @@ $totalAvisPeriod = (int) ($ratingSummary['total'] ?? 0);
                                         <td><?php echo e($nomClient($commande)); ?></td>
                                         <td><?php echo e(formatPrix($commande['montant_totale'] ?? 0)); ?></td>
                                         <td>
-                                            <span class="<?php echo badge_statut((string) ($commande['status'] ?? '')); ?>">
+                                            <span class="<?php echo $statutBadge((string) ($commande['status'] ?? '')); ?>">
                                                 <?php echo e($commande['status'] ?? ''); ?>
                                             </span>
                                         </td>
                                         <td>
-                                            <a class="btn btn-small btn-outline"
-                                               href="index.php?page=admin-commande&amp;action=show&amp;id=<?php echo (int) $commande['id_cmd']; ?>">
+                                            <a class="bo-btn bo-btn-sm"
+                                               href="<?php echo e(marketplace_url('index.php?page=admin-commande&action=show&id=' . (int) $commande['id_cmd'])); ?>">
                                                 Ouvrir
                                             </a>
                                         </td>
@@ -300,7 +308,7 @@ $totalAvisPeriod = (int) ($ratingSummary['total'] ?? 0);
             <section class="bo-table-section" aria-labelledby="titre-derniers-avis">
                 <div class="section-head">
                     <h2 class="section-title" id="titre-derniers-avis">Derniers avis</h2>
-                    <a class="btn btn-small btn-outline" href="index.php?page=admin-avis">Modérer</a>
+                    <a class="bo-btn bo-btn-light bo-btn-sm" href="<?php echo e(marketplace_url('index.php?page=admin-avis')); ?>">Modérer</a>
                 </div>
 
                 <?php if ($derniersAvis === []): ?>
@@ -309,8 +317,8 @@ $totalAvisPeriod = (int) ($ratingSummary['total'] ?? 0);
                         <p>Aucun avis publié sur cette période.</p>
                     </div>
                 <?php else: ?>
-                    <div class="table-wrap bo-compact-table-wrap">
-                        <table class="table">
+                    <div class="bo-table-wrap bo-compact-table-wrap">
+                        <table class="bo-table">
                             <thead>
                                 <tr>
                                     <th scope="col">Produit</th>
@@ -338,7 +346,7 @@ $totalAvisPeriod = (int) ($ratingSummary['total'] ?? 0);
             <section class="bo-table-section" aria-labelledby="titre-stock">
                 <div class="section-head">
                     <h2 class="section-title" id="titre-stock">Alertes stock</h2>
-                    <a class="btn btn-small btn-outline" href="index.php?page=admin-produit">Gérer</a>
+                    <a class="bo-btn bo-btn-light bo-btn-sm" href="<?php echo e(marketplace_url('index.php?page=admin-produit')); ?>">Gérer</a>
                 </div>
 
                 <?php if ($alertesStock === []): ?>
@@ -347,8 +355,8 @@ $totalAvisPeriod = (int) ($ratingSummary['total'] ?? 0);
                         <p>Aucun produit sous le seuil d'alerte (<?php echo (int) MARKETPLACE_STOCK_FAIBLE; ?> unités).</p>
                     </div>
                 <?php else: ?>
-                    <div class="table-wrap bo-compact-table-wrap">
-                        <table class="table">
+                    <div class="bo-table-wrap bo-compact-table-wrap">
+                        <table class="bo-table">
                             <thead>
                                 <tr>
                                     <th scope="col">Produit</th>
@@ -359,14 +367,18 @@ $totalAvisPeriod = (int) ($ratingSummary['total'] ?? 0);
                             </thead>
                             <tbody>
                                 <?php foreach ($alertesStock as $produit): ?>
-                                    <?php [$stockClass, $stockLabel] = badge_stock((int) ($produit['stock'] ?? 0)); ?>
+                                    <?php
+                                    $stock = (int) ($produit['stock'] ?? 0);
+                                    $stockTone = $stock <= 0 ? 'error' : ($stock <= MARKETPLACE_STOCK_FAIBLE ? 'pending' : 'ok');
+                                    $stockLabel = $stock <= 0 ? 'Épuisé' : ($stock <= MARKETPLACE_STOCK_FAIBLE ? 'Stock faible : ' . $stock : 'En stock');
+                                    ?>
                                     <tr>
                                         <td><?php echo e($produit['nom_prod'] ?? 'Produit'); ?></td>
-                                        <td><span class="<?php echo $stockClass; ?>"><?php echo e($stockLabel); ?></span></td>
+                                        <td><span class="bo-status <?php echo $stockTone; ?>"><?php echo e($stockLabel); ?></span></td>
                                         <td><?php echo e(formatPrix($produit['prix'] ?? 0)); ?></td>
                                         <td>
-                                            <a class="btn btn-small btn-outline"
-                                               href="index.php?page=admin-produit&amp;action=update&amp;id=<?php echo (int) $produit['id_prod']; ?>">
+                                            <a class="bo-btn bo-btn-sm"
+                                               href="<?php echo e(marketplace_url('index.php?page=admin-produit&action=update&id=' . (int) $produit['id_prod'])); ?>">
                                                 Éditer
                                             </a>
                                         </td>
@@ -390,8 +402,8 @@ $totalAvisPeriod = (int) ($ratingSummary['total'] ?? 0);
                         <p>Aucun code promotionnel configuré.</p>
                     </div>
                 <?php else: ?>
-                    <div class="table-wrap bo-compact-table-wrap">
-                        <table class="table">
+                    <div class="bo-table-wrap bo-compact-table-wrap">
+                        <table class="bo-table">
                             <thead>
                                 <tr>
                                     <th scope="col">Code</th>
@@ -405,7 +417,7 @@ $totalAvisPeriod = (int) ($ratingSummary['total'] ?? 0);
                                         <td><strong><?php echo e($promo['code'] ?? ''); ?></strong></td>
                                         <td>-<?php echo (int) ($promo['pourcentage'] ?? 0); ?> %</td>
                                         <td>
-                                            <span class="badge <?php echo !empty($promo['actif']) ? 'badge-available' : 'badge-cancelled'; ?>">
+                                            <span class="bo-status <?php echo !empty($promo['actif']) ? 'ok' : 'error'; ?>">
                                                 <?php echo !empty($promo['actif']) ? 'Actif' : 'Inactif'; ?>
                                             </span>
                                         </td>

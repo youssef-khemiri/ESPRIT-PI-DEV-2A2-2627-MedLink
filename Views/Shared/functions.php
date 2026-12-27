@@ -107,6 +107,71 @@ if (!function_exists('badge_stock')) {
     }
 }
 
+if (!function_exists('marketplace_asset_url')) {
+    /**
+     * Absolute public URL of a file under Views/assets/.
+     * Accepts either "Views/assets/..." or a path relative to Views/assets/.
+     */
+    function marketplace_asset_url(string $path): string
+    {
+        $clean = ltrim(str_replace('\\', '/', trim($path)), '/');
+
+        if (str_starts_with($clean, 'Views/assets/')) {
+            $clean = substr($clean, strlen('Views/assets/'));
+        } elseif (str_starts_with($clean, 'assets/')) {
+            $clean = substr($clean, strlen('assets/'));
+        } elseif (str_starts_with($clean, 'Views/')) {
+            $clean = substr($clean, strlen('Views/'));
+        }
+
+        $suffix = '';
+        $cut = strcspn($clean, '?#');
+        if ($cut < strlen($clean)) {
+            $suffix = substr($clean, $cut);
+            $clean = substr($clean, 0, $cut);
+        }
+
+        $encoded = implode('/', array_map('rawurlencode', explode('/', $clean)));
+        $base = rtrim((string) MARKETPLACE_ASSET_BASE_URL, '/');
+
+        return $base . '/' . ltrim($encoded, '/') . $suffix;
+    }
+}
+
+if (!function_exists('marketplace_url')) {
+    /**
+     * Resolve a module-relative path (typically "index.php?page=...") against
+     * the module base URL. External, absolute and fragment-only URLs pass
+     * through unchanged.
+     */
+    function marketplace_url(string $path = ''): string
+    {
+        $path = trim($path);
+        $base = rtrim((string) MARKETPLACE_BASE_URL, '/');
+
+        if ($path === '') {
+            return $base . '/index.php';
+        }
+        if (preg_match('~^(?:[a-z][a-z0-9+.-]*:)?//~i', $path) || str_starts_with($path, '#')) {
+            return $path;
+        }
+        if (str_starts_with($path, '?')) {
+            return $base . '/index.php' . $path;
+        }
+        if (str_starts_with($path, '/')) {
+            return $path;
+        }
+        if (str_starts_with($path, 'index.php')) {
+            return $base . '/' . ltrim($path, '/');
+        }
+        if (str_starts_with($path, 'Views/assets/')) {
+            return marketplace_asset_url($path);
+        }
+
+        return $base . '/' . ltrim($path, '/');
+    }
+}
+
 if (!function_exists('media_url')) {
     /**
      * Public URL of a product media file (uploads/ or Views/assets/img/), or placeholder.
@@ -114,19 +179,22 @@ if (!function_exists('media_url')) {
     function media_url(?string $chemin): string
     {
         if ($chemin === null || trim($chemin) === '') {
-            return 'Views/assets/img/placeholder-product.svg';
+            return marketplace_asset_url('Views/assets/img/placeholder-product.svg');
         }
 
         $clean = ltrim(str_replace('\\', '/', trim($chemin)), '/');
 
+        if (str_starts_with($clean, 'Views/assets/')) {
+            return marketplace_asset_url($clean);
+        }
         if (str_starts_with($clean, 'Views/')) {
-            return $clean;
+            return marketplace_asset_url($clean);
         }
         if (str_starts_with($clean, 'uploads/')) {
-            return 'Views/assets/' . $clean;
+            return marketplace_asset_url('Views/assets/' . $clean);
         }
 
-        return 'Views/assets/img/' . $clean;
+        return marketplace_asset_url('Views/assets/img/' . $clean);
     }
 }
 
@@ -153,9 +221,125 @@ if (!function_exists('marketplace_render_media_thumb')) {
 }
 
 // ---------------------------------------------------------------------------
-// INTEGRATION POINT WITH THE USER MODULE: replace the bodies of these functions
-// when the user module is merged.
+// USER MODULE INTEGRATION: shared MedLink session identity.
+// Reads the single shared session (authenticated, user_id, username, role,
+// optional email). Never queries the User Module database and never creates a
+// second authentication system.
 // ---------------------------------------------------------------------------
+
+if (!function_exists('marketplace_integration_active')) {
+    /**
+     * Whether the User Module config/bootstrap is loaded alongside this module.
+     */
+    function marketplace_integration_active(): bool
+    {
+        if (defined('MARKETPLACE_INTEGRATION_ACTIVE')) {
+            return (bool) MARKETPLACE_INTEGRATION_ACTIVE;
+        }
+
+        return function_exists('current_auth') || function_exists('start_medlink_session');
+    }
+}
+
+if (!function_exists('marketplace_auth_context')) {
+    /**
+     * Normalized authentication context for the current request.
+     *
+     * @return array{user_id: int, username: ?string, email: ?string, role: string, authenticated: bool}|null
+     */
+    function marketplace_auth_context(): ?array
+    {
+        $adminRole = defined('MARKETPLACE_ROLE_ADMIN') ? MARKETPLACE_ROLE_ADMIN : 'admin';
+        $userRole = defined('MARKETPLACE_ROLE_USER') ? MARKETPLACE_ROLE_USER : 'user';
+
+        $normalizeRole = static function ($raw) use ($adminRole, $userRole): string {
+            $role = is_string($raw) ? strtolower(trim($raw)) : '';
+
+            return $role === $adminRole ? $adminRole : $userRole;
+        };
+
+        if (marketplace_integration_active()) {
+            if (!function_exists('current_auth')) {
+                return null;
+            }
+
+            $auth = current_auth();
+            if (!is_array($auth) || empty($auth['authenticated']) || empty($auth['user_id'])) {
+                return null;
+            }
+
+            $userId = (int) $auth['user_id'];
+            if ($userId <= 0) {
+                return null;
+            }
+
+            $username = isset($auth['username']) && is_string($auth['username']) && trim($auth['username']) !== ''
+                ? trim($auth['username'])
+                : null;
+            $email = isset($_SESSION['email']) && is_string($_SESSION['email']) && trim($_SESSION['email']) !== ''
+                ? trim($_SESSION['email'])
+                : null;
+            // current_auth() exposes the standard public keys; an optional
+            // session email may exist for display only, never queried from DB.
+            if ($email === null && isset($auth['email']) && is_string($auth['email']) && trim($auth['email']) !== '') {
+                $email = trim($auth['email']);
+            }
+
+            return [
+                'user_id'       => $userId,
+                'username'      => $username,
+                'email'         => $email,
+                'role'          => $normalizeRole($auth['role'] ?? null),
+                'authenticated' => true,
+            ];
+        }
+
+        // Standalone execution: same shared session contract.
+        $authKey = defined('MARKETPLACE_SESSION_AUTHENTICATED_KEY') ? MARKETPLACE_SESSION_AUTHENTICATED_KEY : 'authenticated';
+        $idKey = defined('MARKETPLACE_SESSION_USER_KEY') ? MARKETPLACE_SESSION_USER_KEY : 'user_id';
+        $nameKey = defined('MARKETPLACE_SESSION_USER_NAME_KEY') ? MARKETPLACE_SESSION_USER_NAME_KEY : 'username';
+        $emailKey = defined('MARKETPLACE_SESSION_USER_EMAIL_KEY') ? MARKETPLACE_SESSION_USER_EMAIL_KEY : 'email';
+        $roleKey = defined('MARKETPLACE_SESSION_ROLE_KEY') ? MARKETPLACE_SESSION_ROLE_KEY : 'role';
+
+        if (!empty($_SESSION[$authKey]) && !empty($_SESSION[$idKey]) && (int) $_SESSION[$idKey] > 0) {
+            $username = isset($_SESSION[$nameKey]) && is_string($_SESSION[$nameKey]) && trim($_SESSION[$nameKey]) !== ''
+                ? trim($_SESSION[$nameKey])
+                : null;
+            $email = isset($_SESSION[$emailKey]) && is_string($_SESSION[$emailKey]) && trim($_SESSION[$emailKey]) !== ''
+                ? trim($_SESSION[$emailKey])
+                : null;
+
+            return [
+                'user_id'       => (int) $_SESSION[$idKey],
+                'username'      => $username,
+                'email'         => $email,
+                'role'          => $normalizeRole($_SESSION[$roleKey] ?? null),
+                'authenticated' => true,
+            ];
+        }
+
+        if (defined('MARKETPLACE_DEV_MODE') && MARKETPLACE_DEV_MODE && defined('MARKETPLACE_DEV_USER')) {
+            $devId = (int) (MARKETPLACE_DEV_USER['id'] ?? 0);
+            if ($devId > 0) {
+                $devRoleRaw = is_string($_SESSION['marketplace_dev_role'] ?? null)
+                    ? $_SESSION['marketplace_dev_role']
+                    : (defined('MARKETPLACE_DEV_ROLE') ? MARKETPLACE_DEV_ROLE : $userRole);
+                $devName = trim((string) (MARKETPLACE_DEV_USER['nom'] ?? ''));
+                $devEmail = trim((string) (MARKETPLACE_DEV_USER['email'] ?? ''));
+
+                return [
+                    'user_id'       => $devId,
+                    'username'      => $devName !== '' ? $devName : null,
+                    'email'         => $devEmail !== '' ? $devEmail : null,
+                    'role'          => $normalizeRole($devRoleRaw),
+                    'authenticated' => true,
+                ];
+            }
+        }
+
+        return null;
+    }
+}
 
 if (!function_exists('marketplace_current_user_id')) {
     /**
@@ -163,20 +347,9 @@ if (!function_exists('marketplace_current_user_id')) {
      */
     function marketplace_current_user_id(): ?int
     {
-        $key = defined('MARKETPLACE_SESSION_USER_KEY') ? MARKETPLACE_SESSION_USER_KEY : 'user_id';
-        $id = $_SESSION[$key] ?? null;
+        $context = marketplace_auth_context();
 
-        if ($id !== null && (int) $id > 0) {
-            return (int) $id;
-        }
-
-        if (defined('MARKETPLACE_DEV_MODE') && MARKETPLACE_DEV_MODE && defined('MARKETPLACE_DEV_USER')) {
-            $devId = (int) (MARKETPLACE_DEV_USER['id'] ?? 0);
-
-            return $devId > 0 ? $devId : null;
-        }
-
-        return null;
+        return $context !== null ? $context['user_id'] : null;
     }
 }
 
@@ -186,53 +359,28 @@ if (!function_exists('marketplace_current_user_name')) {
      */
     function marketplace_current_user_name(): ?string
     {
-        $idKey = defined('MARKETPLACE_SESSION_USER_KEY') ? MARKETPLACE_SESSION_USER_KEY : 'user_id';
-        $nameKey = defined('MARKETPLACE_SESSION_USER_NAME_KEY') ? MARKETPLACE_SESSION_USER_NAME_KEY : 'user_name';
+        $context = marketplace_auth_context();
 
-        if (isset($_SESSION[$idKey]) && (int) $_SESSION[$idKey] > 0) {
-            $name = $_SESSION[$nameKey] ?? null;
-
-            return is_string($name) && trim($name) !== '' ? trim($name) : null;
-        }
-
-        if (defined('MARKETPLACE_DEV_MODE') && MARKETPLACE_DEV_MODE && defined('MARKETPLACE_DEV_USER')) {
-            $name = trim((string) (MARKETPLACE_DEV_USER['nom'] ?? ''));
-
-            return $name !== '' ? $name : null;
-        }
-
-        return null;
+        return $context !== null ? $context['username'] : null;
     }
 }
 
 if (!function_exists('marketplace_current_user_email')) {
     /**
-     * E-mail of the logged-in user, or null when it is unknown.
+     * Optional e-mail from the shared session, or null when it is unknown.
+     * Never queries the User Module database.
      */
     function marketplace_current_user_email(): ?string
     {
-        $idKey = defined('MARKETPLACE_SESSION_USER_KEY') ? MARKETPLACE_SESSION_USER_KEY : 'user_id';
-        $emailKey = defined('MARKETPLACE_SESSION_USER_EMAIL_KEY') ? MARKETPLACE_SESSION_USER_EMAIL_KEY : 'user_email';
+        $context = marketplace_auth_context();
 
-        if (isset($_SESSION[$idKey]) && (int) $_SESSION[$idKey] > 0) {
-            $email = $_SESSION[$emailKey] ?? null;
-
-            return is_string($email) && trim($email) !== '' ? trim($email) : null;
-        }
-
-        if (defined('MARKETPLACE_DEV_MODE') && MARKETPLACE_DEV_MODE && defined('MARKETPLACE_DEV_USER')) {
-            $email = trim((string) (MARKETPLACE_DEV_USER['email'] ?? ''));
-
-            return $email !== '' ? $email : null;
-        }
-
-        return null;
+        return $context !== null ? $context['email'] : null;
     }
 }
 
 if (!function_exists('marketplace_require_login')) {
     /**
-     * Redirect to the user module login page when no user is logged in.
+     * Redirect to the User Module login page when no user is logged in.
      */
     function marketplace_require_login(): void
     {
@@ -240,7 +388,7 @@ if (!function_exists('marketplace_require_login')) {
             return;
         }
 
-        $url = defined('MARKETPLACE_LOGIN_URL') ? MARKETPLACE_LOGIN_URL : '/login.php';
+        $url = defined('MARKETPLACE_LOGIN_URL') ? MARKETPLACE_LOGIN_URL : marketplace_url('index.php');
         header('Location: ' . $url);
         exit;
     }
@@ -248,33 +396,13 @@ if (!function_exists('marketplace_require_login')) {
 
 if (!function_exists('marketplace_current_user_role')) {
     /**
-     * Role of the active user ('admin' or 'client'), or '' when unauthenticated.
+     * Role of the active user ('admin' or 'user'), or '' when unauthenticated.
      */
     function marketplace_current_user_role(): string
     {
-        $idKey = defined('MARKETPLACE_SESSION_USER_KEY') ? MARKETPLACE_SESSION_USER_KEY : 'user_id';
-        $roleKey = defined('MARKETPLACE_SESSION_ROLE_KEY') ? MARKETPLACE_SESSION_ROLE_KEY : 'user_role';
-        $adminRole = defined('MARKETPLACE_ROLE_ADMIN') ? MARKETPLACE_ROLE_ADMIN : 'admin';
-        $clientRole = defined('MARKETPLACE_ROLE_CLIENT') ? MARKETPLACE_ROLE_CLIENT : 'client';
+        $context = marketplace_auth_context();
 
-        if (isset($_SESSION[$idKey]) && (int) $_SESSION[$idKey] > 0) {
-            $sessionRole = is_string($_SESSION[$roleKey] ?? null) ? strtolower(trim($_SESSION[$roleKey])) : '';
-
-            return in_array($sessionRole, [$adminRole, $clientRole], true) ? $sessionRole : $clientRole;
-        }
-
-        if (defined('MARKETPLACE_DEV_MODE') && MARKETPLACE_DEV_MODE) {
-            $devSessionRole = is_string($_SESSION['marketplace_dev_role'] ?? null)
-                ? strtolower(trim($_SESSION['marketplace_dev_role']))
-                : '';
-            if (in_array($devSessionRole, [$adminRole, $clientRole], true)) {
-                return $devSessionRole;
-            }
-
-            return defined('MARKETPLACE_DEV_ROLE') ? MARKETPLACE_DEV_ROLE : $clientRole;
-        }
-
-        return '';
+        return $context !== null ? $context['role'] : '';
     }
 }
 
@@ -292,13 +420,13 @@ if (!function_exists('marketplace_is_admin')) {
 
 if (!function_exists('marketplace_is_client')) {
     /**
-     * Whether the active user holds the client role.
+     * Whether the active user holds the standard user role.
      */
     function marketplace_is_client(): bool
     {
-        $clientRole = defined('MARKETPLACE_ROLE_CLIENT') ? MARKETPLACE_ROLE_CLIENT : 'client';
+        $userRole = defined('MARKETPLACE_ROLE_USER') ? MARKETPLACE_ROLE_USER : 'user';
 
-        return marketplace_current_user_role() === $clientRole;
+        return marketplace_current_user_role() === $userRole;
     }
 }
 
@@ -308,7 +436,61 @@ if (!function_exists('marketplace_home_url')) {
      */
     function marketplace_home_url(): string
     {
-        return marketplace_is_admin() ? 'index.php?page=dashboard' : 'index.php?page=accueil';
+        return marketplace_url(marketplace_is_admin() ? 'index.php?page=dashboard' : 'index.php?page=accueil');
+    }
+}
+
+if (!function_exists('marketplace_csrf_token')) {
+    /**
+     * Shared per-session CSRF token (delegates to the User Module helper when
+     * loaded; falls back to the same `_csrf_token` session key standalone).
+     */
+    function marketplace_csrf_token(): string
+    {
+        if (function_exists('csrf_token')) {
+            return csrf_token();
+        }
+
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            return '';
+        }
+
+        $token = $_SESSION['_csrf_token'] ?? null;
+        if (is_string($token) && strlen($token) >= 32) {
+            return $token;
+        }
+
+        try {
+            $token = bin2hex(random_bytes(32));
+        } catch (Throwable $e) {
+            error_log('[marketplace] CSRF token generation failed: ' . $e->getMessage());
+
+            return '';
+        }
+
+        $_SESSION['_csrf_token'] = $token;
+
+        return $token;
+    }
+}
+
+if (!function_exists('marketplace_verify_csrf_token')) {
+    /**
+     * Verify a shared-session CSRF token in constant time.
+     */
+    function marketplace_verify_csrf_token(?string $token): bool
+    {
+        if (function_exists('verify_csrf_token')) {
+            return verify_csrf_token($token);
+        }
+
+        if (session_status() !== PHP_SESSION_ACTIVE || !is_string($token) || $token === '') {
+            return false;
+        }
+
+        $expected = $_SESSION['_csrf_token'] ?? '';
+
+        return is_string($expected) && $expected !== '' && hash_equals($expected, $token);
     }
 }
 
@@ -322,7 +504,7 @@ if (!function_exists('marketplace_redirect')) {
      */
     function marketplace_redirect(string $url): never
     {
-        header('Location: ' . $url);
+        header('Location: ' . marketplace_url($url));
         exit;
     }
 }
@@ -448,7 +630,8 @@ if (!function_exists('marketplace_render_product_card')) {
             $extrait .= '…';
         }
 
-        $detailUrl = 'index.php?page=produit&amp;action=show&amp;id=' . $idProduit;
+        $detailUrl = e(marketplace_url('index.php?page=produit&action=show&id=' . $idProduit));
+        $addAction = e(marketplace_url('index.php?page=panier&action=add'));
 
         ob_start();
         ?>
@@ -486,7 +669,7 @@ if (!function_exists('marketplace_render_product_card')) {
                 <div class="price-tag"><?php echo e(formatPrix($produit['prix'] ?? 0)); ?></div>
                 <div class="med-card-actions">
                     <a href="<?php echo $detailUrl; ?>" class="btn btn-outline">Détails</a>
-                    <form action="index.php?page=panier&amp;action=add" method="post">
+                    <form action="<?php echo $addAction; ?>" method="post">
                         <input type="hidden" name="id_prod" value="<?php echo $idProduit; ?>">
                         <input type="hidden" name="quantite" value="1">
                         <button type="submit" class="btn btn-primary"<?php echo $stock <= 0 ? ' disabled' : ''; ?>>

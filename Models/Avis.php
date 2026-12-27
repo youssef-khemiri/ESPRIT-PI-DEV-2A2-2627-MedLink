@@ -19,7 +19,7 @@ final class Avis
      */
     public static function forProduit(int $idProduit): array
     {
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'SELECT id_avis, id_produit, id_user, auteur_nom, note, commentaire, date_creation
              FROM avis
              WHERE id_produit = :id_produit
@@ -37,7 +37,7 @@ final class Avis
      */
     public static function find(int $idAvis): ?array
     {
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'SELECT id_avis, id_produit, id_user, auteur_nom, note, commentaire, date_creation
              FROM avis
              WHERE id_avis = :id_avis'
@@ -55,7 +55,7 @@ final class Avis
      */
     public static function findByUserAndProduct(int $idUser, int $idProduit): ?array
     {
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'SELECT id_avis, id_produit, id_user, auteur_nom, note, commentaire, date_creation
              FROM avis
              WHERE id_user = :id_user AND id_produit = :id_produit'
@@ -79,7 +79,7 @@ final class Avis
         int $note,
         string $commentaire
     ): bool {
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'INSERT INTO avis (id_produit, id_user, auteur_nom, note, commentaire)
              VALUES (:id_produit, :id_user, :auteur_nom, :note, :commentaire)'
         );
@@ -98,7 +98,7 @@ final class Avis
      */
     public static function updateOwn(int $idAvis, int $idUser, int $note, string $commentaire): bool
     {
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'UPDATE avis
              SET note = :note, commentaire = :commentaire
              WHERE id_avis = :id_avis AND id_user = :id_user'
@@ -118,7 +118,7 @@ final class Avis
      */
     public static function removeOwn(int $idAvis, int $idUser): bool
     {
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'DELETE FROM avis WHERE id_avis = :id_avis AND id_user = :id_user'
         );
         $stmt->execute([
@@ -134,7 +134,7 @@ final class Avis
      */
     public static function remove(int $idAvis): bool
     {
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'DELETE FROM avis WHERE id_avis = :id_avis'
         );
 
@@ -148,7 +148,7 @@ final class Avis
      */
     public static function allWithProduit(): array
     {
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'SELECT a.id_avis, a.id_produit, a.id_user, a.auteur_nom, a.note, a.commentaire,
                     a.date_creation, p.nom_prod, p.image
              FROM avis a
@@ -169,7 +169,7 @@ final class Avis
     {
         $limit = max(1, min(24, $limit));
 
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'SELECT p.id_prod, p.nom_prod, p.description, p.prix, p.stock, p.categorie, p.image,
                     COALESCE(
                         (SELECT pm.chemin FROM produit_media pm WHERE pm.id_produit = p.id_prod ORDER BY pm.ordre ASC, pm.id_media ASC LIMIT 1),
@@ -203,7 +203,7 @@ final class Avis
     {
         [$where, $params] = self::buildDateRangeWhere($from, $to, 'date_creation');
 
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'SELECT note, COUNT(*) AS nb
              FROM avis'
             . $where
@@ -242,7 +242,7 @@ final class Avis
         $limit = max(1, min(50, $limit));
         [$where, $params] = self::buildDateRangeWhere($from, $to, 'a.date_creation');
 
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'SELECT a.id_avis, a.id_produit, a.id_user, a.auteur_nom, a.note,
                     a.commentaire, a.date_creation, p.nom_prod
              FROM avis a

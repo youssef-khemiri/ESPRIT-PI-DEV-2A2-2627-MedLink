@@ -17,24 +17,32 @@ $nomClient = trim((string) ($commande['client_nom'] ?? ''));
 if ($nomClient === '') {
     $nomClient = 'Client #' . (int) ($commande['id_user'] ?? 0);
 }
+
+$statutBadge = static function (string $statut): string {
+    return match ($statut) {
+        'Confirmée', 'Livrée' => 'bo-status ok',
+        'Annulée' => 'bo-status error',
+        default => 'bo-status pending',
+    };
+};
 ?>
 <section class="admin-page order-detail" aria-labelledby="titre-commande">
     <div class="container">
-        <a class="back-link" href="index.php?page=admin-commande">← Retour aux commandes</a>
+        <a class="bo-btn bo-btn-light bo-btn-sm" href="<?php echo e(marketplace_url('index.php?page=admin-commande')); ?>">← Retour aux commandes</a>
 
         <div class="order-head">
             <div>
-                <p class="module-eyebrow">Back Office · Commande</p>
-                <h1 class="page-title module-title" id="titre-commande">Commande <?php echo e($commande['numero'] ?? ''); ?></h1>
+                <span class="eyebrow">Back Office · Commande</span>
+                <h1 class="bo-title" id="titre-commande">Commande <?php echo e($commande['numero'] ?? ''); ?></h1>
                 <p class="muted">
                     <?php echo e(date_fr($commande['date_cmd'] ?? null)); ?>
-                    · <span class="<?php echo badge_statut((string) ($commande['status'] ?? '')); ?>"><?php echo e($commande['status'] ?? ''); ?></span>
+                    · <span class="<?php echo $statutBadge((string) ($commande['status'] ?? '')); ?>"><?php echo e($commande['status'] ?? ''); ?></span>
                 </p>
             </div>
             <div class="order-head-actions">
                 <?php if ($facture !== null): ?>
-                    <a class="btn btn-primary"
-                       href="index.php?page=admin-facture&amp;action=show&amp;id=<?php echo (int) $facture['id_facture']; ?>">
+                    <a class="bo-btn bo-btn-coral"
+                       href="<?php echo e(marketplace_url('index.php?page=admin-facture&action=show&id=' . (int) $facture['id_facture'])); ?>">
                         Télécharger la facture
                     </a>
                 <?php endif; ?>
@@ -42,13 +50,13 @@ if ($nomClient === '') {
         </div>
 
         <?php if ($flash !== null): ?>
-            <div class="alert alert-<?php echo ($flash['type'] ?? '') === 'success' ? 'success' : 'error'; ?>" role="status">
+            <div class="bo-notice <?php echo ($flash['type'] ?? '') === 'success' ? 'bo-notice--success' : 'bo-notice--error'; ?>" role="status">
                 <?php echo e($flash['message'] ?? ''); ?>
             </div>
         <?php endif; ?>
 
         <div class="order-layout">
-            <div class="card">
+            <div class="bo-panel">
                 <div class="card-body">
                     <h2 class="card-title">Client</h2>
                     <p><strong><?php echo e($nomClient); ?></strong></p>
@@ -57,10 +65,10 @@ if ($nomClient === '') {
                 </div>
             </div>
 
-            <div class="card">
+            <div class="bo-panel">
                 <div class="card-body">
                     <h2 class="card-title">Statut de la commande</h2>
-                    <form action="index.php?page=admin-commande&amp;action=update&amp;id=<?php echo $idCommande; ?>" method="post">
+                    <form class="bo-form" action="<?php echo e(marketplace_url('index.php?page=admin-commande&action=update&id=' . $idCommande)); ?>" method="post">
                         <div class="form-group">
                             <label class="sr-only" for="status">Nouveau statut</label>
                             <select class="input" id="status" name="status">
@@ -71,20 +79,20 @@ if ($nomClient === '') {
                                 <?php endforeach; ?>
                             </select>
                         </div>
-                        <button type="submit" class="btn btn-primary"<?php echo count($statuts) <= 1 ? ' disabled' : ''; ?>>Mettre à jour</button>
+                        <button type="submit" class="bo-btn bo-btn-coral"<?php echo count($statuts) <= 1 ? ' disabled' : ''; ?>>Mettre à jour</button>
                     </form>
 
-                    <form action="index.php?page=admin-commande&amp;action=delete&amp;id=<?php echo $idCommande; ?>"
+                    <form class="bo-form" action="<?php echo e(marketplace_url('index.php?page=admin-commande&action=delete&id=' . $idCommande)); ?>"
                           method="post"
                           data-confirm="Supprimer définitivement cette commande et sa facture ?">
-                        <button type="submit" class="btn btn-small btn-danger">Supprimer la commande</button>
+                        <button type="submit" class="bo-btn bo-btn-danger bo-btn-sm">Supprimer la commande</button>
                     </form>
                 </div>
             </div>
         </div>
 
-        <div class="table-wrap">
-            <table class="table">
+        <div class="bo-table-wrap">
+            <table class="bo-table">
                 <caption class="sr-only">Articles de la commande</caption>
                 <thead>
                     <tr>

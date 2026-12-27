@@ -19,7 +19,7 @@ $totalTtc = (float) ($commande['montant_totale'] ?? 0);
 ?>
 <section class="order-detail" aria-labelledby="titre-commande">
     <div class="container">
-        <a class="back-link" href="index.php?page=commande">← Retour à mes commandes</a>
+        <a class="back-link" href="<?php echo e(marketplace_url('index.php?page=commande')); ?>">← Retour à mes commandes</a>
 
         <div class="order-head">
             <div>
@@ -33,7 +33,7 @@ $totalTtc = (float) ($commande['montant_totale'] ?? 0);
             <div class="order-head-actions">
                 <?php if ($facture !== null): ?>
                     <a class="btn btn-primary"
-                       href="index.php?page=facture&amp;action=show&amp;id=<?php echo (int) $facture['id_facture']; ?>">
+                       href="<?php echo e(marketplace_url('index.php?page=facture&action=show&id=' . (int) $facture['id_facture'])); ?>">
                         Télécharger la facture
                     </a>
                 <?php endif; ?>
@@ -65,7 +65,7 @@ $totalTtc = (float) ($commande['montant_totale'] ?? 0);
                                     <?php echo marketplace_render_media_thumb($ligne['image'] ?? null, 64, 48); ?>
                                     <div>
                                         <?php if (!empty($ligne['id_produit'])): ?>
-                                            <a href="index.php?page=produit&amp;action=show&amp;id=<?php echo (int) $ligne['id_produit']; ?>">
+                                            <a href="<?php echo e(marketplace_url('index.php?page=produit&action=show&id=' . (int) $ligne['id_produit'])); ?>">
                                                 <?php echo e($ligne['nom_produit'] ?? 'Produit'); ?>
                                             </a>
                                         <?php else: ?>

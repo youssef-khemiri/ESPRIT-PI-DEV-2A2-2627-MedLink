@@ -31,7 +31,7 @@ $factures = isset($factures) && is_array($factures) ? $factures : [];
             <div class="empty">
                 <p class="empty-title">Aucune facture disponible</p>
                 <p>Une facture est générée automatiquement à chaque commande validée.</p>
-                <a class="btn btn-primary" href="index.php?page=produit">Voir le catalogue</a>
+                <a class="btn btn-primary" href="<?php echo e(marketplace_url('index.php?page=produit')); ?>">Voir le catalogue</a>
             </div>
         <?php else: ?>
             <div class="table-wrap">
@@ -67,7 +67,7 @@ $factures = isset($factures) && is_array($factures) ? $factures : [];
                                 <td><?php echo e(formatPrix($facture['total_ttc'] ?? 0)); ?></td>
                                 <td>
                                     <a class="btn btn-small btn-primary"
-                                       href="index.php?page=facture&amp;action=show&amp;id=<?php echo (int) $facture['id_facture']; ?>">
+                                       href="<?php echo e(marketplace_url('index.php?page=facture&action=show&id=' . (int) $facture['id_facture'])); ?>">
                                         PDF
                                     </a>
                                 </td>

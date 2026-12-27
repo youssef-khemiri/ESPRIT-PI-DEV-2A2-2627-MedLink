@@ -124,6 +124,13 @@ $routes = [
         ],
         'id_actions' => [],
     ],
+    'logout' => [
+        'office' => 'front',
+        'actions' => [
+            'index' => 'Logout',
+        ],
+        'id_actions' => [],
+    ],
 
     // --- Back Office (réservé au rôle admin) ------------------------------
     'dashboard' => [
@@ -211,8 +218,8 @@ if (!$isPublicCatalogue) {
         exit;
     }
 
-    if ($office === 'front' && marketplace_is_admin()) {
-        header('Location: index.php?page=dashboard');
+    if ($office === 'front' && $page !== 'logout' && marketplace_is_admin()) {
+        header('Location: ' . marketplace_url('index.php?page=dashboard'));
         exit;
     }
 }

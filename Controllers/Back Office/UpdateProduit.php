@@ -59,7 +59,7 @@ if (!class_exists('UpdateProduit')) {
                 $errors = array_merge($errors, $mediaResult['errors']);
 
                 if ($errors === []) {
-                    $pdo = Config::getConnexion();
+                    $pdo = MarketplaceConfig::getConnexion();
                     $deletedFilesToUnlink = [];
 
                     try {
@@ -123,7 +123,7 @@ if (!class_exists('UpdateProduit')) {
                     'produit' => $produit,
                     'errors' => $errors,
                     'success' => null,
-                    'actionUrl' => 'index.php?page=admin-produit&action=update&id=' . $id,
+                    'actionUrl' => marketplace_url('index.php?page=admin-produit&action=update&id=' . $id),
                     'categories' => marketplace_produit_categories(),
                     'existingMedias' => $existingMedias,
                     'requestedDeletes' => $requestedDeletes,

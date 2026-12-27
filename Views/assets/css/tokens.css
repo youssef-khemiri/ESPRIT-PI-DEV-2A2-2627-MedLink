@@ -1,73 +1,111 @@
 /* ==========================================================================
-   MEDLINK — Design tokens
+   MEDLINK — Design tokens (Forêt & Terracotta sur fond Lin)
    --------------------------------------------------------------------------
-   Single source of truth shared by the Front Office (style.css),
-   Back Office (backoffice.css) and Chatbot (chatbot.css).
-   All color values live here as CSS custom properties in :root.
+   Loaded after theme.css; maps module aliases (--fo-*, --vx-*, --bo-*,
+   --color-*, --surface-*) to the official --ml-* tokens.
    ========================================================================== */
 
 :root {
+    /* --- Front Office aliases (--fo-*) ---------------------------------- */
+    --fo-navy: var(--ml-forest);
+    --fo-teal: var(--ml-terracotta);
+    --fo-teal-dark: var(--ml-terracotta-hover);
+    --fo-teal-soft: var(--ml-terracotta-soft);
+    --fo-bg: var(--ml-bg);
+    --fo-bg-marble: var(--ml-bg);
+    --fo-surface: var(--ml-white);
+    --fo-border: var(--ml-border);
+    --fo-muted: var(--ml-text-muted);
+    --fo-shadow: 0 10px 28px rgba(23, 59, 63, 0.05);
+    --fo-radius: 18px;
+
+    /* --- Back Office aliases (--vx-* & --bo-*) -------------------------- */
+    --vx-bg: var(--ml-bg);
+    --vx-surface: var(--ml-white);
+    --vx-border: var(--ml-border);
+    --vx-navy: var(--ml-forest);
+    --vx-coral: var(--ml-terracotta);
+    --vx-coral-hover: var(--ml-terracotta-hover);
+    --vx-coral-soft: var(--ml-terracotta-soft);
+    --vx-muted: var(--ml-text-muted);
+    --vx-shadow: 0 10px 28px rgba(23, 59, 63, 0.05);
+    --vx-radius: 14px;
+
+    --bo-ink: var(--ml-forest);
+    --bo-ink-soft: var(--ml-terracotta);
+    --bo-pearl: var(--ml-bg);
+    --bo-bg: var(--ml-bg);
+    --bo-surface: var(--ml-white);
+    --bo-border: var(--ml-border);
+    --bo-coral: var(--ml-terracotta);
+    --bo-coral-hover: var(--ml-terracotta-hover);
+    --bo-coral-soft: var(--ml-terracotta-soft);
+    --bo-text: var(--ml-text);
+    --bo-muted: var(--ml-text-muted);
+    --bo-shadow: 0 10px 28px rgba(23, 59, 63, 0.05);
+    --bo-radius: 14px;
+
     /* --- Brand palette -------------------------------------------------- */
-    --color-ink: #141B2D;
-    --color-ink-hover: #232C42;
-    --color-ink-mid: #273653;
-    --color-pearl: #F4F1EA;
-    --color-pearl-hover: #EAE5DA;
-    --color-coral: #FF5A4E;
-    --color-coral-hover: #E5483D;
-    --color-coral-highlight: #FF8D83;
-    --color-white: #FFFFFF;
-    --color-border: #E6E1D7;
-    --color-text: #141B2D;
-    --color-muted: #5B657A;
+    --color-ink: var(--ml-forest);
+    --color-ink-hover: var(--ml-terracotta);
+    --color-ink-mid: #245156;
+    --color-pearl: var(--ml-bg);
+    --color-pearl-hover: #EAE4D7;
+    --color-coral: var(--ml-terracotta);
+    --color-coral-hover: var(--ml-terracotta-hover);
+    --color-coral-highlight: var(--ml-champagne);
+    --color-white: var(--ml-white);
+    --color-border: var(--ml-border);
+    --color-text: var(--ml-text);
+    --color-muted: var(--ml-text-muted);
 
     /* --- Surfaces ------------------------------------------------------- */
-    --surface-page: #F4F1EA;
-    --surface-marble: #F6F5F2;
-    --surface-card: #FFFFFF;
-    --surface-soft: #FAF8F3;
-    --surface-tile: #F9F7F2;
-    --surface-admin: #F6F5F2;
-    --surface-sidebar: #141B2D;
-    --surface-sidebar-deep: #101624;
-    --surface-sidebar-active: #1C253D;
+    --surface-page: var(--ml-bg);
+    --surface-marble: var(--ml-bg);
+    --surface-card: var(--ml-white);
+    --surface-soft: #FAF9F6;
+    --surface-tile: #FAF9F6;
+    --surface-admin: var(--ml-bg);
+    --surface-sidebar: var(--ml-forest);
+    --surface-sidebar-deep: #102B2E;
+    --surface-sidebar-active: var(--ml-terracotta-soft);
 
-    /* Marbre blanc veiné : SVG généré, aucune image à charger */
-    --fo-marble: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='1000'%3E%3Cfilter id='m' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.005 0.01' numOctaves='6' seed='14' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 .42  0 0 0 0 .44  0 0 0 0 .47  0 0 0 1.5 -.62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' fill='%23f7f6f3'/%3E%3Crect width='100%25' height='100%25' filter='url(%23m)' opacity='.6'/%3E%3C/svg%3E");
+    --fo-marble: none;
 
     /* --- Supporting palette --------------------------------------------- */
-    --color-border-strong: #D5CFC2;
-    --color-border-field: #D8DFE0;
-    --color-border-field-hover: #B9C2CC;
-    --color-border-table: #E7EBEC;
-    --color-border-danger: #F3C9C9;
-    --color-placeholder: #8A93A3;
-    --color-coral-soft: #FFF5F4;
-    --color-coral-tile: #FFF2F0;
+    --color-border-strong: rgba(23, 59, 63, 0.22);
+    --color-border-field: var(--ml-border);
+    --color-border-field-hover: var(--ml-terracotta);
+    --color-border-table: var(--ml-border);
+    --color-border-danger: var(--ml-champagne);
+    --color-placeholder: var(--ml-text-muted);
+    --color-coral-soft: var(--ml-terracotta-soft);
+    --color-coral-tile: var(--ml-terracotta-soft);
     --color-success-bg: #E5F7F1;
     --color-success-text: #16805E;
-    --color-pending-bg: #FFF4DF;
-    --color-pending-text: #9A6A14;
+    --color-pending-bg: #FFF0F0;
+    --color-pending-text: var(--ml-terracotta);
     --color-error-bg: #FFF0F0;
-    --color-error-text: #963B3B;
-    --color-info-bg: #EEF3FB;
-    --color-info-text: #345C91;
-    --sidebar-text: #DCE2EE;
-    --sidebar-muted: #9AA6BD;
+    --color-error-text: #9E3B33;
+    --color-info-bg: rgba(23, 59, 63, 0.08);
+    --color-info-text: var(--ml-forest);
+    --sidebar-text: var(--ml-sage-soft);
+    --sidebar-muted: rgba(213, 229, 222, 0.78);
     --sidebar-pill-bg: rgba(255, 255, 255, 0.10);
-    --hero-glow: rgba(255, 90, 78, 0.24);
+    --hero-glow: rgba(197, 139, 101, 0.24);
     --hero-icon-bg: rgba(255, 255, 255, 0.10);
-    --hero-icon-border: rgba(255, 255, 255, 0.16);
+    --hero-icon-border: rgba(231, 164, 154, 0.45);
 
     /* --- RGB channels, for alpha compositing ---------------------------- */
-    --rgb-ink: 20, 27, 45;
-    --rgb-coral: 255, 90, 78;
-    --rgb-pearl: 244, 241, 234;
+    --rgb-ink: 23, 59, 63;
+    --rgb-coral: 197, 139, 101;
+    --rgb-pearl: 245, 241, 233;
     --rgb-white: 255, 255, 255;
 
     /* --- Typography ----------------------------------------------------- */
-    --font-heading: "Plus Jakarta Sans", "DM Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
-    --font-body: "DM Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-heading: var(--ml-font-heading);
+    --font-body: var(--ml-font-body);
+    --font-bo: var(--ml-font-body);
     --font-size-xs: 11px;
     --font-size-sm: 13px;
     --font-size-base: 15px;
@@ -75,9 +113,19 @@
     --font-size-lg: 18px;
     --font-size-xl: 22px;
     --font-size-2xl: 26px;
-    --font-size-3xl: 34px;
-    --line-height: 1.6;
-    --line-height-tight: 1.2;
+    --font-size-3xl: 32px;
+    --line-height: 1.55;
+    --line-height-tight: 1.25;
+
+    /* --- Radii ---------------------------------------------------------- */
+    --radius-xs: 6px;
+    --radius-sm: 8px;
+    --radius: 12px;
+    --radius-md: 14px;
+    --radius-lg: 18px;
+    --radius-xl: 20px;
+    --radius-hero: 20px;
+    --radius-pill: 999px;
 
     /* --- Spacing scale (4 px) ------------------------------------------- */
     --space-1: 4px;
@@ -92,34 +140,20 @@
     --space-10: 48px;
     --space-11: 56px;
 
-    /* --- Radii ---------------------------------------------------------- */
-    --radius-xs: 6px;
-    --radius-sm: 8px;
-    --radius: 12px;
-    --radius-md: 14px;
-    --radius-lg: 18px;
-    --radius-xl: 20px;
-    --radius-hero: 20px;
-    --radius-pill: 999px;
-
-    /* --- Shadows -------------------------------------------------------- */
+    /* --- Shadows & motion ----------------------------------------------- */
+    --shadow-sm: 0 4px 14px rgba(var(--rgb-ink), 0.05);
+    --shadow-md: 0 10px 28px rgba(var(--rgb-ink), 0.05);
+    --shadow-lg: 0 18px 42px rgba(var(--rgb-ink), 0.08);
     --shadow-card: 0 8px 26px rgba(var(--rgb-ink), 0.045);
     --shadow-soft: 0 2px 10px rgba(var(--rgb-ink), 0.04);
     --shadow-lift: 0 18px 44px rgba(var(--rgb-ink), 0.14);
     --shadow-focus: 0 0 0 3px rgba(var(--rgb-coral), 0.16);
-
-    /* --- Layout --------------------------------------------------------- */
-    --sidebar-width: 267px;
-    --sidebar-width-md: 286px;
-    --content-max: 1180px;
-    --admin-sidebar-width: 248px;
-    --admin-content-max: 1360px;
-
-    /* --- Motion --------------------------------------------------------- */
+    --shadow-coral: 0 4px 12px rgba(var(--rgb-coral), 0.35);
+    --shadow-ink: 0 10px 24px rgba(var(--rgb-ink), 0.16);
     --transition: 180ms ease;
     --transition-slow: 280ms cubic-bezier(0.22, 0.61, 0.36, 1);
 
-    /* --- Derived chart & surface tokens (color-mix of base palette) ---- */
+    /* --- Derived chart, hero & trend tokens ----------------------------- */
     --chart-coral-fill: color-mix(in srgb, var(--color-coral) 16%, transparent);
     --chart-ink-fill: color-mix(in srgb, var(--color-ink) 12%, transparent);
     --chart-series-3: color-mix(in srgb, var(--color-ink-mid) 78%, var(--color-coral) 22%);
@@ -132,6 +166,17 @@
     --trend-up-bg: color-mix(in srgb, var(--color-success-bg) 92%, var(--color-white) 8%);
     --trend-down-bg: color-mix(in srgb, var(--color-coral-soft) 92%, var(--color-white) 8%);
     --trend-neutral-bg: color-mix(in srgb, var(--color-pearl) 85%, var(--color-white) 15%);
+
+    /* --- Layout geometry ------------------------------------------------ */
+    --container-max: 1180px;
+    --content-max: 1180px;
+    --bo-container-max: 1400px;
+    --admin-content-max: 1360px;
+    --header-height: 68px;
+    --sidebar-width: 240px;
+    --sidebar-width-md: 286px;
+    --admin-sidebar-width: 248px;
+    --content-pad: 24px;
 
     /* --- Stacking ------------------------------------------------------- */
     --z-sidebar: 100;

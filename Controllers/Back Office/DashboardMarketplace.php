@@ -179,8 +179,8 @@ if (!class_exists('DashboardMarketplace')) {
                     'alertesStock' => $alertesStock,
                     'codesPromo' => $codesPromo,
                     'extraScripts' => [
-                        'Views/assets/lib/chartjs/chart.umd.js',
-                        'Views/assets/js/dashboard-charts.js',
+                        marketplace_asset_url('Views/assets/lib/chartjs/chart.umd.js'),
+                        marketplace_asset_url('Views/assets/js/dashboard-charts.js'),
                     ],
                 ]
             );

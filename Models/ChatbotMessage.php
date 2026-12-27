@@ -49,7 +49,7 @@ final class ChatbotMessage
             return [];
         }
 
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'SELECT id_message, id_user, id_conversation, role, contenu, created_at, edited_at
              FROM chatbot_messages
              WHERE id_user = :id_user AND id_conversation = :conv
@@ -74,7 +74,7 @@ final class ChatbotMessage
             return null;
         }
 
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'SELECT id_message, id_user, id_conversation, role, contenu, created_at, edited_at
              FROM chatbot_messages
              WHERE id_message = :id_message AND id_user = :id_user AND id_conversation = :conv'
@@ -101,7 +101,7 @@ final class ChatbotMessage
         }
 
         $limit = max(1, min(30, $limit));
-        $stmt = Config::getConnexion()->prepare(
+        $stmt = MarketplaceConfig::getConnexion()->prepare(
             'SELECT role, contenu
              FROM chatbot_messages
              WHERE id_user = :id_user AND id_conversation = :conv AND id_message < :id_message
@@ -134,7 +134,7 @@ final class ChatbotMessage
     public static function insert(string $conversationId, string $role, string $contenu, ?int $idUser = null): array
     {
         $role = $role === 'user' ? 'user' : 'bot';
-        $pdo = Config::getConnexion();
+        $pdo = MarketplaceConfig::getConnexion();
         $stmt = $pdo->prepare(
             'INSERT INTO chatbot_messages (id_user, id_conversation, role, contenu)
              VALUES (:id_user, :conv, :role, :contenu)'
@@ -176,7 +176,7 @@ final class ChatbotMessage
             return null;
         }
 
-        $pdo = Config::getConnexion();
+        $pdo = MarketplaceConfig::getConnexion();
         $pdo->beginTransaction();
 
         try {
@@ -230,7 +230,7 @@ final class ChatbotMessage
             return null;
         }
 
-        $pdo = Config::getConnexion();
+        $pdo = MarketplaceConfig::getConnexion();
         $pdo->beginTransaction();
 
         try {

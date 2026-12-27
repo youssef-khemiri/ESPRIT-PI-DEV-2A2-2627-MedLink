@@ -47,12 +47,12 @@ $resteLivraison = max(0.0, MARKETPLACE_SEUIL_LIVRAISON_GRATUITE - $totalHt);
             <div class="empty">
                 <p class="empty-title">Votre panier est vide</p>
                 <p>Parcourez le catalogue pour ajouter du matériel médical.</p>
-                <a class="btn btn-primary" href="index.php?page=produit">Voir le catalogue</a>
+                <a class="btn btn-primary" href="<?php echo e(marketplace_url('index.php?page=produit')); ?>">Voir le catalogue</a>
             </div>
         <?php else: ?>
             <div class="cart-layout">
                 <div class="cart-main">
-                    <form action="index.php?page=panier&amp;action=update" method="post" id="cart-update">
+                    <form action="<?php echo e(marketplace_url('index.php?page=panier&action=update')); ?>" method="post" id="cart-update">
                         <div class="table-wrap">
                             <table class="table cart-table">
                                 <caption class="sr-only">Produits de votre panier</caption>
@@ -73,7 +73,7 @@ $resteLivraison = max(0.0, MARKETPLACE_SEUIL_LIVRAISON_GRATUITE - $totalHt);
                                                 <div class="cart-product">
                                                     <?php echo marketplace_render_media_thumb($item['image'] ?? null, 64, 48); ?>
                                                     <div>
-                                                        <a href="index.php?page=produit&amp;action=show&amp;id=<?php echo $idProduit; ?>">
+                                                        <a href="<?php echo e(marketplace_url('index.php?page=produit&action=show&id=' . $idProduit)); ?>">
                                                             <?php echo e($item['nom_prod'] ?? 'Produit'); ?>
                                                         </a>
                                                         <?php if (empty($item['disponible'])): ?>
@@ -107,18 +107,18 @@ $resteLivraison = max(0.0, MARKETPLACE_SEUIL_LIVRAISON_GRATUITE - $totalHt);
 
                         <div class="cart-actions">
                             <button type="submit" class="btn btn-outline">Mettre à jour les quantités</button>
-                            <a class="btn btn-outline" href="index.php?page=produit">Continuer mes achats</a>
+                            <a class="btn btn-outline" href="<?php echo e(marketplace_url('index.php?page=produit')); ?>">Continuer mes achats</a>
                         </div>
                     </form>
 
                     <?php foreach ($items as $item): ?>
                         <form id="remove-<?php echo (int) $item['id_prod']; ?>"
-                              action="index.php?page=panier&amp;action=remove" method="post">
+                              action="<?php echo e(marketplace_url('index.php?page=panier&action=remove')); ?>" method="post">
                             <input type="hidden" name="id_prod" value="<?php echo (int) $item['id_prod']; ?>">
                         </form>
                     <?php endforeach; ?>
 
-                    <form action="index.php?page=panier&amp;action=clear" method="post"
+                    <form action="<?php echo e(marketplace_url('index.php?page=panier&action=clear')); ?>" method="post"
                           data-confirm="Vider tout le panier ?">
                         <button type="submit" class="btn btn-small btn-danger">Vider le panier</button>
                     </form>
@@ -165,7 +165,7 @@ $resteLivraison = max(0.0, MARKETPLACE_SEUIL_LIVRAISON_GRATUITE - $totalHt);
                         </div>
                     </dl>
 
-                    <form action="index.php?page=panier&amp;action=promo" method="post" class="promo-form">
+                    <form action="<?php echo e(marketplace_url('index.php?page=panier&action=promo')); ?>" method="post" class="promo-form">
                         <label for="code">Code promo</label>
                         <div class="promo-row">
                             <input class="input" type="text" id="code" name="code"
@@ -176,13 +176,13 @@ $resteLivraison = max(0.0, MARKETPLACE_SEUIL_LIVRAISON_GRATUITE - $totalHt);
                     </form>
 
                     <?php if ($promo !== null): ?>
-                        <form action="index.php?page=panier&amp;action=promo" method="post">
+                        <form action="<?php echo e(marketplace_url('index.php?page=panier&action=promo')); ?>" method="post">
                             <input type="hidden" name="remove" value="1">
                             <button type="submit" class="btn btn-small btn-outline">Retirer le code promo</button>
                         </form>
                     <?php endif; ?>
 
-                    <form action="index.php?page=panier&amp;action=checkout" method="post">
+                    <form action="<?php echo e(marketplace_url('index.php?page=panier&action=checkout')); ?>" method="post">
                         <button type="submit" class="btn btn-primary btn-block">Valider ma commande</button>
                     </form>
 

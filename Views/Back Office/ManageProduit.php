@@ -11,7 +11,7 @@ $mode = isset($mode) ? $mode : 'create';
 $produit = isset($produit) && is_array($produit) ? $produit : [];
 $errors = isset($errors) && is_array($errors) ? $errors : [];
 $success = $success ?? null;
-$actionUrl = isset($actionUrl) ? $actionUrl : 'index.php?page=admin-produit&action=create';
+$actionUrl = isset($actionUrl) && is_string($actionUrl) && $actionUrl !== '' ? $actionUrl : marketplace_url('index.php?page=admin-produit&action=create');
 $existingMedias = isset($existingMedias) && is_array($existingMedias) ? $existingMedias : [];
 $requestedDeletes = isset($requestedDeletes) && is_array($requestedDeletes) ? array_map('intval', $requestedDeletes) : [];
 $categories = isset($categories) && is_array($categories) ? $categories : [
@@ -32,12 +32,12 @@ if ($extraCategory !== '' && !in_array($extraCategory, $fixedCategoryValues, tru
 ?>
 <section class="admin-page manage-produit" aria-labelledby="titre-formulaire">
     <div class="container">
-        <a class="back-link" href="index.php?page=admin-produit">← Retour aux produits</a>
+        <a class="bo-btn bo-btn-light bo-btn-sm" href="<?php echo e(marketplace_url('index.php?page=admin-produit')); ?>">← Retour aux produits</a>
 
         <div class="page-head">
             <div>
-                <p class="module-eyebrow">Back Office · Produits</p>
-                <h1 class="page-title module-title" id="titre-formulaire">
+                <span class="eyebrow">Back Office · Produits</span>
+                <h1 class="bo-title" id="titre-formulaire">
                     <?php echo e($modeLabel); ?> un produit
                 </h1>
                 <p class="muted">Complétez les informations, médias et tarifs publiés dans la boutique.</p>
@@ -45,11 +45,11 @@ if ($extraCategory !== '' && !in_array($extraCategory, $fixedCategoryValues, tru
         </div>
 
         <?php if ($success): ?>
-            <div class="alert alert-success" role="status"><?php echo e($success); ?></div>
+            <div class="bo-notice bo-notice--success" role="status"><?php echo e($success); ?></div>
         <?php endif; ?>
 
         <?php if ($errors !== []): ?>
-            <div class="alert alert-error" role="alert">
+            <div class="bo-notice bo-notice--error" role="alert">
                 <p><strong>Le produit n'a pas été enregistré :</strong></p>
                 <ul>
                     <?php foreach ($errors as $error): ?>
@@ -59,9 +59,9 @@ if ($extraCategory !== '' && !in_array($extraCategory, $fixedCategoryValues, tru
             </div>
         <?php endif; ?>
 
-        <form action="<?php echo e($actionUrl); ?>" method="post" enctype="multipart/form-data" class="product-form">
+        <form action="<?php echo e($actionUrl); ?>" method="post" enctype="multipart/form-data" class="bo-form product-form">
 
-            <div class="card">
+            <div class="bo-panel">
                 <h2 class="card-title">1. Informations</h2>
 
                 <div class="form-group">
@@ -79,7 +79,7 @@ if ($extraCategory !== '' && !in_array($extraCategory, $fixedCategoryValues, tru
                             $val = (string) $cat['value'];
                             $checked = $selectedCategory === $val;
                             ?>
-                            <label class="module-choice">
+                            <label class="bo-choice">
                                 <input type="radio"
                                        name="categorie"
                                        value="<?php echo e($val); ?>"
@@ -102,7 +102,7 @@ if ($extraCategory !== '' && !in_array($extraCategory, $fixedCategoryValues, tru
                 </div>
             </div>
 
-            <div class="card">
+            <div class="bo-panel">
                 <h2 class="card-title">2. Médias</h2>
                 <p class="muted small">1 à 5 fichiers (JPG, PNG, WebP, GIF ≤ 5 Mo · MP4, WebM ≤ 20 Mo)</p>
 
@@ -127,7 +127,7 @@ if ($extraCategory !== '' && !in_array($extraCategory, $fixedCategoryValues, tru
                                         <p><strong>Média #<?php echo $idx + 1; ?></strong><?php echo $idx === 0 ? ' (Couverture)' : ''; ?></p>
                                         <p class="muted small"><?php echo $isVideo ? 'Vidéo' : 'Image'; ?></p>
                                         <button type="button"
-                                                class="btn btn-small btn-danger media-existing-delete"
+                                                class="bo-btn bo-btn-danger bo-btn-sm media-existing-delete"
                                                 aria-pressed="<?php echo $isMarked ? 'true' : 'false'; ?>"
                                                 aria-label="<?php echo $isMarked ? 'Annuler la suppression du média ' . $idMedia : 'Supprimer le média ' . $idMedia; ?>"
                                                 title="<?php echo $isMarked ? 'Conserver ce média' : 'Supprimer ce média'; ?>"><?php echo $isMarked ? 'Annuler' : '×'; ?></button>
@@ -154,7 +154,7 @@ if ($extraCategory !== '' && !in_array($extraCategory, $fixedCategoryValues, tru
                 <div class="grid grid--2col" id="medias-preview" hidden></div>
             </div>
 
-            <div class="card">
+            <div class="bo-panel">
                 <h2 class="card-title">3. Prix et stock</h2>
 
                 <div class="form-row">
@@ -173,8 +173,8 @@ if ($extraCategory !== '' && !in_array($extraCategory, $fixedCategoryValues, tru
                 </div>
 
                 <div class="form-actions">
-                    <button type="submit" class="btn btn-primary"><?php echo e($modeLabel); ?> le produit</button>
-                    <a class="btn btn-outline" href="index.php?page=admin-produit">Annuler</a>
+                    <button type="submit" class="bo-btn bo-btn-coral"><?php echo e($modeLabel); ?> le produit</button>
+                    <a class="bo-btn bo-btn-light" href="<?php echo e(marketplace_url('index.php?page=admin-produit')); ?>">Annuler</a>
                 </div>
             </div>
         </form>

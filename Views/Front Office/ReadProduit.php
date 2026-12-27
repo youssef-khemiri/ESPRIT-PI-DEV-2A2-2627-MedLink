@@ -50,7 +50,7 @@ $catalogueUrl = static function (array $overrides = []) use ($filters): string {
         static fn (mixed $value): bool => $value !== '' && $value !== null
     );
 
-    return 'index.php?' . http_build_query($params);
+    return marketplace_url('index.php?' . http_build_query($params));
 };
 ?>
 <section class="module-section" aria-labelledby="titre-catalogue">
@@ -70,7 +70,7 @@ $catalogueUrl = static function (array $overrides = []) use ($filters): string {
             </div>
             <div class="page-head-actions">
                 <?php if ($activeFilters > 0): ?>
-                    <a class="btn btn-outline" href="index.php?page=produit">Réinitialiser</a>
+                    <a class="btn btn-outline" href="<?php echo e(marketplace_url('index.php?page=produit')); ?>">Réinitialiser</a>
                 <?php endif; ?>
             </div>
         </div>
@@ -86,7 +86,7 @@ $catalogueUrl = static function (array $overrides = []) use ($filters): string {
 
         <!-- Recherche et filtres -->
         <div class="step-card step-card--compact">
-            <form class="filter-bar" action="index.php" method="get" role="search" aria-label="Filtrer le catalogue">
+            <form class="filter-bar" action="<?php echo e(marketplace_url('index.php')); ?>" method="get" role="search" aria-label="Filtrer le catalogue">
                 <input type="hidden" name="page" value="produit">
 
                 <div class="filter-field filter-field--grow">
@@ -161,7 +161,7 @@ $catalogueUrl = static function (array $overrides = []) use ($filters): string {
                 <div class="empty">
                     <p class="empty-title">Aucun produit ne correspond</p>
                     <p>Modifiez vos critères ou explorez tout le catalogue.</p>
-                    <a class="btn btn-primary" href="index.php?page=produit">Voir tout le catalogue</a>
+                    <a class="btn btn-primary" href="<?php echo e(marketplace_url('index.php?page=produit')); ?>">Voir tout le catalogue</a>
                 </div>
             <?php else: ?>
                 <div class="empty">

@@ -67,11 +67,11 @@ final class MedLinkFacturePDF extends FPDF
 
         $this->SetXY(42, 13);
         $this->SetFont('Helvetica', 'B', 15);
-        $this->SetTextColor(20, 27, 45);
+        $this->SetTextColor(23, 59, 63);
         $this->Cell(80, 7, 'MedLink Marketplace', 0, 2, 'L');
 
         $this->SetFont('Helvetica', '', 9);
-        $this->SetTextColor(90, 96, 110);
+        $this->SetTextColor(82, 97, 99);
         $this->Cell(80, 5, $this->txt('Matériel médical & suivi'), 0, 2, 'L');
         if ($companyAddress !== '') {
             $this->Cell(80, 5, $this->txt($companyAddress), 0, 2, 'L');
@@ -86,16 +86,16 @@ final class MedLinkFacturePDF extends FPDF
 
         $this->SetXY(120, 13);
         $this->SetFont('Helvetica', 'B', 22);
-        $this->SetTextColor(255, 90, 78);
+        $this->SetTextColor(197, 139, 101);
         $this->Cell(75, 9, 'FACTURE', 0, 2, 'R');
 
         $this->SetFont('Helvetica', '', 9);
-        $this->SetTextColor(20, 27, 45);
+        $this->SetTextColor(23, 59, 63);
         $this->Cell(75, 5, $this->txt('N° ' . (string) ($this->facture['numero'] ?? '')), 0, 2, 'R');
         $this->Cell(75, 5, $this->txt('Émise le ' . $emissionDate), 0, 2, 'R');
         $this->Cell(75, 5, $this->txt('Commande ' . $this->numeroCommande), 0, 2, 'R');
 
-        $this->SetDrawColor(20, 27, 45);
+        $this->SetDrawColor(23, 59, 63);
         $this->SetLineWidth(0.6);
         $this->Line(15, 44, 195, 44);
         $this->SetLineWidth(0.2);
@@ -106,7 +106,7 @@ final class MedLinkFacturePDF extends FPDF
     public function Footer(): void
     {
         $this->SetY(-20);
-        $this->SetDrawColor(200, 196, 188);
+        $this->SetDrawColor(213, 229, 222);
         $this->Line(15, $this->GetY(), 195, $this->GetY());
 
         $taxId = defined('MARKETPLACE_COMPANY_TAX_ID') ? trim((string) MARKETPLACE_COMPANY_TAX_ID) : '';
@@ -114,7 +114,7 @@ final class MedLinkFacturePDF extends FPDF
 
         $this->SetY(-17);
         $this->SetFont('Helvetica', '', 8);
-        $this->SetTextColor(110, 114, 124);
+        $this->SetTextColor(82, 97, 99);
         $this->Cell(120, 5, $this->txt($footerLabel), 0, 0, 'L');
         $this->Cell(60, 5, 'Page ' . $this->PageNo() . '/{nb}', 0, 0, 'R');
     }
@@ -128,17 +128,17 @@ final class MedLinkFacturePDF extends FPDF
     {
         // --- Customer -------------------------------------------------------
         $this->SetFont('Helvetica', 'B', 9);
-        $this->SetTextColor(90, 96, 110);
+        $this->SetTextColor(82, 97, 99);
         $this->Cell(90, 5, 'FACTURE A', 0, 1, 'L');
 
         $nomComplet = trim((string) ($this->client['nom'] ?? ''));
 
         $this->SetFont('Helvetica', 'B', 11);
-        $this->SetTextColor(20, 27, 45);
+        $this->SetTextColor(23, 59, 63);
         $this->Cell(90, 6, $this->txt($nomComplet !== '' ? $nomComplet : 'Client'), 0, 1, 'L');
 
         $this->SetFont('Helvetica', '', 9);
-        $this->SetTextColor(70, 76, 90);
+        $this->SetTextColor(41, 54, 56);
         $this->Cell(90, 5, $this->txt((string) ($this->client['email'] ?? '')), 0, 1, 'L');
         if (!empty($this->client['id'])) {
             $this->Cell(90, 5, $this->txt('Client n° ' . (int) $this->client['id']), 0, 1, 'L');
@@ -147,7 +147,7 @@ final class MedLinkFacturePDF extends FPDF
         $this->Ln(4);
 
         // --- Lines ----------------------------------------------------------
-        $this->SetFillColor(20, 27, 45);
+        $this->SetFillColor(23, 59, 63);
         $this->SetTextColor(255, 255, 255);
         $this->SetFont('Helvetica', 'B', 9);
         $this->Cell(95, 8, 'Designation', 0, 0, 'L', true);
@@ -155,7 +155,7 @@ final class MedLinkFacturePDF extends FPDF
         $this->Cell(30, 8, 'PU HT', 0, 0, 'R', true);
         $this->Cell(40, 8, 'Total HT', 0, 1, 'R', true);
 
-        $this->SetTextColor(20, 27, 45);
+        $this->SetTextColor(23, 59, 63);
         $this->SetFont('Helvetica', '', 9);
 
         $sousTotal = 0.0;
@@ -180,7 +180,7 @@ final class MedLinkFacturePDF extends FPDF
             }
 
             $y = $this->GetY();
-            $this->SetFillColor(248, 246, 241);
+            $this->SetFillColor(245, 241, 233);
 
             if ($alternate) {
                 $this->Rect(15, $y, 180, $hauteurLigne, 'F');
@@ -203,7 +203,7 @@ final class MedLinkFacturePDF extends FPDF
             $this->Cell(180, 8, 'Aucun article', 0, 1, 'C');
         }
 
-        $this->SetDrawColor(200, 196, 188);
+        $this->SetDrawColor(213, 229, 222);
         $this->Line(15, $this->GetY() + 1, 195, $this->GetY() + 1);
         $this->Ln(6);
 
@@ -225,7 +225,7 @@ final class MedLinkFacturePDF extends FPDF
 
         $this->SetX($x);
         $this->SetFont('Helvetica', '', 9);
-        $this->SetTextColor(70, 76, 90);
+        $this->SetTextColor(41, 54, 56);
         $this->Cell($labelWidth, 7, $this->txt('Sous-total'), 0, 0, 'R');
         $this->Cell($valueWidth, 7, $this->money($sousTotal), 0, 1, 'R');
 
@@ -250,7 +250,7 @@ final class MedLinkFacturePDF extends FPDF
 
         $this->SetX($x);
         $this->SetFont('Helvetica', 'B', 11);
-        $this->SetTextColor(20, 27, 45);
+        $this->SetTextColor(23, 59, 63);
         $this->SetFillColor(255, 90, 78);
         $this->Cell($labelWidth, 10, 'Total TTC', 0, 0, 'R');
         $this->Cell($valueWidth, 10, $this->money($totalTtc), 0, 1, 'R', true);
@@ -263,11 +263,11 @@ final class MedLinkFacturePDF extends FPDF
 
         // --- Notes ----------------------------------------------------------
         $this->SetFont('Helvetica', 'B', 9);
-        $this->SetTextColor(20, 27, 45);
+        $this->SetTextColor(23, 59, 63);
         $this->Cell(180, 6, $this->txt('Informations de paiement'), 0, 1, 'L');
 
         $this->SetFont('Helvetica', '', 8);
-        $this->SetTextColor(90, 96, 110);
+        $this->SetTextColor(82, 97, 99);
         $this->MultiCell(
             180,
             5,
