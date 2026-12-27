@@ -19,6 +19,23 @@
         ['Médecins', 'Doctors', 'الأطباء'],
         ['Rôles Médicaux', 'Medical Roles', 'الأدوار الطبية'],
         ['Consultations', 'Consultations', 'الاستشارات'],
+        ['Assistance 24/7', '24/7 Support', 'مساعدة 24/7'],
+        ['SAMU 190 - Urgences', 'SAMU 190 - Emergencies', 'SAMU 190 - طوارئ'],
+        ['Plateforme médicale', 'Medical platform', 'منصة طبية'],
+        ['Tunis, Tunisie', 'Tunis, Tunisia', 'تونس، تونس'],
+        ['Soins & Bien-être', 'Care & Wellness', 'رعاية وعافية'],
+        ['Accueil', 'Home', 'الرئيسية'],
+        ['Pages', 'Pages', 'الصفحات'],
+        ['Mon profil', 'My profile', 'ملفي الشخصي'],
+        ['Déconnexion', 'Sign out', 'تسجيل الخروج'],
+        ['Accueil Rendez-vous', 'Appointments Home', 'رئيسية المواعيد'],
+        ['Nutrition', 'Nutrition', 'التغذية'],
+        ['Marketplace', 'Marketplace', 'المتجر'],
+        ['Dons', 'Donations', 'التبرعات'],
+        ['Santé mentale', 'Mental health', 'الصحة النفسية'],
+        ["Demande d'assistance", 'Assistance request', 'طلب مساعدة'],
+        ['Rendez-vous', 'Appointments', 'المواعيد'],
+        ['À venir', 'Coming soon', 'قريبًا'],
 
         // Hero & intro
         ['SANTÉ & PRISE DE RENDEZ-VOUS', 'HEALTH & APPOINTMENT BOOKING', 'الصحة وحجز المواعيد'],
@@ -94,9 +111,13 @@
         document.documentElement.lang = lang;
         document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
         localStorage.setItem('ml_lang', lang);
+        localStorage.setItem('medlink_lang', lang);
 
         document.querySelectorAll('.ml-lang-btn').forEach((btn) => {
             btn.classList.toggle('active', btn.dataset.mlLang === lang);
+        });
+        document.querySelectorAll('.rdv-lang-btn').forEach((btn) => {
+            btn.classList.toggle('active', btn.dataset.lang === lang);
         });
 
         const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
@@ -147,12 +168,17 @@
         });
     }
 
+    window.mlApplyLanguage = applyLanguage;
+
     document.addEventListener('DOMContentLoaded', () => {
-        const saved = localStorage.getItem('ml_lang') || 'fr';
+        const saved = localStorage.getItem('ml_lang') || localStorage.getItem('medlink_lang') || 'fr';
         applyLanguage(saved);
 
         document.querySelectorAll('.ml-lang-btn').forEach((btn) => {
             btn.addEventListener('click', () => applyLanguage(btn.dataset.mlLang || 'fr'));
+        });
+        document.querySelectorAll('.rdv-lang-btn').forEach((btn) => {
+            btn.addEventListener('click', () => applyLanguage(btn.dataset.lang || 'fr'));
         });
 
         const seniorBtn = document.getElementById('mlSeniorBtn');
