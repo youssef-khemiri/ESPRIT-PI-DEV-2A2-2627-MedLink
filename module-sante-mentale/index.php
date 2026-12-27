@@ -11,10 +11,13 @@ require_once __DIR__ . '/Models/AiService.php';
 require_once __DIR__ . '/Models/PdfGenerator.php';
 require_once __DIR__ . '/Models/NotificationService.php';
 require_once __DIR__ . '/Models/I18n.php';
+require_once __DIR__ . '/Models/User.php';
 require_once __DIR__ . '/Controllers/FrontOffice/TestMentalController.php';
 require_once __DIR__ . '/Controllers/FrontOffice/BilanController.php';
+require_once __DIR__ . '/Controllers/FrontOffice/UserController.php';
 require_once __DIR__ . '/Controllers/BackOffice/TestMentalController.php';
 require_once __DIR__ . '/Controllers/BackOffice/BilanController.php';
+require_once __DIR__ . '/Controllers/BackOffice/UserController.php';
 
 Security::startSession();
 $requestedSpace = $_GET['space'] ?? (Security::isAdmin() ? 'back' : 'front');
@@ -25,6 +28,9 @@ if (APP_SCOPE === 'front') {
 
 try {
     $db = Config::getConnexion();
+    $userModel = new User($db);
+    $frontUserController = new FrontUserController($userModel);
+    $backUserController = new BackUserController($userModel);
     $testModel = new TestMental($db);
     $bilanModel = new Bilan($db);
     $demandeModel = new DemandeBilanIA($db);
@@ -87,6 +93,9 @@ try {
         'front.logout',
         'front.notifications',
         'front.bilan.consult_specialist',
+        'front.login',
+        'front.register',
+        'front.profile',
     ];
     $admin = [
         'admin.login',
@@ -111,6 +120,10 @@ try {
         'admin.alert.handle',
         'admin.referral.assign',
         'admin.bilan.refer_psy',
+        'admin.users',
+        'admin.user.create',
+        'admin.user.edit',
+        'admin.user.delete',
     ];
 
     $allowed = APP_SCOPE === 'admin' ? $admin : $front;
@@ -428,6 +441,27 @@ try {
             exit;
         case 'front.questions':
             require __DIR__ . '/Views/FrontOffice/questions/index.php';
+            break;
+        case 'front.login':
+            $frontUserController->login();
+            break;
+        case 'front.register':
+            $frontUserController->register();
+            break;
+        case 'front.profile':
+            $frontUserController->profile();
+            break;
+        case 'admin.users':
+            $backUserController->index();
+            break;
+        case 'admin.user.create':
+            $backUserController->create();
+            break;
+        case 'admin.user.edit':
+            $backUserController->edit((int)($_GET['id'] ?? 0));
+            break;
+        case 'admin.user.delete':
+            $backUserController->delete();
             break;
         case 'front.notifications':
             require __DIR__ . '/Views/FrontOffice/notifications/index.php';

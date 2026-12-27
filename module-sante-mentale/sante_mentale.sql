@@ -60,3 +60,19 @@ CREATE TABLE IF NOT EXISTS HISTORIQUE_BILAN (
  action VARCHAR(80) NOT NULL, details TEXT NULL, date_action DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
  CONSTRAINT fk_historique_bilan FOREIGN KEY (idbilan) REFERENCES BILAN(idbilan) ON DELETE CASCADE
 ) ENGINE=InnoDB;
+
+-- Table des utilisateurs MEDLINK (harmonisée pour l'intégration Gestion des utilisateurs)
+CREATE TABLE IF NOT EXISTS `users` (
+  `id`         INT(11) NOT NULL AUTO_INCREMENT,
+  `first_name` VARCHAR(100) NOT NULL,
+  `last_name`  VARCHAR(100) NOT NULL,
+  `email`      VARCHAR(150) NOT NULL,
+  `age`        INT(11) NOT NULL DEFAULT 18,
+  `phone`      VARCHAR(20) NULL DEFAULT NULL,
+  `password`   VARCHAR(255) NOT NULL,
+  `type`       ENUM('normal','admin') NOT NULL DEFAULT 'normal',
+  `photo`      VARCHAR(255) NULL DEFAULT NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_users_email` (`email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

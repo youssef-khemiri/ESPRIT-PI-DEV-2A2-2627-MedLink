@@ -227,6 +227,15 @@ $isActive = static fn(string ...$pages): string => in_array($currentPage, $pages
         <a class="fo-nav-link <?= $isActive('front.avatar') ?>" href="index.php?space=front&page=front.avatar">
           <i class="fas fa-theater-masks"></i><span><?= e(__('nav.avatar')) ?></span>
         </a>
+        <?php if (Security::currentPatientId() !== null): ?>
+          <a class="fo-nav-link <?= $isActive('front.profile') ?>" href="index.php?space=front&page=front.profile">
+            <i class="fas fa-user"></i><span>Mon profil</span>
+          </a>
+        <?php else: ?>
+          <a class="fo-nav-link <?= $isActive('front.login', 'front.register') ?>" href="index.php?space=front&page=front.login">
+            <i class="fas fa-sign-in-alt"></i><span>Connexion</span>
+          </a>
+        <?php endif; ?>
         <a class="fo-nav-back" href="index.php?space=back">
           <i class="fas fa-user-shield"></i><span>Back Office</span>
         </a>
