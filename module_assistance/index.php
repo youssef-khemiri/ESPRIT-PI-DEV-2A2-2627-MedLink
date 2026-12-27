@@ -1,14 +1,29 @@
+
 <?php
-require_once __DIR__ . '/Controllers/Gateway/bootstrap.php';
-$area=(($_GET['url']??'')==='admin')?'back':($_GET['area']??'front');
-$entity=$_GET['entity']??(($area==='front')?'home':'demande');
-$action=$_GET['action']??'index';
-$id=(int)($_GET['id']??0);
-if($area==='front'&&$entity==='home'){require __DIR__.'/Views/FrontOffice/home.php';exit;}
-if($area==='back'){
-  $c=$entity==='patient'?new BackPatientController():($entity==='intervenant'?new BackIntervenantController():($entity==='calendrier'?new BackCalendrierController():new BackDemandeController()));
-}else{
-  $c=$entity==='patient'?new FrontPatientController():($entity==='chat'?new FrontChatController():($entity==='notification'?new FrontNotificationController():($entity==='rdv_sync'?new RendezVousSyncController():new FrontDemandeController())));
+/**
+ * Point d'entrée API réservé au callback du module Rendez-vous.
+ *
+ * Les interfaces Front Office et Back Office doivent passer
+ * par les passerelles authentifiées du site MEDLink.
+ */
+
+// Autoriser uniquement le callback API exact.
+$entity = (string)($_GET['entity'] ?? '');
+$action = (string)($_GET['action'] ?? '');
+
+if (
+    $entity !== 'rdv_sync'
+    || $action !== 'callback'
+    || ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST'
+) {
+    http_response_code(403);
+    exit('Accès direct au module Assistance interdit.');
 }
-if(!method_exists($c,$action)){http_response_code(404);exit('Action non disponible');}
-if(in_array($action,['show','update','delete','editStatus','read','sendMessage','messages','replyMessage','analyzeRdv','toggle','assignIntervenant','removeBusySlot']))$c->$action($id);else $c->$action();
+
+// Charger les modèles et le contrôleur API.
+require_once __DIR__ . '/Controllers/Gateway/bootstrap.php';
+
+// Traiter le callback.
+// La clé API et la signature HMAC sont vérifiées par le contrôleur.
+$controller = new RendezVousSyncController();
+$controller->callback();

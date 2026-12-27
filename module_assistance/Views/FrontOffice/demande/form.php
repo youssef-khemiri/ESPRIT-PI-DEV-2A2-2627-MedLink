@@ -19,7 +19,7 @@ $curDetails = DemandeAssistance::decodeDetails($demande['details_json'] ?? null)
 
 <?php if (!$patients): ?>
   <div class="module-notice">
-    <?= htmlspecialchars(__('dem_form_need_patient')) ?> <a href="<?= BASE_URL ?>/index.php?entity=patient&action=create"><?= htmlspecialchars(__('card_patient_btn')) ?></a>
+    <?= htmlspecialchars(__('dem_form_need_patient')) ?> <a href="<?= BASE_URL ?>/views/FrontOffice/assistance.php?entity=patient&action=create"><?= htmlspecialchars(__('card_patient_btn')) ?></a>
   </div>
 <?php else: ?>
   <form method="post" enctype="multipart/form-data" class="aesthetic-form">
@@ -41,7 +41,7 @@ $curDetails = DemandeAssistance::decodeDetails($demande['details_json'] ?? null)
           <label class="patient-pick">
             <input type="radio" name="idpatient" value="<?= (int)$p['idpatient'] ?>" required <?= $checked ? 'checked' : '' ?>>
             <?php if (!empty($p['photo'])): ?>
-              <img class="pt-avatar" src="<?= BASE_URL ?>/uploads/patients/<?= rawurlencode($p['photo']) ?>" alt="">
+              <img class="pt-avatar" src="<?= BASE_URL ?>/module_assistance/uploads/patients/<?= rawurlencode($p['photo']) ?>" alt="">
             <?php else: ?>
               <span class="pt-avatar"><?= htmlspecialchars($ini) ?></span>
             <?php endif; ?>
@@ -166,7 +166,7 @@ $curDetails = DemandeAssistance::decodeDetails($demande['details_json'] ?? null)
                     <input type="file" name="details_file_<?= htmlspecialchars($fk) ?>" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx" <?= $disAttr ?>>
                     <small class="hint">Formats acceptés : PDF, JPG, PNG, WEBP, DOC, DOCX (max 5 Mo)</small>
                     <?php if ($fVal !== ''): ?>
-                      <small class="hint">Fichier actuel : <a href="<?= BASE_URL ?>/uploads/demandes/<?= rawurlencode($fVal) ?>" target="_blank" style="color:#C58B65;font-weight:700;"><?= htmlspecialchars(__('dem_view_doc')) ?></a></small>
+                      <small class="hint">Fichier actuel : <a href="<?= BASE_URL ?>/module_assistance/uploads/demandes/<?= rawurlencode($fVal) ?>" target="_blank" style="color:#C58B65;font-weight:700;"><?= htmlspecialchars(__('dem_view_doc')) ?></a></small>
                     <?php endif; ?>
                   <?php else: ?>
                     <input type="<?= htmlspecialchars($f['type']) ?>" name="details[<?= htmlspecialchars($fk) ?>]" value="<?= htmlspecialchars($fVal) ?>" <?= !empty($f['required']) ? 'required' : '' ?> <?= $disAttr ?> <?= isset($f['min']) ? 'min="' . (int)$f['min'] . '"' : '' ?> <?= isset($f['max']) ? 'max="' . (int)$f['max'] . '"' : '' ?> placeholder="<?= htmlspecialchars($f['placeholder'] ?? '') ?>">
@@ -216,7 +216,7 @@ $curDetails = DemandeAssistance::decodeDetails($demande['details_json'] ?? null)
     </section>
 
     <div class="form-actions">
-      <a class="module-btn module-btn-light" href="<?= BASE_URL ?>/index.php?entity=demande"><?= htmlspecialchars(__('btn_cancel')) ?></a>
+      <a class="module-btn module-btn-light" href="<?= BASE_URL ?>/views/FrontOffice/assistance.php?entity=demande"><?= htmlspecialchars(__('btn_cancel')) ?></a>
       <button class="module-btn module-btn-coral" type="submit"><?= htmlspecialchars(__('btn_submit_demande')) ?></button>
     </div>
   </form>
@@ -318,7 +318,7 @@ $curDetails = DemandeAssistance::decodeDetails($demande['details_json'] ?? null)
   .clock-pill.is-active { background: #C58B65; border-color: #C58B65; color: #FFFFFF; }
 </style>
 
-<script src="<?= BASE_URL ?>/Views/assets/js/tunisia-map.js?v=<?= $mapJsVer ?>"></script>
+<script src="<?= BASE_URL ?>/module_assistance/Views/assets/js/tunisia-map.js?v=<?= $mapJsVer ?>"></script>
 <script>
 (function () {
   const typeRadios = document.querySelectorAll('input[name="type_assistance"]');
@@ -559,7 +559,7 @@ if (typeof initMedlinkMap === 'function') {
   initMedlinkMap({
     mapId: 'map', addressId: 'address', latId: 'lat_input', lonId: 'lon_input',
     searchBtnId: 'searchMap', locateBtnId: 'locate', hintId: 'demande-coords-hint',
-    geocodeUrl: <?= json_encode(BASE_URL . '/index.php?entity=demande&action=geocode') ?>
+    geocodeUrl: <?= json_encode(BASE_URL . '/views/FrontOffice/assistance.php?entity=demande&action=geocode') ?>
   });
 }
 
@@ -618,8 +618,9 @@ if (typeof initMedlinkMap === 'function') {
       return;
     }
     pMap = L.map(mapBox).setView([35.6, 9.9], 7);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '© OpenStreetMap'
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 19,
+      attribution: '© Esri, OpenStreetMap'
     }).addTo(pMap);
     layerGroup = L.layerGroup().addTo(pMap);
     renderAll(PHARMACIES);

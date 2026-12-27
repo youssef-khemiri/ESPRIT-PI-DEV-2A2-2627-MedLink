@@ -63,8 +63,9 @@
     if (!mapEl || !addrInput || typeof L === 'undefined') return;
 
     const map = L.map(mapEl).setView([34.5, 9.8], 7);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '© OpenStreetMap'
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 19,
+      attribution: '© Esri, OpenStreetMap'
     }).addTo(map);
 
     setTimeout(() => map.invalidateSize(), 150);
@@ -289,15 +290,10 @@
     function renderMapWithCoords(coords) {
       el.innerHTML = '';
       const map = L.map(el).setView([coords.lat, coords.lon], 13);
-      let osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
-      let switchedToCarto = false;
-      osmLayer.on('tileerror', () => {
-        if (switchedToCarto) return;
-        switchedToCarto = true;
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-          attribution: '© OpenStreetMap © CARTO'
-        }).addTo(map);
-      });
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 19,
+        attribution: '© Esri, OpenStreetMap'
+      }).addTo(map);
 
       setTimeout(() => map.invalidateSize(), 150);
       setTimeout(() => map.invalidateSize(), 500);
@@ -358,9 +354,13 @@
   function initPatientsMap(cfg) {
     const el = document.getElementById(cfg.mapId);
     if (!el || typeof L === 'undefined') return;
-    const map = L.map(el).setView([35.6, 9.8], 6);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
+    const map = L.map(el).setView([34.0, 9.5], 6);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 19,
+      attribution: '© Esri, OpenStreetMap'
+    }).addTo(map);
     setTimeout(() => map.invalidateSize(), 150);
+    setTimeout(() => map.invalidateSize(), 450);
 
     const pts = [];
     (cfg.patients || []).forEach((p) => {
@@ -395,7 +395,10 @@
     if (!mapEl || typeof L === 'undefined') return;
 
     const map = L.map(mapEl).setView([35.2, 9.8], 6);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 19,
+      attribution: '© Esri, OpenStreetMap'
+    }).addTo(map);
     setTimeout(() => map.invalidateSize(), 150);
 
     const layerGroup = L.layerGroup().addTo(map);

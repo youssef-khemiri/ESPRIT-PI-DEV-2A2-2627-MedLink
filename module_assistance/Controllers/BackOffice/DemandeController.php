@@ -15,7 +15,7 @@ class BackDemandeController {
     function show($id) {
         $demande = $this->m->find((int)$id);
         if (!$demande) {
-            header('Location: ' . BASE_URL . '/index.php?url=admin');
+            header('Location: ' . BASE_URL . '/views/BackOffice/assistance.php?entity=demande');
             exit;
         }
         $patient = $this->p->find((int)$demande['idpatient']);
@@ -32,7 +32,7 @@ class BackDemandeController {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             (new AssistanceRdvSync())->processDemande((int)$id, true);
         }
-        header('Location: ' . BASE_URL . '/index.php?url=admin&action=show&id=' . (int)$id);
+        header('Location: ' . BASE_URL . '/views/BackOffice/assistance.php?entity=demande&action=show&id=' . (int)$id);
         exit;
     }
     function assignIntervenant($id) {
@@ -123,11 +123,11 @@ class BackDemandeController {
                 }
             }
         }
-        header('Location: ' . BASE_URL . '/index.php?url=admin&action=show&id=' . (int)$id);
+        header('Location: ' . BASE_URL . '/views/BackOffice/assistance.php?entity=demande&action=show&id=' . (int)$id);
         exit;
     }
-    function create() { header('Location: ' . BASE_URL . '/index.php'); }
-    function update($id) { header('Location: ' . BASE_URL . '/index.php?entity=demande&action=update&id=' . $id); }
+    function create() { header('Location: ' . BASE_URL . '/views/BackOffice/assistance.php?entity=demande'); }
+    function update($id) { header('Location: ' . BASE_URL . '/views/BackOffice/assistance.php?entity=demande&action=update&id=' . $id); }
     function editStatus($id) {
         $s = $_POST['statut'] ?? '';
         if (in_array($s, ['En attente', 'En cours', 'Traitée', 'Refusée'], true)) {
@@ -137,14 +137,14 @@ class BackDemandeController {
                 (new Notification())->createForStatusChange($demande, (string)$demande['statut'], $s);
             }
         }
-        header('Location: ' . BASE_URL . '/index.php?url=admin');
+        header('Location: ' . BASE_URL . '/views/BackOffice/assistance.php?entity=demande');
         exit;
     }
     function delete($id) {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $this->m->delete($id);
         }
-        header('Location: ' . BASE_URL . '/index.php?url=admin');
+        header('Location: ' . BASE_URL . '/views/BackOffice/assistance.php?entity=demande');
         exit;
     }
     function exportPdf() {
@@ -219,7 +219,7 @@ class BackDemandeController {
     function messages($id) {
         $demande = $this->m->find($id);
         if (!$demande) {
-            header('Location: ' . BASE_URL . '/index.php?url=admin');
+            header('Location: ' . BASE_URL . '/views/BackOffice/assistance.php?entity=demande');
             exit;
         }
         $patient = $this->p->find((int)$demande['idpatient']);
@@ -239,7 +239,7 @@ class BackDemandeController {
                 (new Notification())->createForAdminMessage($demande, $text);
             }
         }
-        header('Location: ' . BASE_URL . '/index.php?url=admin&action=messages&id=' . (int)$id);
+        header('Location: ' . BASE_URL . '/views/BackOffice/assistance.php?entity=demande&action=messages&id=' . (int)$id);
         exit;
     }
     function downloadReport() {

@@ -6,10 +6,10 @@
       <h3 style="margin:0;">🚑 Équipes internes, Chauffeurs & Accompagnants</h3>
       <span class="vx-muted">Listes disponibles pour l'envoi de coordonnées aux patients (Transport médical, Livraison de médicaments, Assistance sociale)</span>
     </div>
-    <a class="vx-btn-sm vx-btn-outline" href="<?= BASE_URL ?>/index.php?url=admin"><?= htmlspecialchars(__('bo_back_demandes')) ?></a>
+    <a class="vx-btn-sm vx-btn-outline" href="<?= BASE_URL ?>/views/BackOffice/assistance.php?entity=demande"><?= htmlspecialchars(__('bo_back_demandes')) ?></a>
   </div>
 
-  <form method="post" action="<?= BASE_URL ?>/index.php?url=admin&entity=intervenant&action=create" style="margin-top:16px;padding:16px;border-radius:14px;background:#F5F1E9;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;align-items:end;">
+  <form method="post" action="<?= BASE_URL ?>/views/BackOffice/assistance.php?entity=intervenant&action=create" style="margin-top:16px;padding:16px;border-radius:14px;background:#F5F1E9;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;align-items:end;">
     <div>
       <label style="display:block;font-size:12px;font-weight:700;color:#173B3F;margin-bottom:4px;">Catégorie *</label>
       <select name="categorie" class="vx-select" style="width:100%;" required>
@@ -47,7 +47,7 @@
   </form>
 
   <!-- Formulaire rapide : Marquer occupé par jour & créneau horaire -->
-  <form method="post" action="<?= BASE_URL ?>/index.php?url=admin&entity=intervenant&action=addBusySlot" style="margin-top:12px;padding:14px 16px;border-radius:14px;background:#FFF6EC;border:1px solid rgba(197,139,101,0.3);display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end;">
+  <form method="post" action="<?= BASE_URL ?>/views/BackOffice/assistance.php?entity=intervenant&action=addBusySlot" style="margin-top:12px;padding:14px 16px;border-radius:14px;background:#FFF6EC;border:1px solid rgba(197,139,101,0.3);display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end;">
     <div>
       <label style="display:block;font-size:12px;font-weight:700;color:#173B3F;margin-bottom:4px;">Intervenant à bloquer *</label>
       <select name="idintervenant" class="vx-select" style="width:100%;" required>
@@ -123,7 +123,7 @@
                     <?php foreach ($ivBusy as $bs): ?>
                       <div style="display:flex;align-items:center;gap:6px;font-size:11px;background:#FFF4E5;color:#9A6A14;padding:3px 7px;border-radius:6px;">
                         <span>🔒 <?= htmlspecialchars($bs['date_occupe']) ?> (<?= htmlspecialchars($bs['heure_debut']) ?>–<?= htmlspecialchars($bs['heure_fin']) ?>)<?= !empty($bs['motif']) ? ' · ' . htmlspecialchars($bs['motif']) : '' ?></span>
-                        <form method="post" action="<?= BASE_URL ?>/index.php?url=admin&entity=intervenant&action=removeBusySlot&id=<?= (int)$bs['idindispo'] ?>" style="margin:0;">
+                        <form method="post" action="<?= BASE_URL ?>/views/BackOffice/assistance.php?entity=intervenant&action=removeBusySlot&id=<?= (int)$bs['idindispo'] ?>" style="margin:0;">
                           <button type="submit" title="Libérer ce créneau" style="border:none;background:transparent;color:#963B3B;cursor:pointer;font-weight:700;padding:0 2px;">✕</button>
                         </form>
                       </div>
@@ -133,10 +133,10 @@
               </td>
               <td>
                 <div class="actions">
-                  <form method="post" action="<?= BASE_URL ?>/index.php?url=admin&entity=intervenant&action=toggle&id=<?= (int)$iv['idintervenant'] ?>">
+                  <form method="post" action="<?= BASE_URL ?>/views/BackOffice/assistance.php?entity=intervenant&action=toggle&id=<?= (int)$iv['idintervenant'] ?>">
                     <button type="submit" class="vx-btn-sm vx-btn-outline"><?= $isDisp ? 'Marquer occupé' : 'Marquer dispo' ?></button>
                   </form>
-                  <form method="post" action="<?= BASE_URL ?>/index.php?url=admin&entity=intervenant&action=delete&id=<?= (int)$iv['idintervenant'] ?>" onsubmit="return confirm('Supprimer cet intervenant ?')">
+                  <form method="post" action="<?= BASE_URL ?>/views/BackOffice/assistance.php?entity=intervenant&action=delete&id=<?= (int)$iv['idintervenant'] ?>" onsubmit="return confirm('Supprimer cet intervenant ?')">
                     <button type="submit" class="vx-btn-sm vx-btn-danger">Supprimer</button>
                   </form>
                 </div>

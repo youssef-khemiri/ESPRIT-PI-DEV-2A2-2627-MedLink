@@ -274,6 +274,20 @@ class Lang {
             'home_feat_3_d' => 'Vous êtes averti par notification dès que l’équipe accepte et traite votre demande.',
             'home_emerg_title' => 'Urgence médicale vitale ?',
             'home_emerg_desc' => 'En cas de danger immédiat, appelez directement le 190 (SAMU) ou le 198 (Protection Civile) — assistance disponible 24h/24 et 7j/7.',
+            'nav_pages' => 'Pages',
+            'nav_profile' => 'Mon profil',
+            'nav_logout' => 'Déconnexion',
+            'hdr_location' => 'Tunis, Tunisie',
+            'hdr_care' => 'Soins & Bien-être',
+            'bo_quick_links' => 'Raccourcis rapides',
+            'bo_view_site' => 'Voir le site',
+            'bo_front_office' => 'Front Office',
+            'bo_main_backoffice' => 'Back Office principal',
+            'bo_teams_drivers' => 'Équipes & Chauffeurs',
+            'bo_calendar_rdv' => 'Calendrier RDV',
+            'geo_all_tunisia_patients' => 'Carte des patients en Tunisie',
+            'geo_all_tunisia_demandes' => 'Carte des demandes en Tunisie',
+            'geo_tunisia_sub' => 'Visualisation géographique sur toute la Tunisie',
         ],
         'ar' => [
             'page_title' => 'MEDLINK · طلب المساعدة',
@@ -546,6 +560,20 @@ class Lang {
             'home_feat_3_d' => 'ستصلك إشعارات فورية فور قبول الطلب ومتابعته من الفريق الطبي.',
             'home_emerg_title' => 'حالة طوارئ طبية قصوى؟',
             'home_emerg_desc' => 'في حالة الخطر الفوري، اتصل مباشرة بالرقم 190 (الإسعاف) أو 198 (الحماية المدنية) — الخدمة متوفرة 24/7.',
+            'nav_pages' => 'الصفحات',
+            'nav_profile' => 'ملفي الشخصي',
+            'nav_logout' => 'تسجيل الخروج',
+            'hdr_location' => 'تونس، تونس',
+            'hdr_care' => 'رعاية ورفاهية',
+            'bo_quick_links' => 'روابط سريعة',
+            'bo_view_site' => 'عرض الموقع',
+            'bo_front_office' => 'الواجهة الأمامية',
+            'bo_main_backoffice' => 'لوحة الإدارة الرئيسية',
+            'bo_teams_drivers' => 'الفرق والسائقون',
+            'bo_calendar_rdv' => 'تقويم المواعيد',
+            'geo_all_tunisia_patients' => 'خريطة المرضى في تونس',
+            'geo_all_tunisia_demandes' => 'خريطة الطلبات في تونس',
+            'geo_tunisia_sub' => 'عرض جغرافي على كامل تونس',
         ],
         'en' => [
             'page_title' => 'MEDLINK · Assistance Request',
@@ -818,6 +846,20 @@ class Lang {
             'home_feat_3_d' => 'Receive instant notifications as soon as our team accepts and handles your request.',
             'home_emerg_title' => 'Life-threatening emergency?',
             'home_emerg_desc' => 'In case of immediate danger, call 190 (SAMU) or 198 (Civil Protection) right away — available 24/7.',
+            'nav_pages' => 'Pages',
+            'nav_profile' => 'My profile',
+            'nav_logout' => 'Log out',
+            'hdr_location' => 'Tunis, Tunisia',
+            'hdr_care' => 'Care & Wellness',
+            'bo_quick_links' => 'Quick shortcuts',
+            'bo_view_site' => 'View site',
+            'bo_front_office' => 'Front Office',
+            'bo_main_backoffice' => 'Main Back Office',
+            'bo_teams_drivers' => 'Teams & Drivers',
+            'bo_calendar_rdv' => 'Appointments Calendar',
+            'geo_all_tunisia_patients' => 'Tunisia Patients Map',
+            'geo_all_tunisia_demandes' => 'Tunisia Requests Map',
+            'geo_tunisia_sub' => 'Geographic view across Tunisia',
         ],
     ];
 
@@ -901,8 +943,13 @@ class Lang {
 
     public static function switchUrl(string $lang): string {
         $params = $_GET;
+        unset($params['area'], $params['url']);
         $params['lang'] = $lang;
-        return BASE_URL . '/index.php?' . http_build_query($params);
+        $path = strtok((string)($_SERVER['REQUEST_URI'] ?? ''), '?');
+        if ($path === '' || $path === false) {
+            $path = BASE_URL . '/views/FrontOffice/assistance.php';
+        }
+        return $path . '?' . http_build_query($params);
     }
 }
 

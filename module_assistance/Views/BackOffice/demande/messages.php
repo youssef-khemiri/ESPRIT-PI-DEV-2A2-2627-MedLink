@@ -14,7 +14,7 @@
         <?php endif; ?>
       </span>
     </div>
-    <a class="vx-btn-sm vx-btn-outline" href="<?= BASE_URL ?>/index.php?url=admin"><?= htmlspecialchars(__('bo_back_demandes')) ?></a>
+    <a class="vx-btn-sm vx-btn-outline" href="<?= BASE_URL ?>/views/BackOffice/assistance.php?entity=demande"><?= htmlspecialchars(__('bo_back_demandes')) ?></a>
   </div>
 
   <?php $boMsgDyn = DemandeAssistance::formatDetails($demande); ?>
@@ -54,7 +54,7 @@
     <?php endif; ?>
   </div>
 
-  <form class="dm-chat-form" method="post" action="<?= BASE_URL ?>/index.php?url=admin&action=replyMessage&id=<?= (int)$demande['iddemande'] ?>">
+  <form class="dm-chat-form" method="post" action="<?= BASE_URL ?>/views/BackOffice/assistance.php?entity=demande&action=replyMessage&id=<?= (int)$demande['iddemande'] ?>">
     <input type="text" name="message" required maxlength="1000" placeholder="<?= htmlspecialchars(__('bo_reply_ph')) ?>">
     <button type="submit" class="vx-btn-primary"><?= htmlspecialchars(__('bo_send_reply')) ?></button>
   </form>

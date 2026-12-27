@@ -1,3 +1,4 @@
+
 (function () {
   const root = document.getElementById('medicare-chatbot');
   if (!root) return;
@@ -22,7 +23,7 @@
     'Aide à créer ma demande',
     'Quel type d\'assistance choisir ?',
     'Ajouter un patient',
-    "C'est une urgence"
+    'C\'est une urgence'
   ];
 
   const WELCOME_MSG = {
@@ -45,6 +46,7 @@
         }
       }
     } catch (e) {}
+
     return [WELCOME_MSG];
   }
 
@@ -59,15 +61,24 @@
       panel.hidden = false;
       root.classList.add('is-open');
       toggleBtn.setAttribute('aria-expanded', 'true');
+
       if (hint) hint.style.display = 'none';
-      try { sessionStorage.setItem(OPEN_KEY, '1'); } catch (e) {}
+
+      try {
+        sessionStorage.setItem(OPEN_KEY, '1');
+      } catch (e) {}
+
       scrollToBottom();
       setTimeout(() => input.focus(), 60);
+
     } else {
       panel.hidden = true;
       root.classList.remove('is-open');
       toggleBtn.setAttribute('aria-expanded', 'false');
-      try { sessionStorage.setItem(OPEN_KEY, '0'); } catch (e) {}
+
+      try {
+        sessionStorage.setItem(OPEN_KEY, '0');
+      } catch (e) {}
     }
   }
 
@@ -77,53 +88,76 @@
 
   function renderTextWithLineBreaks(container, text) {
     const lines = String(text || '').split('\n');
+
     lines.forEach((line, idx) => {
-      if (idx > 0) container.appendChild(document.createElement('br'));
+      if (idx > 0) {
+        container.appendChild(document.createElement('br'));
+      }
+
       container.appendChild(document.createTextNode(line));
     });
   }
 
   function renderMessages() {
     messagesEl.innerHTML = '';
+
     history.forEach((item) => {
       const row = document.createElement('div');
-      row.className = 'mc-msg ' + (item.role === 'user' ? 'mc-msg-user' : 'mc-msg-bot') + (item.urgent ? ' mc-msg-urgent' : '');
+
+      row.className =
+        'mc-msg ' +
+        (item.role === 'user' ? 'mc-msg-user' : 'mc-msg-bot') +
+        (item.urgent ? ' mc-msg-urgent' : '');
 
       const bubble = document.createElement('div');
       bubble.className = 'mc-msg-bubble';
+
       renderTextWithLineBreaks(bubble, item.text);
 
       if (Array.isArray(item.links) && item.links.length > 0) {
         const linksWrap = document.createElement('div');
         linksWrap.className = 'mc-msg-links';
+
         item.links.forEach((lnk) => {
           if (!lnk || !lnk.url || !lnk.label) return;
+
           const a = document.createElement('a');
           a.className = 'mc-chat-link';
           a.href = lnk.url;
           a.textContent = lnk.label;
+
           linksWrap.appendChild(a);
         });
+
         bubble.appendChild(linksWrap);
       }
 
       row.appendChild(bubble);
       messagesEl.appendChild(row);
     });
+
     scrollToBottom();
   }
 
   function renderSuggestions(list) {
     suggestionsEl.innerHTML = '';
-    const items = Array.isArray(list) && list.length > 0 ? list : DEFAULT_SUGGESTIONS;
+
+    const items =
+      Array.isArray(list) && list.length > 0
+        ? list
+        : DEFAULT_SUGGESTIONS;
+
     items.slice(0, 4).forEach((label) => {
       const btn = document.createElement('button');
+
       btn.type = 'button';
       btn.className = 'mc-chip';
       btn.textContent = label;
+
       btn.addEventListener('click', () => {
         if (!isSending) sendMessage(label);
       });
+
       suggestionsEl.appendChild(btn);
     });
   }
@@ -132,11 +166,14 @@
     const row = document.createElement('div');
     row.className = 'mc-msg mc-msg-bot mc-typing-row';
     row.id = 'medicare-typing';
+
     const bubble = document.createElement('div');
     bubble.className = 'mc-msg-bubble mc-typing';
     bubble.innerHTML = '<span></span><span></span><span></span>';
+
     row.appendChild(bubble);
     messagesEl.appendChild(row);
+
     scrollToBottom();
   }
 
@@ -147,13 +184,18 @@
 
   async function sendMessage(text) {
     const clean = String(text || '').trim();
+
     if (!clean || isSending) return;
 
     isSending = true;
     input.value = '';
     sendBtn.disabled = true;
 
-    const userMsg = { role: 'user', text: clean };
+    const userMsg = {
+      role: 'user',
+      text: clean
+    };
+
     history.push(userMsg);
     saveHistory();
     renderMessages();
@@ -167,8 +209,13 @@
 
       const res = await fetch(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: clean, history: apiHistory })
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          message: clean,
+          history: apiHistory
+        })
       });
 
       if (!res.ok) {
@@ -176,6 +223,7 @@
       }
 
       const data = await res.json();
+
       hideTyping();
 
       const botMsg = {
@@ -184,20 +232,25 @@
         links: Array.isArray(data.links) ? data.links : [],
         urgent: Boolean(data.urgent)
       };
+
       history.push(botMsg);
       saveHistory();
       renderMessages();
       renderSuggestions(data.suggestions);
+
     } catch (err) {
       hideTyping();
+
       history.push({
         role: 'bot',
         text: "Le service de chat est momentanément indisponible. Vérifiez que le serveur XAMPP (Apache/MySQL) est démarré.",
         links: [],
         urgent: false
       });
+
       saveHistory();
       renderMessages();
+
     } finally {
       isSending = false;
       sendBtn.disabled = false;
@@ -250,4 +303,5 @@
       setOpen(true);
     }
   } catch (e) {}
+
 })();

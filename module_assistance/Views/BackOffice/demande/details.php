@@ -25,10 +25,10 @@ if (!is_array($matchedPros)) $matchedPros = [];
       <span class="vx-muted">Créée le <?= htmlspecialchars((string)($demande['date_demande'] ?? '')) ?> · <?= htmlspecialchars(__v($demande['type_assistance'] ?? '')) ?></span>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <a class="vx-btn-sm vx-btn-outline" href="<?= BASE_URL ?>/index.php?url=admin&action=messages&id=<?= (int)$demande['iddemande'] ?>">
+      <a class="vx-btn-sm vx-btn-outline" href="<?= BASE_URL ?>/views/BackOffice/assistance.php?entity=demande&action=messages&id=<?= (int)$demande['iddemande'] ?>">
         <?= htmlspecialchars(__('bo_messages')) ?><?= !empty($unreadMsgCount) ? ' (' . (int)$unreadMsgCount . ')' : '' ?>
       </a>
-      <a class="vx-btn-sm vx-btn-outline" href="<?= BASE_URL ?>/index.php?url=admin"><?= htmlspecialchars(__('bo_back_demandes')) ?></a>
+      <a class="vx-btn-sm vx-btn-outline" href="<?= BASE_URL ?>/views/BackOffice/assistance.php?entity=demande"><?= htmlspecialchars(__('bo_back_demandes')) ?></a>
     </div>
   </div>
 
@@ -60,7 +60,7 @@ if (!is_array($matchedPros)) $matchedPros = [];
           <div><span class="vx-muted">Adresse patient :</span> <b><?= htmlspecialchars((string)($patient['adresse'] ?? '')) ?></b></div>
         </div>
       <?php endif; ?>
-      <form class="vx-status-form" method="post" action="<?= BASE_URL ?>/index.php?url=admin&action=editStatus&id=<?= (int)$demande['iddemande'] ?>">
+      <form class="vx-status-form" method="post" action="<?= BASE_URL ?>/views/BackOffice/assistance.php?entity=demande&action=editStatus&id=<?= (int)$demande['iddemande'] ?>">
         <select name="statut" class="vx-select">
           <?php foreach (['En attente', 'En cours', 'Traitée', 'Refusée'] as $s): ?>
             <option value="<?= htmlspecialchars($s) ?>" <?= $st === $s ? 'selected' : '' ?>><?= htmlspecialchars(__v($s)) ?></option>
@@ -103,13 +103,13 @@ if (!is_array($matchedPros)) $matchedPros = [];
       <span class="vx-muted">Statut workflow : <b><?= htmlspecialchars($wfStatus) ?></b></span>
     </div>
     <?php if (!empty($aiAnalysis['requires_rdv_search'])): ?>
-      <form method="post" action="<?= BASE_URL ?>/index.php?url=admin&action=analyzeRdv&id=<?= (int)$demande['iddemande'] ?>">
+      <form method="post" action="<?= BASE_URL ?>/views/BackOffice/assistance.php?entity=demande&action=analyzeRdv&id=<?= (int)$demande['iddemande'] ?>">
         <button type="submit" class="vx-btn-primary">
           <?= $wfStatus === 'Validation humaine requise' ? '✓ Valider & envoyer vers Rendez-vous' : '↻ Relancer analyse IA & recherche' ?>
         </button>
       </form>
     <?php else: ?>
-      <a class="vx-btn-sm vx-btn-outline" href="<?= BASE_URL ?>/index.php?url=admin&entity=intervenant">Gérer les équipes & chauffeurs</a>
+      <a class="vx-btn-sm vx-btn-outline" href="<?= BASE_URL ?>/views/BackOffice/assistance.php?entity=intervenant">Gérer les équipes & chauffeurs</a>
     <?php endif; ?>
   </div>
 
@@ -149,7 +149,7 @@ if (!is_array($matchedPros)) $matchedPros = [];
     <div style="margin-top:16px;padding:16px;border-radius:14px;background:#F5F1E9;border:1px solid rgba(23,59,63,0.12);">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
         <h4 style="margin:0;color:#173B3F;font-size:15px;">🚑 Intervenants disponibles — Accepter & Envoyer les coordonnées au patient</h4>
-        <a class="vx-btn-sm vx-btn-outline" href="<?= BASE_URL ?>/index.php?url=admin&entity=calendrier">📅 Ouvrir le Calendrier</a>
+        <a class="vx-btn-sm vx-btn-outline" href="<?= BASE_URL ?>/views/BackOffice/assistance.php?entity=calendrier">📅 Ouvrir le Calendrier</a>
       </div>
 
       <?php if (!empty($availableIntervenants)):
@@ -167,7 +167,7 @@ if (!is_array($matchedPros)) $matchedPros = [];
             $defaultSelectedId = (int)$availableIntervenants[0]['idintervenant'];
         }
       ?>
-        <form method="post" action="<?= BASE_URL ?>/index.php?url=admin&action=assignIntervenant&id=<?= (int)$demande['iddemande'] ?>">
+        <form method="post" action="<?= BASE_URL ?>/views/BackOffice/assistance.php?entity=demande&action=assignIntervenant&id=<?= (int)$demande['iddemande'] ?>">
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-bottom:14px;">
             <?php foreach ($availableIntervenants as $iv):
               $ivId = (int)$iv['idintervenant'];
@@ -201,7 +201,7 @@ if (!is_array($matchedPros)) $matchedPros = [];
           </div>
         </form>
       <?php else: ?>
-        <p class="vx-muted" style="margin:0;">Aucun intervenant disponible dans cette catégorie. <a href="<?= BASE_URL ?>/index.php?url=admin&entity=intervenant" style="color:#C58B65;font-weight:700;">Ajouter un intervenant</a></p>
+        <p class="vx-muted" style="margin:0;">Aucun intervenant disponible dans cette catégorie. <a href="<?= BASE_URL ?>/views/BackOffice/assistance.php?entity=intervenant" style="color:#C58B65;font-weight:700;">Ajouter un intervenant</a></p>
       <?php endif; ?>
     </div>
   <?php endif; ?>
@@ -225,7 +225,7 @@ if (!is_array($matchedPros)) $matchedPros = [];
   <?php endif; ?>
 </div>
 
-<script src="<?= BASE_URL ?>/Views/assets/js/tunisia-map.js?v=<?= @filemtime(__DIR__ . '/../../assets/js/tunisia-map.js') ?: 1 ?>"></script>
+<script src="<?= BASE_URL ?>/module_assistance/Views/assets/js/tunisia-map.js?v=<?= @filemtime(__DIR__ . '/../../assets/js/tunisia-map.js') ?: 1 ?>"></script>
 <script>
 if (window.medlinkGeo) {
   window.medlinkGeo.initReadOnlyMap({

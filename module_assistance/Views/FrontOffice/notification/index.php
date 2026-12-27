@@ -16,7 +16,7 @@ foreach ($notifications as $nItem) {
     <p><?= htmlspecialchars(__('fo_notif_sub')) ?></p>
   </div>
   <?php if ($unreadCount > 0): ?>
-    <form method="post" action="<?= BASE_URL ?>/index.php?entity=notification&action=readAll">
+    <form method="post" action="<?= BASE_URL ?>/views/FrontOffice/assistance.php?entity=notification&action=readAll">
       <button class="module-btn module-btn-coral" type="submit"><?= htmlspecialchars(__('btn_mark_all_read')) ?> (<?= $unreadCount ?>)</button>
     </form>
   <?php endif; ?>
@@ -56,7 +56,7 @@ foreach ($notifications as $nItem) {
 <?php if (!$notifications): ?>
   <div class="module-card fo-empty-card">
     <p><?= htmlspecialchars(__('empty_notifs')) ?></p>
-    <a class="module-btn module-btn-coral" href="<?= BASE_URL ?>/index.php?entity=demande"><?= htmlspecialchars(__('btn_view_demandes')) ?></a>
+    <a class="module-btn module-btn-coral" href="<?= BASE_URL ?>/views/FrontOffice/assistance.php?entity=demande"><?= htmlspecialchars(__('btn_view_demandes')) ?></a>
   </div>
 <?php else: ?>
   <div class="fo-toolbar">
@@ -111,11 +111,11 @@ foreach ($notifications as $nItem) {
         </div>
 
         <div class="fo-notif-footer">
-          <a class="small" href="<?= BASE_URL ?>/index.php?entity=demande&action=show&id=<?= (int)$n['iddemande'] ?><?= $isAdminMsg ? '#chat-demande' : '' ?>">
+          <a class="small" href="<?= BASE_URL ?>/views/FrontOffice/assistance.php?entity=demande&action=show&id=<?= (int)$n['iddemande'] ?><?= $isAdminMsg ? '#chat-demande' : '' ?>">
             <?= htmlspecialchars(__('btn_view_demande')) ?> #<?= (int)$n['iddemande'] ?>
           </a>
           <?php if ($isUnread): ?>
-            <form method="post" action="<?= BASE_URL ?>/index.php?entity=notification&action=read&id=<?= (int)$n['idnotification'] ?>">
+            <form method="post" action="<?= BASE_URL ?>/views/FrontOffice/assistance.php?entity=notification&action=read&id=<?= (int)$n['idnotification'] ?>">
               <button class="small fo-mark-read-btn" type="submit"><?= htmlspecialchars(__('btn_mark_read')) ?></button>
             </form>
           <?php endif; ?>

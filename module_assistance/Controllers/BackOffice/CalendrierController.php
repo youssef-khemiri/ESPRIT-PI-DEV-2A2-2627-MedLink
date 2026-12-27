@@ -63,7 +63,7 @@ class BackCalendrierController {
         if (preg_match('/^(\d{4})-(\d{1,2})$/', $ym, $m)) {
             $q = '&y=' . (int)$m[1] . '&m=' . (int)$m[2];
         }
-        header('Location: ' . BASE_URL . '/index.php?url=admin&entity=calendrier' . $q);
+        header('Location: ' . BASE_URL . '/views/BackOffice/assistance.php?entity=calendrier' . $q);
         exit;
     }
 
@@ -71,7 +71,7 @@ class BackCalendrierController {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $this->m->updateStatus((int)$id, (string)($_POST['statut'] ?? 'Planifié'));
         }
-        header('Location: ' . BASE_URL . '/index.php?url=admin&entity=calendrier');
+        header('Location: ' . BASE_URL . '/views/BackOffice/assistance.php?entity=calendrier');
         exit;
     }
 
@@ -79,7 +79,7 @@ class BackCalendrierController {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $this->m->delete((int)$id);
         }
-        header('Location: ' . BASE_URL . '/index.php?url=admin&entity=calendrier');
+        header('Location: ' . BASE_URL . '/views/BackOffice/assistance.php?entity=calendrier');
         exit;
     }
 }

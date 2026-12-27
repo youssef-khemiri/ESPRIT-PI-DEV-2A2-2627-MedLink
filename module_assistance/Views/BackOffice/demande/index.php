@@ -66,7 +66,82 @@ foreach ($monthlyKeys as $mv) {
 }
 
 $avatarPalette = ['#173B3F', '#C58B65', '#16805E', '#526163', '#9A6A14'];
+$boBaseUrl = BASE_URL . '/views/BackOffice/assistance.php';
+$foBaseUrl = BASE_URL . '/views/FrontOffice/assistance.php';
 ?>
+
+<!-- Raccourcis rapides (Photos 1 & 2) -->
+<section class="bo-quick-links" aria-label="<?= htmlspecialchars(__('bo_quick_links')) ?>">
+  <div class="bo-quick-head">
+    <i class="fas fa-bolt" aria-hidden="true"></i>
+    <span><?= htmlspecialchars(__('bo_quick_links')) ?></span>
+  </div>
+  <div class="bo-quick-row">
+    <a class="bo-quick-item" href="<?= $boBaseUrl ?>?entity=demande">
+      <i class="fas fa-clipboard-list" aria-hidden="true"></i>
+      <span><?= htmlspecialchars(__('admin_demandes')) ?></span>
+    </a>
+    <a class="bo-quick-item" href="<?= $boBaseUrl ?>?entity=demande&action=create">
+      <i class="fas fa-plus-circle" aria-hidden="true"></i>
+      <span><?= htmlspecialchars(__('bo_new_demande')) ?></span>
+    </a>
+    <a class="bo-quick-item" href="<?= $boBaseUrl ?>?entity=patient">
+      <i class="fas fa-users" aria-hidden="true"></i>
+      <span><?= htmlspecialchars(__('admin_patients')) ?></span>
+    </a>
+    <a class="bo-quick-item" href="<?= $boBaseUrl ?>?entity=intervenant">
+      <i class="fas fa-ambulance" aria-hidden="true"></i>
+      <span><?= htmlspecialchars(__('bo_teams_drivers')) ?></span>
+    </a>
+    <a class="bo-quick-item" href="<?= $boBaseUrl ?>?entity=calendrier">
+      <i class="fas fa-calendar-alt" aria-hidden="true"></i>
+      <span><?= htmlspecialchars(__('bo_calendar_rdv')) ?></span>
+    </a>
+    <a class="bo-quick-item" href="<?= $foBaseUrl ?>">
+      <i class="fas fa-globe" aria-hidden="true"></i>
+      <span><?= htmlspecialchars(__('bo_view_site')) ?></span>
+    </a>
+  </div>
+</section>
+
+<!-- 4 KPI Tiles (Photos 1 & 2) -->
+<section class="bo-kpi-tiles" aria-label="Indicateurs clés">
+  <div class="bo-tile ink">
+    <div>
+      <div class="bo-tile-label"><?= htmlspecialchars(__('bo_demandes')) ?></div>
+      <div class="bo-tile-value"><?= $totalDemandes ?></div>
+      <div class="bo-tile-sub"><?= $statusCounts['En attente'] ?> <?= htmlspecialchars(__('st_pending')) ?></div>
+    </div>
+    <i class="fas fa-clipboard-list bo-tile-icon" aria-hidden="true"></i>
+  </div>
+
+  <div class="bo-tile teal">
+    <div>
+      <div class="bo-tile-label"><?= htmlspecialchars(__('bo_patients')) ?></div>
+      <div class="bo-tile-value"><?= $totalPatients ?></div>
+      <div class="bo-tile-sub"><?= htmlspecialchars(__('bo_pat_total')) ?></div>
+    </div>
+    <i class="fas fa-users bo-tile-icon" aria-hidden="true"></i>
+  </div>
+
+  <div class="bo-tile ink">
+    <div>
+      <div class="bo-tile-label"><?= htmlspecialchars(__('bo_urgencies')) ?></div>
+      <div class="bo-tile-value"><?= $countUrgence ?></div>
+      <div class="bo-tile-sub"><?= $countNonUrgence ?> <?= htmlspecialchars(__('bo_non_urgent')) ?></div>
+    </div>
+    <i class="fas fa-exclamation-triangle bo-tile-icon" aria-hidden="true"></i>
+  </div>
+
+  <div class="bo-tile coral">
+    <div>
+      <div class="bo-tile-label"><?= htmlspecialchars(__('bo_treated')) ?></div>
+      <div class="bo-tile-value"><?= $statusCounts['Traitée'] ?></div>
+      <div class="bo-tile-sub"><?= $treatedPct ?>% <?= htmlspecialchars(__('bo_global')) ?></div>
+    </div>
+    <i class="fas fa-check-circle bo-tile-icon" aria-hidden="true"></i>
+  </div>
+</section>
 
 <div class="vx-grid-top">
   <!-- Carte Bienvenue / Résumé (style Vuexy medal card) -->
@@ -214,7 +289,7 @@ $avatarPalette = ['#173B3F', '#C58B65', '#16805E', '#526163', '#9A6A14'];
       <svg class="vx-wave-svg" viewBox="0 0 150 48" fill="none" aria-hidden="true">
         <path d="M4 34 C22 14, 34 38, 52 24 C70 10, 84 34, 102 18 C118 6, 134 28, 146 14" stroke="#C58B65" stroke-width="2.3" stroke-linecap="round"/>
       </svg>
-      <a class="vx-btn-primary" href="<?= BASE_URL ?>/index.php?entity=demande&action=create"><?= htmlspecialchars(__('bo_new_demande')) ?></a>
+      <a class="vx-btn-primary" href="<?= BASE_URL ?>/views/BackOffice/assistance.php?entity=demande&action=create"><?= htmlspecialchars(__('bo_new_demande')) ?></a>
     </div>
   </div>
 </div>
@@ -266,11 +341,11 @@ $avatarPalette = ['#173B3F', '#C58B65', '#16805E', '#526163', '#9A6A14'];
 
     <div style="padding-top:14px;border-top:1px solid rgba(23, 59, 63, 0.11);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-        <a class="vx-btn-sm vx-btn-outline" href="<?= BASE_URL ?>/index.php?url=admin&action=exportPdf" target="_blank"><?= htmlspecialchars(__('export_pdf')) ?></a>
-        <a class="vx-btn-sm" href="<?= BASE_URL ?>/index.php?url=admin&action=exportExcel"><?= htmlspecialchars(__('bo_export_excel')) ?></a>
+        <a class="vx-btn-sm vx-btn-outline" href="<?= BASE_URL ?>/views/BackOffice/assistance.php?entity=demande&action=exportPdf" target="_blank"><?= htmlspecialchars(__('export_pdf')) ?></a>
+        <a class="vx-btn-sm" href="<?= BASE_URL ?>/views/BackOffice/assistance.php?entity=demande&action=exportExcel"><?= htmlspecialchars(__('bo_export_excel')) ?></a>
       </div>
-      <form method="get" action="<?= BASE_URL ?>/index.php" target="_blank" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <input type="hidden" name="url" value="admin">
+      <form method="get" action="<?= BASE_URL ?>/views/BackOffice/assistance.php" target="_blank" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <input type="hidden" name="entity" value="demande">
         <input type="hidden" name="action" value="monthlyReport">
         <input type="month" name="month" value="<?= date('Y-m') ?>" class="geo-select" style="padding:5px 10px;" aria-label="Mois">
         <button type="submit" class="vx-btn-sm" style="background:#C58B65;color:#fff;border:none;"><?= htmlspecialchars(__('bo_monthly_report_btn')) ?></button>
@@ -476,9 +551,9 @@ $avatarPalette = ['#173B3F', '#C58B65', '#16805E', '#526163', '#9A6A14'];
 
     <div class="bo-cards-tools">
       <input type="search" id="bo-cards-search" class="bo-inline-search" placeholder="🔍 Rechercher par patient, type...">
-      <a class="vx-btn-sm vx-btn-outline" href="<?= BASE_URL ?>/index.php?url=admin&action=exportPdf" target="_blank"><?= htmlspecialchars(__('export_pdf')) ?></a>
-      <a class="vx-btn-sm vx-btn-outline" href="<?= BASE_URL ?>/index.php?url=admin&action=exportExcel"><?= htmlspecialchars(__('bo_excel_short')) ?></a>
-      <a class="vx-btn-sm vx-btn-outline" href="<?= BASE_URL ?>/index.php?url=admin&action=downloadReport"><?= htmlspecialchars(__('bo_csv_report')) ?></a>
+      <a class="vx-btn-sm vx-btn-outline" href="<?= BASE_URL ?>/views/BackOffice/assistance.php?entity=demande&action=exportPdf" target="_blank"><?= htmlspecialchars(__('export_pdf')) ?></a>
+      <a class="vx-btn-sm vx-btn-outline" href="<?= BASE_URL ?>/views/BackOffice/assistance.php?entity=demande&action=exportExcel"><?= htmlspecialchars(__('bo_excel_short')) ?></a>
+      <a class="vx-btn-sm vx-btn-outline" href="<?= BASE_URL ?>/views/BackOffice/assistance.php?entity=demande&action=downloadReport"><?= htmlspecialchars(__('bo_csv_report')) ?></a>
     </div>
   </div>
 
@@ -510,7 +585,7 @@ $avatarPalette = ['#173B3F', '#C58B65', '#16805E', '#526163', '#9A6A14'];
       $typeIcon = $typesConfig[$d['type_assistance']]['icon'] ?? '📋';
       $uMsg = $unreadMsgMap[(int)$d['iddemande']] ?? 0;
     ?>
-      <article class="bo-dem-card" data-status="<?= htmlspecialchars($d['statut']) ?>" data-id="<?= (int)$d['iddemande'] ?>" data-href="<?= BASE_URL ?>/index.php?url=admin&action=show&id=<?= (int)$d['iddemande'] ?>">
+      <article class="bo-dem-card" data-status="<?= htmlspecialchars($d['statut']) ?>" data-id="<?= (int)$d['iddemande'] ?>" data-href="<?= BASE_URL ?>/views/BackOffice/assistance.php?entity=demande&action=show&id=<?= (int)$d['iddemande'] ?>">
         <div class="bo-dem-top">
           <div class="bo-dem-user">
             <div class="bo-dem-avatar" style="background-color: <?= $bg ?>;"><?= htmlspecialchars($initials) ?></div>
@@ -556,7 +631,7 @@ $avatarPalette = ['#173B3F', '#C58B65', '#16805E', '#526163', '#9A6A14'];
         <?php endif; ?>
 
         <div class="bo-dem-foot">
-          <form class="vx-status-form" method="post" action="<?= BASE_URL ?>/index.php?url=admin&action=editStatus&id=<?= $d['iddemande'] ?>">
+          <form class="vx-status-form" method="post" action="<?= BASE_URL ?>/views/BackOffice/assistance.php?entity=demande&action=editStatus&id=<?= $d['iddemande'] ?>">
             <select name="statut" class="vx-select">
               <?php foreach (['En attente', 'En cours', 'Traitée', 'Refusée'] as $s): ?>
                 <option value="<?= htmlspecialchars($s) ?>" <?= $d['statut'] === $s ? 'selected' : '' ?>><?= htmlspecialchars(__v($s)) ?></option>
@@ -566,11 +641,11 @@ $avatarPalette = ['#173B3F', '#C58B65', '#16805E', '#526163', '#9A6A14'];
           </form>
 
           <div class="actions">
-            <a class="vx-btn-sm" style="background:#173B3F;color:#FFFFFF;" href="<?= BASE_URL ?>/index.php?url=admin&action=show&id=<?= $d['iddemande'] ?>">Détails</a>
-            <a class="vx-btn-sm vx-btn-outline" href="<?= BASE_URL ?>/index.php?url=admin&action=messages&id=<?= $d['iddemande'] ?>">
+            <a class="vx-btn-sm" style="background:#173B3F;color:#FFFFFF;" href="<?= BASE_URL ?>/views/BackOffice/assistance.php?entity=demande&action=show&id=<?= $d['iddemande'] ?>">Détails</a>
+            <a class="vx-btn-sm vx-btn-outline" href="<?= BASE_URL ?>/views/BackOffice/assistance.php?entity=demande&action=messages&id=<?= $d['iddemande'] ?>">
               💬 <?= htmlspecialchars(__('bo_messages')) ?><?= $uMsg > 0 ? ' (' . $uMsg . ')' : '' ?>
             </a>
-            <form method="post" action="<?= BASE_URL ?>/index.php?url=admin&action=delete&id=<?= $d['iddemande'] ?>" onsubmit="return confirm(<?= json_encode(__('confirm_del_demande')) ?>)">
+            <form method="post" action="<?= BASE_URL ?>/views/BackOffice/assistance.php?entity=demande&action=delete&id=<?= $d['iddemande'] ?>" onsubmit="return confirm(<?= json_encode(__('confirm_del_demande')) ?>)">
               <button class="vx-btn-sm vx-btn-danger" type="submit"><?= htmlspecialchars(__('btn_delete')) ?></button>
             </form>
           </div>
@@ -582,6 +657,36 @@ $avatarPalette = ['#173B3F', '#C58B65', '#16805E', '#526163', '#9A6A14'];
     <?php endif; ?>
   </div>
 </div>
+
+<?php
+$boDemandesGeo = [];
+foreach ($demandes as $d) {
+    $boDemandesGeo[] = [
+        'name' => 'MED-' . str_pad((string)$d['iddemande'], 5, '0', STR_PAD_LEFT) . ' · ' . trim(($d['prenom'] ?? '') . ' ' . ($d['nom'] ?? '')),
+        'adresse' => (string)($d['localisation'] ?? ''),
+        'tel' => (string)($d['type_assistance'] ?? ''),
+        'lat' => $d['lat'] ?? null,
+        'lon' => $d['lon'] ?? null,
+        'url' => $boBaseUrl . '?entity=demande&action=show&id=' . (int)$d['iddemande'],
+    ];
+}
+?>
+<div class="geo-panel">
+  <div class="geo-panel-head">
+    <h3>🗺️ <?= htmlspecialchars(__('geo_all_tunisia_demandes')) ?></h3>
+    <span class="geo-panel-sub"><?= htmlspecialchars(__('geo_tunisia_sub')) ?></span>
+  </div>
+  <div id="bo-demandes-map" class="geo-map-box"></div>
+</div>
+<script src="<?= BASE_URL ?>/module_assistance/Views/assets/js/tunisia-map.js?v=<?= @filemtime(__DIR__ . '/../../assets/js/tunisia-map.js') ?: 1 ?>"></script>
+<script>
+if (window.medlinkGeo) {
+  window.medlinkGeo.initPatientsMap({
+    mapId: 'bo-demandes-map',
+    patients: <?= json_encode($boDemandesGeo, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>
+  });
+}
+</script>
 
 <script>
 (function() {

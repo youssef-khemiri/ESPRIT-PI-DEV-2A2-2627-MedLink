@@ -18,7 +18,7 @@ $avatarPalette = ['#173B3F', '#C58B65', '#16805E', '#526163', '#9A6A14'];
       <h3><?= htmlspecialchars(__('bo_pat_title')) ?></h3>
       <p><?= htmlspecialchars(__('bo_pat_sub')) ?></p>
       <div class="vx-welcome-value"><?= $totalPatients ?> <span><?= htmlspecialchars(__('bo_pat_unit')) ?></span></div>
-      <a class="vx-btn-primary" href="<?= BASE_URL ?>/index.php?entity=patient&action=create">＋ <?= htmlspecialchars(__('card_patient_btn')) ?></a>
+      <a class="vx-btn-primary" href="<?= BASE_URL ?>/views/BackOffice/assistance.php?entity=patient&action=create">＋ <?= htmlspecialchars(__('card_patient_btn')) ?></a>
     </div>
     <div class="vx-medal-art" aria-hidden="true">
       <svg width="78" height="78" viewBox="0 0 80 80" fill="none">
@@ -66,7 +66,7 @@ $avatarPalette = ['#173B3F', '#C58B65', '#16805E', '#526163', '#9A6A14'];
       <h3><?= htmlspecialchars(__('bo_pat_list')) ?></h3>
       <span class="vx-muted"><?= htmlspecialchars(__('bo_pat_del_warn')) ?></span>
     </div>
-    <a class="vx-btn-primary" href="<?= BASE_URL ?>/index.php?url=admin"><?= htmlspecialchars(__('bo_see_demandes')) ?></a>
+    <a class="vx-btn-primary" href="<?= BASE_URL ?>/views/BackOffice/assistance.php?entity=demande"><?= htmlspecialchars(__('bo_see_demandes')) ?></a>
   </div>
 
   <div class="vx-table-wrap">
@@ -104,8 +104,8 @@ $avatarPalette = ['#173B3F', '#C58B65', '#16805E', '#526163', '#9A6A14'];
           <td><?= htmlspecialchars($p['adresse']) ?></td>
           <td>
             <div class="actions">
-              <a class="vx-btn-sm vx-btn-outline" href="<?= BASE_URL ?>/index.php?entity=patient&action=update&id=<?= $p['idpatient'] ?>"><?= htmlspecialchars(__('btn_edit')) ?></a>
-              <form method="post" action="<?= BASE_URL ?>/index.php?url=admin&entity=patient&action=delete&id=<?= $p['idpatient'] ?>" onsubmit="return confirm(<?= json_encode(__('confirm_del_patient')) ?>)">
+              <a class="vx-btn-sm vx-btn-outline" href="<?= BASE_URL ?>/views/BackOffice/assistance.php?entity=patient&action=update&id=<?= $p['idpatient'] ?>"><?= htmlspecialchars(__('btn_edit')) ?></a>
+              <form method="post" action="<?= BASE_URL ?>/views/BackOffice/assistance.php?entity=patient&action=delete&id=<?= $p['idpatient'] ?>" onsubmit="return confirm(<?= json_encode(__('confirm_del_patient')) ?>)">
                 <button class="vx-btn-sm vx-btn-danger" type="submit"><?= htmlspecialchars(__('btn_delete')) ?></button>
               </form>
             </div>
@@ -119,6 +119,37 @@ $avatarPalette = ['#173B3F', '#C58B65', '#16805E', '#526163', '#9A6A14'];
     </table>
   </div>
 </div>
+
+<?php
+$boPatientsGeo = [];
+$boPatBase = BASE_URL . '/views/BackOffice/assistance.php';
+foreach ($patients as $p) {
+    $boPatientsGeo[] = [
+        'name' => trim(($p['prenom'] ?? '') . ' ' . ($p['nom'] ?? '')),
+        'adresse' => (string)($p['adresse'] ?? ''),
+        'tel' => (string)($p['telephone'] ?? ''),
+        'lat' => $p['lat'] ?? null,
+        'lon' => $p['lon'] ?? null,
+        'url' => $boPatBase . '?entity=patient&action=update&id=' . (int)$p['idpatient'],
+    ];
+}
+?>
+<div class="geo-panel">
+  <div class="geo-panel-head">
+    <h3>🗺️ <?= htmlspecialchars(__('geo_all_tunisia_patients')) ?></h3>
+    <span class="geo-panel-sub"><?= htmlspecialchars(__('geo_tunisia_sub')) ?></span>
+  </div>
+  <div id="bo-patients-map" class="geo-map-box"></div>
+</div>
+<script src="<?= BASE_URL ?>/module_assistance/Views/assets/js/tunisia-map.js?v=<?= @filemtime(__DIR__ . '/../../assets/js/tunisia-map.js') ?: 1 ?>"></script>
+<script>
+if (window.medlinkGeo) {
+  window.medlinkGeo.initPatientsMap({
+    mapId: 'bo-patients-map',
+    patients: <?= json_encode($boPatientsGeo, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>
+  });
+}
+</script>
 
 <script>
 (function() {

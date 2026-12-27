@@ -23,9 +23,9 @@ foreach ($events as $ev) {
       <span class="vx-muted"><?= htmlspecialchars($monthsFr[$month] . ' ' . $year) ?> · <?= count($events) ?> rendez-vous ce mois-ci</span>
     </div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-      <a class="vx-btn-sm vx-btn-outline" href="<?= BASE_URL ?>/index.php?url=admin&entity=calendrier&y=<?= date('Y', $prevTs) ?>&m=<?= date('n', $prevTs) ?>">← <?= htmlspecialchars($monthsFr[(int)date('n', $prevTs)]) ?></a>
-      <a class="vx-btn-sm" href="<?= BASE_URL ?>/index.php?url=admin&entity=calendrier&y=<?= date('Y') ?>&m=<?= date('n') ?>">Aujourd'hui</a>
-      <a class="vx-btn-sm vx-btn-outline" href="<?= BASE_URL ?>/index.php?url=admin&entity=calendrier&y=<?= date('Y', $nextTs) ?>&m=<?= date('n', $nextTs) ?>"><?= htmlspecialchars($monthsFr[(int)date('n', $nextTs)]) ?> →</a>
+      <a class="vx-btn-sm vx-btn-outline" href="<?= BASE_URL ?>/views/BackOffice/assistance.php?entity=calendrier&y=<?= date('Y', $prevTs) ?>&m=<?= date('n', $prevTs) ?>">← <?= htmlspecialchars($monthsFr[(int)date('n', $prevTs)]) ?></a>
+      <a class="vx-btn-sm" href="<?= BASE_URL ?>/views/BackOffice/assistance.php?entity=calendrier&y=<?= date('Y') ?>&m=<?= date('n') ?>">Aujourd'hui</a>
+      <a class="vx-btn-sm vx-btn-outline" href="<?= BASE_URL ?>/views/BackOffice/assistance.php?entity=calendrier&y=<?= date('Y', $nextTs) ?>&m=<?= date('n', $nextTs) ?>"><?= htmlspecialchars($monthsFr[(int)date('n', $nextTs)]) ?> →</a>
     </div>
   </div>
 
@@ -71,7 +71,7 @@ foreach ($events as $ev) {
   <div class="vx-card-head">
     <h3 style="margin:0;">＋ Planifier un rendez-vous / une intervention</h3>
   </div>
-  <form method="post" action="<?= BASE_URL ?>/index.php?url=admin&entity=calendrier&action=create" style="margin-top:14px;padding:16px;border-radius:14px;background:#F5F1E9;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;align-items:end;">
+  <form method="post" action="<?= BASE_URL ?>/views/BackOffice/assistance.php?entity=calendrier&action=create" style="margin-top:14px;padding:16px;border-radius:14px;background:#F5F1E9;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;align-items:end;">
     <input type="hidden" name="redirect_ym" value="<?= $year . '-' . $month ?>">
     <div>
       <label style="display:block;font-size:12px;font-weight:700;color:#173B3F;margin-bottom:4px;">Titre du rendez-vous *</label>
@@ -275,7 +275,7 @@ $evPalette = ['#173B3F', '#C58B65', '#16805E', '#526163', '#9A6A14'];
         </div>
 
         <div class="bo-ev-foot">
-          <form method="post" action="<?= BASE_URL ?>/index.php?url=admin&entity=calendrier&action=editStatus&id=<?= (int)$ev['idcal'] ?>" style="display:flex;gap:6px;align-items:center;">
+          <form method="post" action="<?= BASE_URL ?>/views/BackOffice/assistance.php?entity=calendrier&action=editStatus&id=<?= (int)$ev['idcal'] ?>" style="display:flex;gap:6px;align-items:center;">
             <select name="statut" class="vx-select">
               <?php foreach (['Planifié', 'Confirmé', 'Terminé', 'Annulé'] as $stOpt): ?>
                 <option value="<?= $stOpt ?>" <?= $stEv === $stOpt ? 'selected' : '' ?>><?= $stOpt ?></option>
@@ -284,7 +284,7 @@ $evPalette = ['#173B3F', '#C58B65', '#16805E', '#526163', '#9A6A14'];
             <button type="submit" class="vx-btn-sm vx-btn-outline">OK</button>
           </form>
 
-          <form method="post" action="<?= BASE_URL ?>/index.php?url=admin&entity=calendrier&action=delete&id=<?= (int)$ev['idcal'] ?>" onsubmit="return confirm('Supprimer ce rendez-vous du calendrier ?')">
+          <form method="post" action="<?= BASE_URL ?>/views/BackOffice/assistance.php?entity=calendrier&action=delete&id=<?= (int)$ev['idcal'] ?>" onsubmit="return confirm('Supprimer ce rendez-vous du calendrier ?')">
             <button type="submit" class="vx-btn-sm vx-btn-danger">Supprimer</button>
           </form>
         </div>

@@ -42,14 +42,22 @@ $currentScript = basename($_SERVER['SCRIPT_NAME'] ?? 'index.php');
       <span class="bo-nav-link-main"><i class="fas fa-tachometer-alt nav-ico"></i><span>Dashboard</span></span>
       <i class="fas fa-chevron-right" style="font-size:10px;"></i>
     </a>
+
+    <a class="bo-nav-link <?= $currentScript === 'assistance.php' ? 'active' : '' ?>" href="<?= BASE_URL ?>/views/BackOffice/assistance.php?entity=demande">
+      <span class="bo-nav-link-main"><i class="fas fa-hand-holding-medical nav-ico"></i><span>Back Office Demande d'assistance</span></span>
+      <i class="fas fa-chevron-right" style="font-size:10px;"></i>
+    </a>
+
     <a class="bo-nav-link <?= $currentScript === 'user-form.php' ? 'active' : '' ?>" href="<?= UserController::backFormUrl() ?>">
       <span class="bo-nav-link-main"><i class="fas fa-user-plus nav-ico"></i><span>Ajouter un compte</span></span>
       <i class="fas fa-chevron-right" style="font-size:10px;"></i>
     </a>
+
     <a class="bo-nav-link" href="<?= UserController::profileUrl() ?>">
       <span class="bo-nav-link-main"><i class="fas fa-id-badge nav-ico"></i><span>Mon profil</span></span>
       <i class="fas fa-chevron-right" style="font-size:10px;"></i>
     </a>
+
     <a class="bo-nav-link" href="<?= UserController::frontUrl() ?>">
       <span class="bo-nav-link-main"><i class="fas fa-globe nav-ico"></i><span>Voir le site</span></span>
       <i class="fas fa-chevron-right" style="font-size:10px;"></i>

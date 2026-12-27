@@ -32,7 +32,7 @@ class BackIntervenantController {
                 $this->m->addBusySlot($idIv, $date, $hStart, $hEnd, $motif);
             }
         }
-        header('Location: ' . BASE_URL . '/index.php?url=admin&entity=intervenant');
+        header('Location: ' . BASE_URL . '/views/BackOffice/assistance.php?entity=intervenant');
         exit;
     }
 
@@ -40,7 +40,7 @@ class BackIntervenantController {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $this->m->removeBusySlot((int)$id);
         }
-        header('Location: ' . BASE_URL . '/index.php?url=admin&entity=intervenant');
+        header('Location: ' . BASE_URL . '/views/BackOffice/assistance.php?entity=intervenant');
         exit;
     }
 
@@ -58,7 +58,7 @@ class BackIntervenantController {
                 ]);
             }
         }
-        header('Location: ' . BASE_URL . '/index.php?url=admin&entity=intervenant');
+        header('Location: ' . BASE_URL . '/views/BackOffice/assistance.php?entity=intervenant');
         exit;
     }
 
@@ -66,7 +66,7 @@ class BackIntervenantController {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $this->m->toggleDisponible((int)$id);
         }
-        header('Location: ' . BASE_URL . '/index.php?url=admin&entity=intervenant');
+        header('Location: ' . BASE_URL . '/views/BackOffice/assistance.php?entity=intervenant');
         exit;
     }
 
@@ -74,7 +74,7 @@ class BackIntervenantController {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $this->m->delete((int)$id);
         }
-        header('Location: ' . BASE_URL . '/index.php?url=admin&entity=intervenant');
+        header('Location: ' . BASE_URL . '/views/BackOffice/assistance.php?entity=intervenant');
         exit;
     }
 }

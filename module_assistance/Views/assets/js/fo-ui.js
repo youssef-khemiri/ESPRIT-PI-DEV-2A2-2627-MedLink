@@ -1,4 +1,30 @@
 (function () {
+  // Navbar principale MEDLINK (Photo 5) : menu mobile & dropdown Pages
+  const mlMobileToggle = document.getElementById('mlMobileToggle');
+  const mlNavCollapse = document.getElementById('mlNavCollapse');
+  if (mlMobileToggle && mlNavCollapse) {
+    mlMobileToggle.addEventListener('click', function () {
+      const open = mlNavCollapse.classList.toggle('open');
+      mlMobileToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+
+  const mlDropdownWrap = document.getElementById('mlModulesDropdown');
+  const mlDropdownToggle = document.getElementById('mlModulesToggle');
+  if (mlDropdownWrap && mlDropdownToggle) {
+    mlDropdownToggle.addEventListener('click', function (e) {
+      e.stopPropagation();
+      const isOpen = mlDropdownWrap.classList.toggle('open');
+      mlDropdownToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+    document.addEventListener('click', function (e) {
+      if (!mlDropdownWrap.contains(e.target)) {
+        mlDropdownWrap.classList.remove('open');
+        mlDropdownToggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
   // Menu mobile (sans sidebar)
   const topNav = document.getElementById('foTopNav');
   const burgerBtns = document.querySelectorAll('[data-topnav-toggle]');
