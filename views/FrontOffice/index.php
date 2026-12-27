@@ -21,8 +21,8 @@ $modules = [
         'title' => 'Marketplace',
         'icon'  => 'fas fa-shopping-bag',
         'desc'  => 'Produits de santé, compléments alimentaires et équipements médicaux sélectionnés par nos experts.',
-        'href'  => 'marketplace.php',
-        'soon'  => true,
+        'href'  => '../../module_marketplace/index.php',
+	'soon'  => false,
     ],
     [
         'title' => 'Dons',
