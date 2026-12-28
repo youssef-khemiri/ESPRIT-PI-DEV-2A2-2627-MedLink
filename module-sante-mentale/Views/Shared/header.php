@@ -212,8 +212,8 @@ $isActive = static fn(string ...$pages): string => in_array($currentPage, $pages
         </div>
         <div style="display:flex;align-items:center;gap:10px;">
           <a href="../views/FrontOffice/profile.php" style="display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.18);border-radius:999px;padding:4px 12px 4px 6px;color:#fff;text-decoration:none;font-size:12.5px;font-weight:600;">
-            <span style="width:24px;height:24px;border-radius:50%;background:var(--ml-terracotta);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;"><?= e(strtoupper(substr((string)($_SESSION['user_name'] ?? 'U'), 0, 1))) ?></span>
-            <span><?= e($_SESSION['user_name'] ?? 'Patient MEDLINK') ?></span>
+            <span style="width:24px;height:24px;border-radius:50%;background:var(--ml-terracotta);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;"><?= e(mb_strtoupper(mb_substr(Security::currentPatientName(), 0, 1))) ?></span>
+            <span><?= e(Security::currentPatientName()) ?></span>
           </a>
           <form method="post" action="index.php?space=front&page=front.logout" style="margin:0;">
             <?= Security::csrfField() ?>

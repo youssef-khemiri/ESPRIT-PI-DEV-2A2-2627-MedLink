@@ -137,7 +137,12 @@ try {
         exit('Page introuvable dans cet espace.');
     }
 
-    if (APP_SCOPE === 'admin' && $page !== 'admin.login') {
+    // La connexion administrateur est celle de MEDLINK : requireAdmin() y renvoie les visiteurs.
+    if (APP_SCOPE === 'admin' && $page === 'admin.login' && Security::isAdmin()) {
+        header('Location: index.php?space=back&page=admin.dashboard');
+        exit;
+    }
+    if (APP_SCOPE === 'admin') {
         Security::requireAdmin();
     }
 

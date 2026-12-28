@@ -88,6 +88,26 @@ final class Security
     }
 
     /**
+     * Nom du compte MEDLINK connecté (la connexion de MEDLINK ne le met pas en session).
+     */
+    public static function currentPatientName(): string
+    {
+        $userId = self::currentPatientId();
+        if ($userId !== null) {
+            try {
+                $stmt = Config::getConnexion()->prepare("SELECT CONCAT(first_name, ' ', last_name) FROM gestion_utilisateurs.users WHERE id = :id");
+                $stmt->execute(['id' => $userId]);
+                $name = trim((string) $stmt->fetchColumn());
+                if ($name !== '') {
+                    return $name;
+                }
+            } catch (Throwable $ignored) {
+            }
+        }
+        return (string) ($_SESSION['user_name'] ?? 'Patient MEDLINK');
+    }
+
+    /**
      * Vérifie si l'utilisateur connecté est administrateur MEDLINK.
      */
     public static function isAdmin(): bool
@@ -130,9 +150,9 @@ final class Security
         }
 
         if (self::currentPatientId() === null) {
-            header('Location: ' . BASE_URL . '/views/FrontOffice/login.php');
+            header('Location: ../views/FrontOffice/login.php');
         } else {
-            header('Location: ' . BASE_URL . '/views/FrontOffice/index.php');
+            header('Location: ../views/FrontOffice/index.php');
         }
 
         exit;
