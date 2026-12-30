@@ -28,6 +28,8 @@ use Models\Recipe;
 use Models\Stats;
 
 nutrition_start_session();
+require_once __DIR__ . '/../views/shared/require_login.php';
+medlink_require_login();
 
 $db = (new Database())->connect();
 $advice = new Advice($db);
@@ -101,6 +103,7 @@ elseif ($path === "/journal/add" && $method === "POST") $journalCtl->add();
 elseif ($path === "/journal/delete" && $method === "POST") $journalCtl->remove();
 // Front Office : objectif de poids (questionnaire, besoins, analyse IA)
 elseif ($path === '/objectif' && $method === 'GET') $goal->show();
+elseif ($path === '/demandes' && $method === 'GET') $goal->requests();
 elseif ($path === '/objectif/sauvegarder' && $method === 'POST') $goal->save();
 elseif ($path === '/objectif/analyser' && $method === 'POST') $goal->analyse();
 elseif ($path === '/objectif/refaire' && $method === 'POST') $goal->redo();

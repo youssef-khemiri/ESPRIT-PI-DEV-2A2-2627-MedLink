@@ -7,6 +7,22 @@ use Throwable;
 class HealthCondition {
     public function __construct(private PDO $db) {}
 
+    /** « Normal » (aucun problème de santé) ne se combine avec aucun autre état. */
+    public const NORMAL = 'Normal';
+
+    public function normalId(): ?int {
+        $s = $this->db->prepare('SELECT id_etat_sante FROM etat_sante WHERE type_maladie = ? LIMIT 1');
+        $s->execute([self::NORMAL]);
+        $id = $s->fetchColumn();
+        return $id === false ? null : (int)$id;
+    }
+
+    /** Sélection cohérente : si « Normal » y figure, il reste seul. */
+    public function exclusive(array $ids): array {
+        $normal = $this->normalId();
+        return $normal !== null && in_array($normal, $ids, true) ? [$normal] : array_values($ids);
+    }
+
     public function all(): array {
         return $this->db->query('SELECT id_etat_sante, type_maladie FROM etat_sante ORDER BY type_maladie')->fetchAll(PDO::FETCH_ASSOC);
     }

@@ -37,6 +37,7 @@ class HealthConditionController extends Controller {
             array_map('intval', $_SESSION['front_selected_health_ids']),
             fn($id) => $id > 0 && isset($availableById[$id])
         )));
+        $ids = $this->conditions->exclusive($ids);
         $_SESSION['front_selected_health_ids'] = $ids;
 
         $allAdvice = $this->advice->all();
@@ -99,6 +100,7 @@ class HealthConditionController extends Controller {
         $id = (int)($_POST['id_etat_sante'] ?? 0);
         if ($id > 0 && $this->conditions->find($id) && !in_array($id, $_SESSION['front_selected_health_ids'], true)) {
             $_SESSION['front_selected_health_ids'][] = $id;
+            $_SESSION['front_selected_health_ids'] = $this->conditions->exclusive($_SESSION['front_selected_health_ids']);
         }
         $this->redirect('/');
     }
@@ -113,7 +115,7 @@ class HealthConditionController extends Controller {
             if ($newId !== $oldId && !in_array($newId, $selected, true)) {
                 $selected = array_map(fn($id) => $id === $oldId ? $newId : $id, $selected);
             }
-            $_SESSION['front_selected_health_ids'] = array_values(array_unique($selected));
+            $_SESSION['front_selected_health_ids'] = $this->conditions->exclusive(array_values(array_unique($selected)));
         }
         $this->redirect('/');
     }

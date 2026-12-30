@@ -29,8 +29,8 @@ $pending = count($withoutAdvice) + count($withoutPhoto);
   <!-- Bienvenue -->
   <section class="adm-card dash-pad welcome span-4" aria-labelledby="bienvenue">
     <span class="welcome-medal" aria-hidden="true">
-      <svg viewBox="0 0 82 110"><path d="M12 0h22l9 40H27z" fill="#173B3F"/><path d="M70 0H48l-9 40h16z" fill="#2F5A5F"/>
-        <circle cx="41" cy="72" r="34" fill="#C58B65"/><circle cx="41" cy="72" r="27" fill="#E7A49A" stroke="#fff" stroke-width="2.5" opacity=".95"/>
+      <svg viewBox="0 0 82 110"><path d="M12 0h22l9 40H27z" fill="#233327"/><path d="M70 0H48l-9 40h16z" fill="#3b5341"/>
+        <circle cx="41" cy="72" r="34" fill="#52857e"/><circle cx="41" cy="72" r="27" fill="#c4d0b2" stroke="#fff" stroke-width="2.5" opacity=".95"/>
         <path d="M41 56l5.2 10.6 11.7 1.7-8.5 8.2 2 11.6L41 82.6 30.6 88.1l2-11.6-8.5-8.2 11.7-1.7z" fill="#fff"/></svg>
     </span>
     <h1 class="dash-title" id="bienvenue">Bienvenue, Équipe Nutrition</h1>
@@ -66,8 +66,8 @@ $pending = count($withoutAdvice) + count($withoutPhoto);
         <span class="kpi-value"><?= array_sum($journalPerDay) ?></span>
         <?php $jp = $points($journalPerDay, 120, 50, 8); ?>
         <div class="kpi-viz"><svg viewBox="0 0 120 50" role="img" aria-label="Repas ajoutés au journal par jour">
-          <polyline points="<?= implode(' ', array_map(fn($p) => $p[0] . ',' . $p[1], $jp)) ?>" fill="none" stroke="#173B3F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          <?php foreach ($jp as $i => $p): if ($i % 2 === 1): ?><circle cx="<?= $p[0] ?>" cy="<?= $p[1] ?>" r="3" fill="#fff" stroke="#173B3F" stroke-width="2"/><?php endif; endforeach; ?>
+          <polyline points="<?= implode(' ', array_map(fn($p) => $p[0] . ',' . $p[1], $jp)) ?>" fill="none" stroke="#233327" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <?php foreach ($jp as $i => $p): if ($i % 2 === 1): ?><circle cx="<?= $p[0] ?>" cy="<?= $p[1] ?>" r="3" fill="#fff" stroke="#233327" stroke-width="2"/><?php endif; endforeach; ?>
         </svg></div>
       </section>
     </div>
@@ -113,7 +113,7 @@ $pending = count($withoutAdvice) + count($withoutPhoto);
       <span class="big"><?= (int)$totalBilans ?></span>
       <span class="lbl">Conseils : <b><?= (int)$totalAdvice ?></b></span>
       <?php $wp = $points($bilansPerDay, 200, 70, 10); ?>
-      <svg viewBox="0 0 200 70" preserveAspectRatio="none" role="img" aria-label="Bilans par jour"><path d="<?= $smooth($wp) ?>" fill="none" stroke="#C58B65" stroke-width="2.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
+      <svg viewBox="0 0 200 70" preserveAspectRatio="none" role="img" aria-label="Bilans par jour"><path d="<?= $smooth($wp) ?>" fill="none" stroke="#52857e" stroke-width="2.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
       <a class="adm-btn adm-btn-primary" href="<?= BASE_URL ?>/admin/advice/create">+ Nouveau conseil</a>
     </aside>
   </section>

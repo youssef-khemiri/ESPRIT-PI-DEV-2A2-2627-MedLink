@@ -53,32 +53,7 @@
 </script>
 <?php else: ?>
     </main>
-    <footer class="fo-footer">
-      <div class="fo-footer-grid">
-        <div>
-          <h3>MEDLINK</h3>
-          <p>Module Nutrition &amp; Diététique : des repères alimentaires adaptés à votre état de santé.</p>
-        </div>
-        <div>
-          <h3>Naviguer</h3>
-          <ul>
-            <li><a href="<?= $anchor ?>#accueil">Accueil</a></li>
-            <li><a href="<?= $anchor ?>#etat-sante">Mon état de santé</a></li>
-            <li><a href="<?= $anchor ?>#conseils">Mes conseils</a></li>
-            <li><a href="<?= BASE_URL ?>/objectif">Mon objectif poids</a></li>
-            <li><a href="<?= $anchor ?>#assistant">Assistant IA</a></li>
-          </ul>
-        </div>
-        <div>
-          <h3>À savoir</h3>
-          <ul>
-            <li><a href="<?= $anchor ?>#information">Information importante</a></li>
-            <li>En cas d'urgence : 112</li>
-          </ul>
-        </div>
-      </div>
-      <p class="fo-footer-note">Informations générales, non substitutives à un avis médical.</p>
-    </footer>
+    <?php require_once dirname(__DIR__, 3) . '/views/shared/chrome.php'; mlc_footer(); ?>
   </div>
 </div>
 <script src="<?= BASE_URL ?>/Views/assets/js/front.js?v=<?= asset_version('js/front.js') ?>"></script>

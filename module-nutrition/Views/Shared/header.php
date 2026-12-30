@@ -35,6 +35,8 @@ $extraJs = $extraJs ?? [];
 <link rel="stylesheet" href="<?= BASE_URL ?>/Views/assets/css/bo-topnav.css?v=<?= asset_version('css/bo-topnav.css') ?>">
 <link rel="stylesheet" href="<?= BASE_URL ?>/Views/assets/css/admin.css?v=<?= asset_version('css/admin.css') ?>">
 <link rel="stylesheet" href="<?= BASE_URL ?>/Views/assets/css/theme.css?v=<?= asset_version('css/theme.css') ?>">
+<?php if (defined('USERS_APP_URL') && USERS_APP_URL !== null): ?><script src="<?= USERS_APP_URL ?>/views/assets/i18n.js" defer></script><?php endif; ?>
+<?php require_once __DIR__ . '/../../../views/shared/theme.php'; medlink_theme(true); ?>
 </head>
 <body class="adm-body">
 <?php
@@ -83,17 +85,21 @@ include __DIR__ . '/_topnav.php';
 <?php foreach ($extraCss as $css): ?><link rel="stylesheet" href="<?= BASE_URL ?>/Views/assets/css/<?= e($css) ?>?v=<?= asset_version('css/' . $css) ?>">
 <?php endforeach; ?>
 <link rel="stylesheet" href="<?= BASE_URL ?>/Views/assets/css/theme.css?v=<?= asset_version('css/theme.css') ?>">
+<?php if (defined('USERS_APP_URL') && USERS_APP_URL !== null): ?><script src="<?= USERS_APP_URL ?>/views/assets/i18n.js" defer></script><?php endif; ?>
+<?php require_once __DIR__ . '/../../../views/shared/theme.php'; medlink_theme(); ?>
 </head>
 <body class="fo-body">
-<a class="fo-skip" href="#contenu">Aller au contenu</a>
 <div class="fo-shell">
 <?php
 // En-tête du module.
 $sbSub = [
+    ['icon' => 'fa-home', 'label' => 'Accueil Nutrition', 'url' => $anchor . '#accueil', 'spy' => 'accueil'],
     ['icon' => 'fa-heartbeat', 'label' => 'Mon état de santé', 'url' => $anchor . '#etat-sante', 'spy' => 'etat-sante'],
     ['icon' => 'fa-utensils', 'label' => 'Dans mon assiette', 'url' => $anchor . '#conseils', 'spy' => 'conseils', 'count' => count($selectedConditions ?? [])],
     ['icon' => 'fa-book-open', 'label' => 'Mon journal', 'url' => $anchor . '#journal', 'spy' => 'journal', 'count' => count($journal ?? [])],
+    ['icon' => 'fa-gamepad', 'label' => 'Jeu de cuisine', 'url' => $anchor . '#cuisine', 'spy' => 'cuisine'],
     ['icon' => 'fa-bullseye', 'label' => 'Mon objectif poids', 'url' => BASE_URL . '/objectif', 'active' => $frontPage === 'goal'],
+    ['icon' => 'fa-clipboard-list', 'label' => 'Mes demandes', 'url' => BASE_URL . '/demandes', 'active' => $frontPage === 'demandes'],
     ['icon' => 'fa-lightbulb', 'label' => 'Astuces', 'url' => $anchor . '#astuces', 'spy' => 'astuces'],
     ['icon' => 'fa-wand-magic-sparkles', 'label' => 'Assistant IA', 'url' => $anchor . '#assistant', 'spy' => 'assistant'],
     ['icon' => 'fa-circle-info', 'label' => 'Information importante', 'url' => $anchor . '#information', 'spy' => 'information'],

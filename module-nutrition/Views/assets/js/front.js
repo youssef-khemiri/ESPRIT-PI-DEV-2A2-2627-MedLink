@@ -225,36 +225,6 @@
     }
   }
 
-  /* ---------- Ingrédients flottants : parallaxe (défilement + souris) ---------- */
-  var floaters = Array.prototype.slice.call(document.querySelectorAll('.fo-ing[data-depth]'));
-  if (floaters.length && !reduceMotion) {
-    var mx = 0, my = 0, ticking = false;
-    var paint = function () {
-      ticking = false;
-      var vh = window.innerHeight;
-      floaters.forEach(function (el) {
-        var depth = parseFloat(el.getAttribute('data-depth')) || 0;
-        var host = el.parentElement;
-        var r = host.getBoundingClientRect();
-        if (r.bottom < -200 || r.top > vh + 200) return;
-        var offset = (r.top + r.height / 2 - vh / 2);          // distance au centre de l'écran
-        var ty = -offset * depth * 0.35 + my * depth * 28;
-        var tx = mx * depth * 34;
-        el.style.setProperty('--tx', tx.toFixed(1) + 'px');
-        el.style.setProperty('--ty', ty.toFixed(1) + 'px');
-      });
-    };
-    var queue = function () { if (!ticking) { ticking = true; requestAnimationFrame(paint); } };
-    window.addEventListener('scroll', queue, { passive: true });
-    window.addEventListener('resize', queue);
-    window.addEventListener('mousemove', function (e) {
-      mx = e.clientX / window.innerWidth - 0.5;
-      my = e.clientY / window.innerHeight - 0.5;
-      queue();
-    }, { passive: true });
-    paint();
-  }
-
   /* ---------- Question à l'assistant ---------- */
   var ask = document.querySelector('form[data-ask]');
   if (ask) {

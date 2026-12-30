@@ -190,6 +190,14 @@ $etatsChecked = is_array($form['etats'] ?? null) ? $form['etats'] : [];
 
 <div id="resultat" tabindex="-1">
   <?php if ($result) require __DIR__ . '/result.php'; ?>
+  <div class="fo-container" style="text-align:center;margin:28px auto 0;">
+    <a class="fo-btn fo-btn-primary" href="<?= e(dirname(BASE_URL) . '/module_rendezvous/index.php?space=front&controller=consultation&action=form&from=nutrition' . ($result ? '&bilan=' . (int)$result['id'] : '')) ?>">
+      <i class="fas fa-user-doctor"></i> Consultez un nutritionniste
+    </a>
+    <?php if ($nutriRdv): ?>
+      <p style="margin-top:10px;"><i class="fas fa-circle-check"></i> Rendez-vous pris avec <?= e($nutriRdv['prenom'] . ' ' . $nutriRdv['nom']) ?> le <?= e(date('d/m/Y', strtotime($nutriRdv['date_rdv']))) ?> à <?= e(substr($nutriRdv['heure_rdv'], 0, 5)) ?>.</p>
+    <?php endif; ?>
+  </div>
   <?php if (count($history) > 0): ?>
     <section class="fo-section og-history">
       <div class="fo-container">

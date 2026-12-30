@@ -42,7 +42,23 @@ class GoalController extends Controller {
         foreach ($this->conditions->all() as $c) $byId[(int)$c['id_etat_sante']] = $c;
         $chosen = is_array($_SESSION['front_selected_health_ids'] ?? null) ? $_SESSION['front_selected_health_ids'] : [];
         $ids = array_values(array_unique(array_filter(array_map('intval', $chosen), fn($id) => isset($byId[$id]))));
+        $ids = $this->conditions->exclusive($ids);
         return [$ids, array_map(fn($id) => $byId[$id]['type_maladie'], $ids), array_map(fn($id) => $byId[$id], $ids), $byId];
+    }
+
+    // GET /demandes : les demandes de consultation envoyées aux nutritionnistes.
+    public function requests(): void {
+        $this->session();
+        if (!function_exists('current_user') || !current_user()) {
+            header('Location: ' . USERS_APP_URL . '/views/FrontOffice/login.php');
+            exit;
+        }
+        $booked = (string)($_SESSION['nutrition_booked'] ?? '');
+        unset($_SESSION['nutrition_booked']);
+        $this->view('FrontOffice/goal/requests', [
+            'pageTitle' => 'Mes demandes', 'frontPage' => 'demandes', 'extraCss' => ['goal.css'],
+            'demandes' => $this->bilans->nutritionistRequests(), 'booked' => $booked,
+        ]);
     }
 
     // GET /objectif  (?bilan=ID pour rouvrir un ancien bilan, ?modifier=1 pour modifier les réponses sauvegardées)
@@ -78,6 +94,7 @@ class GoalController extends Controller {
         $form = $posted ?? ($draft['form'] ?? []);
 
         $this->view('FrontOffice/goal/index', [
+            'nutriRdv' => $this->bilans->nutritionistAppointment(),
             'frontPage' => 'goal',
             'extraCss' => ['goal.css'],
             'extraJs' => ['goal.js'],

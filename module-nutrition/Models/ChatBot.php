@@ -132,6 +132,10 @@ class ChatBot {
                 return $this->out([$this->text('Quel état de santé souhaitez-vous ajouter à votre sélection ?')], $this->stateChips($conditions));
             }
             $tid = (int)$target['id_etat_sante'];
+            $normal = $this->conditions->normalId();
+            if ($normal !== null && $tid !== $normal && in_array($normal, $selectedIds, true)) {
+                return $this->out([$this->text('« Normal » ne se combine pas avec un autre état. Retirez-le d\'abord dans « Mon état de santé ».')], [], $tid);
+            }
             if (in_array($tid, $selectedIds, true)) {
                 return $this->out([$this->text($target['type_maladie'] . ' est déjà dans votre sélection.')], [['label' => 'Voir mes conseils', 'action' => 'goto', 'href' => '#conseils']], $tid);
             }
@@ -152,7 +156,7 @@ class ChatBot {
             $chips = [];
             if ($context && ($found || count($words) > 4)) { // pas de boutons après un simple « merci »
                 $cid = (int)$context['id_etat_sante'];
-                if (!in_array($cid, $selectedIds, true)) $chips[] = ['label' => 'Ajouter ' . $context['type_maladie'], 'action' => 'add', 'id' => $cid];
+                if (!in_array($cid, $selectedIds, true) && !in_array($this->conditions->normalId(), $selectedIds, true)) $chips[] = ['label' => 'Ajouter ' . $context['type_maladie'], 'action' => 'add', 'id' => $cid];
                 $chips[] = ['label' => 'Voir les fiches : ' . $context['type_maladie'], 'send' => 'Montre les fiches conseils pour ' . $context['type_maladie']];
             }
             return $this->out([$this->text($answer)], $chips, $context ? (int)$context['id_etat_sante'] : $lastStateId);

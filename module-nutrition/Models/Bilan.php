@@ -49,6 +49,30 @@ class Bilan {
         return array_values(array_filter($ids, fn($id) => $id > 0));
     }
 
+    /** Prochain rendez-vous du compte avec un nutritionniste (module Rendez-vous), ou null. */
+    public function nutritionistAppointment(): ?array {
+        $uid = $this->userId();
+        if (!$uid) return null;
+        $s = $this->db->prepare("SELECT c.date_rdv, c.heure_rdv, r.prenom, r.nom FROM consultations c
+            JOIN roles_medicaux r ON r.id = c.role_medical_id
+            WHERE c.user_id = ? AND r.role_type = 'Nutritionniste' AND c.date_rdv >= CURDATE() AND c.statut <> 'annulee'
+            ORDER BY c.date_rdv, c.heure_rdv LIMIT 1");
+        $s->execute([$uid]);
+        return $s->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+
+    /** Toutes les demandes du compte auprès d'un nutritionniste, les plus récentes d'abord. */
+    public function nutritionistRequests(): array {
+        $uid = $this->userId();
+        if (!$uid) return [];
+        $s = $this->db->prepare("SELECT c.id, c.date_rdv, c.heure_rdv, c.type_consultation, c.motif, c.statut, c.created_at,
+                r.prenom, r.nom, r.service, r.localisation, r.tarif, r.photo
+            FROM consultations c JOIN roles_medicaux r ON r.id = c.role_medical_id
+            WHERE c.user_id = ? AND r.role_type = 'Nutritionniste' ORDER BY c.created_at DESC, c.id DESC");
+        $s->execute([$uid]);
+        return $s->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     /**
      * Coordonnées de la personne : celles de son compte (table users), vides pour un visiteur anonyme.
      * @return array{nom:string, prenom:string, email:string, telephone:string, age:int, complet:string, compte:bool}

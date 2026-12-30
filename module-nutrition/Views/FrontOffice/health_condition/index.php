@@ -31,23 +31,9 @@ $adviceImage = function (array $item, string $state, int $index) use ($diabetesI
             : $fallbackImages[$index % count($fallbackImages)]);
 };
 
-// Ingrédients décoratifs qui flottent autour des sections (illustrations SVG de Views/assets/img/food).
-// $pos : position CSS, $w : largeur en px, $depth : intensité de l'effet de profondeur (parallaxe), $rot : rotation en degrés.
-$ing = function (string $name, string $pos, int $w, float $depth, int $rot = 0, float $delay = 0) {
-    echo '<span class="fo-ing" aria-hidden="true" data-depth="' . $depth . '" style="' . $pos . ';--w:' . $w . 'px;--r:' . $rot . 'deg">'
-        . '<img src="' . BASE_URL . '/Views/assets/img/food/' . $name . '.svg" alt="" loading="lazy" style="animation-delay:-' . $delay . 's"></span>';
-};
 ?>
 <!-- ===== Entête : le plat qui change automatiquement ===== -->
 <section id="accueil" class="fo-hero" aria-label="Accueil">
-  <?php
-    $ing('spoon', 'top:-6px;left:-14px', 190, .05, -18, 0);
-    $ing('peppercorns', 'top:150px;left:30px', 80, .1, 20, 1);
-    $ing('tomato', 'top:10px;right:6%', 96, .14, 12, 2);
-    $ing('onion', 'top:96px;right:-18px', 90, .1, -10, 4);
-    $ing('basil', 'bottom:70px;left:3%', 100, .12, 18, 3);
-    $ing('garlic', 'bottom:40px;right:2%', 80, .16, -14, 5);
-  ?>
   <div class="fo-hero-grid">
     <div class="fo-hero-text fo-reveal">
       <span class="fo-eyebrow">Santé par l'alimentation</span>
@@ -70,7 +56,6 @@ $ing = function (string $name, string $pos, int $w, float $depth, int $rot = 0, 
           <?php endforeach; ?>
         </div>
       </div>
-      <img class="fo-hero-fork" src="<?= BASE_URL ?>/Views/assets/img/food/fork.svg" alt="" aria-hidden="true">
 
       <div class="fo-hero-bar">
         <span class="fo-hero-caption"><i class="fas fa-camera"></i> <span data-caption><?= e($slides[0]['label']) ?></span></span>
@@ -91,7 +76,6 @@ $ing = function (string $name, string $pos, int $w, float $depth, int $rot = 0, 
 
 <!-- ===== Choix de l'état de santé ===== -->
 <section id="etat-sante" class="fo-section">
-  <?php $ing('lemon', 'top:30px;left:4%', 84, .12, 14, 1); $ing('chili', 'bottom:10px;right:5%', 110, .14, -20, 3); ?>
   <div class="fo-container">
     <div class="fo-sechead fo-center fo-reveal">
       <span class="fo-eyebrow">Étape 1</span>
@@ -102,19 +86,22 @@ $ing = function (string $name, string $pos, int $w, float $depth, int $rot = 0, 
       <?php if (!$conditions): ?>
         <div class="fo-empty">Aucun état de santé n'est disponible pour le moment.</div>
       <?php else: ?>
+      <?php $normalChosen = (bool)array_filter($selectedConditions, fn($c) => $c['type_maladie'] === \Models\HealthCondition::NORMAL); ?>
       <div class="fo-pills">
         <?php foreach ($conditions as $condition):
           $isSelected = in_array((int)$condition['id_etat_sante'], $selectedIds, true);
+          $blocked = $normalChosen && !$isSelected;
           ?>
           <form class="fo-pill-form" method="post" action="<?= BASE_URL ?>/health/<?= $isSelected ? 'delete' : 'store' ?>">
             <input type="hidden" name="id_etat_sante" value="<?= (int)$condition['id_etat_sante'] ?>">
-            <button type="submit" class="fo-pill <?= $isSelected ? 'is-selected' : '' ?>" aria-pressed="<?= $isSelected ? 'true' : 'false' ?>" title="<?= $isSelected ? 'Retirer de ma sélection' : 'Ajouter à ma sélection' ?>">
+            <button type="submit" <?= $blocked ? 'disabled style="opacity:.4;cursor:not-allowed;"' : '' ?> class="fo-pill <?= $isSelected ? 'is-selected' : '' ?>" aria-pressed="<?= $isSelected ? 'true' : 'false' ?>" title="<?= $isSelected ? 'Retirer de ma sélection' : 'Ajouter à ma sélection' ?>">
               <i class="fas <?= $isSelected ? 'fa-check' : 'fa-plus' ?>"></i>
               <?= e($condition['type_maladie']) ?>
             </button>
           </form>
         <?php endforeach; ?>
       </div>
+      <?php if ($normalChosen): ?><p class="fo-picker-hint"><i class="fas fa-lock"></i> « Normal » ne se combine pas avec un autre état : retirez-le pour en choisir un autre.</p><?php endif; ?>
       <p class="fo-picker-hint"><i class="fas fa-circle-info"></i> Votre sélection est personnelle : elle n'est enregistrée que pour votre visite.</p>
       <?php endif; ?>
     </div>
@@ -198,7 +185,6 @@ $renderMeal = function (array $meal, int $index) use ($cutSlots, $mealImage, $fo
 };
 ?>
 <section id="conseils" class="fo-section" aria-live="polite">
-  <?php $ing('broccoli', 'top:20px;right:3%', 92, .13, 10, 2); $ing('staranise', 'top:260px;left:2%', 70, .1, 25, 1); $ing('garlic', 'bottom:30px;left:6%', 72, .12, -12, 4); ?>
   <div class="fo-container">
     <div class="fo-sechead fo-center fo-reveal">
       <span class="fo-eyebrow">Étape 2</span>
@@ -276,11 +262,10 @@ foreach ($journal as $meal) {
 }
 ?>
 <section id="journal" class="fo-section fo-journal-sec">
-  <?php $ing('tomato', 'top:30px;left:3%', 88, .14, -10, 1); $ing('lemon', 'top:80px;right:4%', 80, .12, 18, 3); $ing('basil', 'bottom:20px;right:8%', 90, .1, 150, 2); ?>
   <div class="fo-container">
     <div class="fo-sechead fo-center fo-reveal">
       <span class="fo-eyebrow">Étape 3</span>
-      <h2 class="fo-title">Start your diet journey</h2>
+      <h2 class="fo-title">Commencez votre parcours nutritionnel</h2>
       <p class="fo-lead">Voici votre journal alimentaire : les repas que vous avez choisis dans « Dans votre assiette ». Il est conservé pour vos prochaines visites.</p>
     </div>
 
@@ -368,7 +353,6 @@ foreach ($journal as $meal) {
 <!-- ===== Astuces : un conseil à la fois, on change en touchant une photo ===== -->
 <?php if ($tips): ?>
 <section id="astuces" class="fo-section fo-tips-sec">
-  <?php $ing('basil', 'bottom:0;left:1%', 110, .1, 200, 2); $ing('staranise', 'top:40px;right:12%', 66, .12, 15, 3); $ing('tomato', 'bottom:30px;right:3%', 84, .14, -8, 1); ?>
   <div class="fo-container">
     <div class="fo-tips">
       <div class="fo-tips-visual fo-reveal">
@@ -406,14 +390,6 @@ foreach ($journal as $meal) {
 
 <!-- ===== Une question ? L'assistant répond ===== -->
 <section id="assistant" class="fo-section fo-ask-sec">
-  <?php
-    $ing('tomato', 'top:40px;left:14%', 70, .14, -12, 1);
-    $ing('lemon', 'top:20px;right:14%', 76, .12, 10, 2);
-    $ing('chili', 'bottom:40px;left:8%', 100, .16, 18, 3);
-    $ing('broccoli', 'bottom:30px;right:7%', 80, .12, -6, 4);
-    $ing('peppercorns', 'top:120px;left:2%', 70, .1, 0, 1);
-    $ing('onion', 'top:150px;right:4%', 70, .12, 8, 2);
-  ?>
   <div class="fo-container">
     <div class="fo-sechead fo-center fo-reveal">
       <h2 class="fo-title">Une question sur votre assiette ?</h2>
@@ -440,3 +416,4 @@ foreach ($journal as $meal) {
     </div>
   </div>
 </section>
+<?php require __DIR__ . '/../cuisine.php'; ?>
