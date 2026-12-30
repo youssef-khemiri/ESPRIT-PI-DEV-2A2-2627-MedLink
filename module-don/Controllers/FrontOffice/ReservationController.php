@@ -48,7 +48,7 @@ class FrontReservationController
                 'telephone_beneficiaire' => $tel !== '' ? $tel : null,
                 'commentaire'            => $comm !== '' ? $comm : null,
             ]);
-            flash("Réservation confirmée pour 24h ({$qte} unité(s)). Vous recevrez un rappel avant expiration.");
+            flash("Réservation envoyée ({$qte} unité(s)). Elle est en attente de confirmation.");
         } catch (Throwable $ex) {
             flash($ex->getMessage(), 'error');
         }

@@ -1,4 +1,5 @@
     </main>
+<?php if (($zone ?? 'front') !== 'back') { require_once dirname(__DIR__, 3) . '/views/shared/chrome.php'; mlc_footer(); } ?>
 </div>
 
 <!-- Lightbox galerie photos multiples -->
@@ -23,154 +24,7 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
-    // Slider vertical entre les pages (en bas de page -> suivante, en haut -> précédente)
-    // La navbar reste composée de simples boutons cliquables (sans swipe ni curseur glissant).
-    (function () {
-        <?php if (($zone ?? 'front') === 'front'): ?>
-        var navLinks = Array.prototype.slice.call(document.querySelectorAll('.ml-nav-tab[data-nav-page]'));
-        if (navLinks.length < 2) return;
-
-        var activeIdx = navLinks.findIndex(function (el) { return el.classList.contains('is-active'); });
-        if (activeIdx === -1) return;
-
-        var mainEl = document.querySelector('main.main');
-        var isNavigating = false;
-        var overAccum = 0;
-        var overResetTimer = null;
-        var SLIDE_DIR_KEY = 'medlink_page_slide_vdir';
-
-        // Animation d'entrée verticale à l'arrivée sur la nouvelle page
-        try {
-            var incomingDir = parseInt(sessionStorage.getItem(SLIDE_DIR_KEY) || '0', 10);
-            sessionStorage.removeItem(SLIDE_DIR_KEY);
-            if (mainEl && incomingDir !== 0) {
-                var startY = incomingDir > 0 ? 64 : -64;
-                mainEl.style.transition = 'none';
-                mainEl.style.transform = 'translateY(' + startY + 'px)';
-                mainEl.style.opacity = '0.35';
-                mainEl.offsetHeight;
-                mainEl.style.transition = 'transform 0.34s cubic-bezier(.22,.61,.36,1), opacity 0.28s ease';
-                mainEl.style.transform = 'translateY(0)';
-                mainEl.style.opacity = '1';
-                setTimeout(function () {
-                    mainEl.style.transition = '';
-                    mainEl.style.transform = '';
-                    mainEl.style.opacity = '';
-                }, 380);
-            }
-        } catch (err) {}
-
-        function isIgnoredTarget(el) {
-            if (!el || !el.closest) return false;
-            return !!el.closest('.leaflet-container, .table-wrap, .ml-header, input, textarea, select, .chatbot-panel, .gallery-modal, .notif-dropdown');
-        }
-
-        function atTop() {
-            return (window.scrollY || document.documentElement.scrollTop || 0) <= 2;
-        }
-
-        function atBottom() {
-            var scrollY = window.scrollY || document.documentElement.scrollTop || 0;
-            var docH = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
-            return (scrollY + window.innerHeight) >= (docH - 6);
-        }
-
-        function resetPageOffset() {
-            if (!mainEl || isNavigating) return;
-            mainEl.style.transition = 'transform 0.22s ease, opacity 0.22s ease';
-            mainEl.style.transform = 'translateY(0)';
-            mainEl.style.opacity = '1';
-            setTimeout(function () {
-                if (!isNavigating && mainEl) {
-                    mainEl.style.transition = '';
-                    mainEl.style.transform = '';
-                    mainEl.style.opacity = '';
-                }
-            }, 240);
-        }
-
-        function slideToPage(targetIdx, dir) {
-            if (isNavigating || targetIdx < 0 || targetIdx >= navLinks.length) {
-                resetPageOffset();
-                return;
-            }
-            isNavigating = true;
-            var targetUrl = navLinks[targetIdx].getAttribute('href');
-            if (!targetUrl) { isNavigating = false; resetPageOffset(); return; }
-
-            // Mise à jour immédiate du bouton actif de la navbar
-            navLinks.forEach(function (t, i) { t.classList.toggle('is-active', i === targetIdx); });
-            try { sessionStorage.setItem(SLIDE_DIR_KEY, String(dir)); } catch (err) {}
-
-            if (mainEl) {
-                mainEl.style.transition = 'transform 0.28s cubic-bezier(.22,.61,.36,1), opacity 0.24s ease';
-                mainEl.style.transform = 'translateY(' + (dir > 0 ? '-90px' : '90px') + ')';
-                mainEl.style.opacity = '0.2';
-            }
-            setTimeout(function () {
-                window.location.href = targetUrl;
-            }, 250);
-        }
-
-        // Scroll molette / touchpad vertical en bout de page
-        window.addEventListener('wheel', function (e) {
-            if (isNavigating || isIgnoredTarget(e.target)) return;
-            if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
-
-            var goingDown = e.deltaY > 0 && atBottom() && activeIdx < navLinks.length - 1;
-            var goingUp   = e.deltaY < 0 && atTop()    && activeIdx > 0;
-
-            if (!goingDown && !goingUp) {
-                overAccum = 0;
-                return;
-            }
-
-            overAccum += e.deltaY;
-            clearTimeout(overResetTimer);
-
-            if (mainEl) {
-                var preview = Math.max(-60, Math.min(60, -overAccum * 0.28));
-                mainEl.style.transition = 'none';
-                mainEl.style.transform = 'translateY(' + preview + 'px)';
-            }
-
-            overResetTimer = setTimeout(function () {
-                overAccum = 0;
-                resetPageOffset();
-            }, 200);
-
-            var threshold = 180;
-            if (overAccum > threshold && goingDown) {
-                overAccum = 0;
-                clearTimeout(overResetTimer);
-                slideToPage(activeIdx + 1, 1);
-            } else if (overAccum < -threshold && goingUp) {
-                overAccum = 0;
-                clearTimeout(overResetTimer);
-                slideToPage(activeIdx - 1, -1);
-            }
-        }, { passive: true });
-
-        // Swipe tactile vertical mobile en bout de page
-        var ty0 = 0, tStarted = false;
-        window.addEventListener('touchstart', function (e) {
-            if (isNavigating || isIgnoredTarget(e.target) || !e.touches || !e.touches.length) return;
-            ty0 = e.touches[0].clientY;
-            tStarted = true;
-        }, { passive: true });
-
-        window.addEventListener('touchend', function (e) {
-            if (!tStarted || isNavigating || !e.changedTouches || !e.changedTouches.length) return;
-            tStarted = false;
-            var dy = e.changedTouches[0].clientY - ty0;
-            if (dy < -105 && atBottom() && activeIdx < navLinks.length - 1) {
-                slideToPage(activeIdx + 1, 1);
-            } else if (dy > 105 && atTop() && activeIdx > 0) {
-                slideToPage(activeIdx - 1, -1);
-            }
-        }, { passive: true });
-        <?php endif; ?>
-    })();
+    // Le défilement vertical entre les pages est dans views/assets/page-slider.js (commun à tous les modules).
 
     // Calendrier MEDLINK unifié (modale pour tous les input[type="date"] + mode inline pour #rdv-calendar-bar)
     (function () {
@@ -550,6 +404,64 @@
             }
         });
     })();
+</script>
+<style>
+.don-menu-partage { position: absolute; z-index: 10000; display: flex; flex-direction: column; min-width: 190px; padding: 6px; border-radius: 12px; background: #1f2b22; border: 1px solid rgba(240,229,200,.18); box-shadow: 0 16px 40px rgba(0,0,0,.45); }
+.don-menu-partage a, .don-menu-partage button { display: flex; gap: 10px; align-items: center; padding: 9px 12px; border: 0; border-radius: 8px; background: none; color: #f0e5c8 !important; font: inherit; font-size: 14px; text-align: left; text-decoration: none; cursor: pointer; }
+.don-menu-partage a:hover, .don-menu-partage button:hover { background: rgba(159,208,202,.16); }
+</style>
+<script>
+// Partage d'une annonce de don : WhatsApp, Facebook, e-mail ou copie du lien.
+(function () {
+    var menu = null, bouton = null;
+    function fermer() {
+        if (!menu) return;
+        menu.remove();
+        bouton.setAttribute('aria-expanded', 'false');
+        menu = bouton = null;
+    }
+    function copier(lien, cible) {
+        var fini = function () { cible.lastChild.textContent = 'Lien copié ✓'; setTimeout(fermer, 1200); };
+        var secours = function () { window.prompt('Copiez ce lien :', lien); };
+        if (navigator.clipboard) navigator.clipboard.writeText(lien).then(fini, secours); else secours();
+    }
+    function element(balise, icone, texte) {
+        var el = document.createElement(balise), i = document.createElement('i');
+        i.className = icone;
+        el.append(i, document.createTextNode(texte));
+        menu.appendChild(el);
+        return el;
+    }
+    document.addEventListener('click', function (e) {
+        var clic = e.target.closest('.don-partager');
+        if (!clic) { if (menu && !menu.contains(e.target)) fermer(); return; }
+        var reouvrir = clic !== bouton;
+        fermer();
+        if (!reouvrir) return;
+        bouton = clic;
+        var lien = clic.dataset.lien, texte = 'Don MEDLINK : ' + clic.dataset.titre;
+        menu = document.createElement('div');
+        menu.className = 'don-menu-partage';
+        [['fab fa-whatsapp', 'WhatsApp', 'https://wa.me/?text=' + encodeURIComponent(texte + ' ' + lien)],
+         ['fab fa-facebook', 'Facebook', 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(lien)],
+         ['fas fa-envelope', 'E-mail', 'mailto:?subject=' + encodeURIComponent(texte) + '&body=' + encodeURIComponent(lien)]
+        ].forEach(function (c) {
+            var a = element('a', c[0], c[1]);
+            a.href = c[2];
+            a.target = '_blank';
+            a.rel = 'noopener';
+        });
+        var copie = element('button', 'fas fa-link', 'Copier le lien');
+        copie.type = 'button';
+        copie.addEventListener('click', function (ev) { ev.stopPropagation(); copier(lien, copie); });
+        document.body.appendChild(menu);
+        var r = clic.getBoundingClientRect();
+        menu.style.top = (r.bottom + window.scrollY + 6) + 'px';
+        menu.style.left = Math.max(8, Math.min(r.left + window.scrollX, window.innerWidth - menu.offsetWidth - 8)) + 'px';
+        clic.setAttribute('aria-expanded', 'true');
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fermer(); });
+})();
 </script>
 </body>
 </html>

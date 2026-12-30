@@ -25,6 +25,15 @@ class BackModerationController
 
         $ok = ModerationAnalyzer::decide($idAnalyse, $decision, $comment, AuthContext::displayName());
         if ($ok) {
+            $st = Database::pdo()->prepare('SELECT entite_type, entite_id FROM don_analyses WHERE id_analyse = ?');
+            $st->execute([$idAnalyse]);
+            if ($a = $st->fetch()) {
+                $type = $a['entite_type'] === 'don' ? 'don' : 'demande';
+                Notification::decision($type, (int)$a['entite_id'], $decision === 'approuve');
+                if ($decision === 'approuve') {
+                    Notification::publication($type, (int)$a['entite_id']);
+                }
+            }
             flash($decision === 'approuve'
                 ? 'Annonce approuvée et publiée.'
                 : 'Annonce refusée et retirée de la publication.');

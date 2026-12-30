@@ -23,7 +23,7 @@ class FrontDistributionController
             $don['owner_token'] ?? null
         );
         if (!$isOwner && !AuthContext::isAdmin()) {
-            flash('Accès refusé : seul le donateur ou l\'administrateur peut enregistrer une remise.', 'error');
+            flash('Accès refusé : seul le donateur peut enregistrer une remise.', 'error');
             redirect(url('front', 'don', 'show', ['id' => $idDon]));
         }
 

@@ -27,7 +27,7 @@ $donorRes = $donorRes ?? [];
                     <td><a href="<?= e(url('front', 'don', 'show', ['id' => (int)$r['id_dons']])) ?>"><strong><?= e($r['don_titre']) ?></strong></a></td>
                     <td><?= e($r['don_localisation']) ?></td>
                     <td><strong><?= (int)$r['quantite_reservee'] ?></strong></td>
-                    <td><span class="status-pill st-<?= e($r['statut'] === 'active' ? 'reserve' : ($r['statut'] === 'confirmee' ? 'distribue' : 'en_attente')) ?>"><?= e(Reservation::STATUTS[$r['statut']] ?? $r['statut']) ?></span></td>
+                    <td><span class="status-pill st-<?= e($r['statut'] === 'active' ? 'reserve' : ($r['statut'] === 'confirmee' ? 'distribue' : 'en_attente')) ?>"><?= e($r['statut'] === 'active' && $r['validation_admin'] === 'en_attente' ? 'En attente de confirmation' : (Reservation::STATUTS[$r['statut']] ?? $r['statut'])) ?></span></td>
                     <td>
                         <?php if ($r['statut'] === 'active'): ?>
                             <span class="countdown-pill" data-countdown-end="<?= strtotime($r['date_expiration']) ?>"></span>
@@ -37,11 +37,13 @@ $donorRes = $donorRes ?? [];
                     </td>
                     <td class="actions">
                         <?php if ($r['statut'] === 'active'): ?>
-                            <form class="inline-form" method="post" action="<?= e(url('front', 'reservation', 'confirm', ['id' => $r['id_reservation']])) ?>">
+                            <?php if ($r['validation_admin'] === 'confirmee'): ?>
+<form class="inline-form" method="post" action="<?= e(url('front', 'reservation', 'confirm', ['id' => $r['id_reservation']])) ?>">
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="redirect_to" value="reservations">
                                 <button type="submit" class="btn btn-teal btn-sm"><?= e(t('btn_confirm_pickup')) ?></button>
                             </form>
+<?php endif; ?>
                             <form class="inline-form" method="post" action="<?= e(url('front', 'reservation', 'cancel', ['id' => $r['id_reservation']])) ?>">
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="redirect_to" value="reservations">
@@ -75,7 +77,7 @@ $donorRes = $donorRes ?? [];
                     <td><a href="<?= e(url('front', 'don', 'show', ['id' => (int)$r['id_dons']])) ?>"><strong><?= e($r['don_titre']) ?></strong></a></td>
                     <td><?= e($r['nom_beneficiaire']) ?></td>
                     <td><?= (int)$r['quantite_reservee'] ?></td>
-                    <td><span class="status-pill st-<?= e($r['statut'] === 'active' ? 'reserve' : ($r['statut'] === 'confirmee' ? 'distribue' : 'en_attente')) ?>"><?= e(Reservation::STATUTS[$r['statut']] ?? $r['statut']) ?></span></td>
+                    <td><span class="status-pill st-<?= e($r['statut'] === 'active' ? 'reserve' : ($r['statut'] === 'confirmee' ? 'distribue' : 'en_attente')) ?>"><?= e($r['statut'] === 'active' && $r['validation_admin'] === 'en_attente' ? 'En attente de confirmation' : (Reservation::STATUTS[$r['statut']] ?? $r['statut'])) ?></span></td>
                     <td>
                         <?php if ($r['statut'] === 'active'): ?>
                             <span class="countdown-pill" data-countdown-end="<?= strtotime($r['date_expiration']) ?>"></span>
@@ -85,11 +87,13 @@ $donorRes = $donorRes ?? [];
                     </td>
                     <td class="actions">
                         <?php if ($r['statut'] === 'active'): ?>
-                            <form class="inline-form" method="post" action="<?= e(url('front', 'reservation', 'confirm', ['id' => $r['id_reservation']])) ?>">
+                            <?php if ($r['validation_admin'] === 'confirmee'): ?>
+<form class="inline-form" method="post" action="<?= e(url('front', 'reservation', 'confirm', ['id' => $r['id_reservation']])) ?>">
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="redirect_to" value="reservations">
                                 <button type="submit" class="btn btn-teal btn-sm">Confirmer remise</button>
                             </form>
+<?php endif; ?>
                             <form class="inline-form" method="post" action="<?= e(url('front', 'reservation', 'cancel', ['id' => $r['id_reservation']])) ?>">
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="redirect_to" value="reservations">

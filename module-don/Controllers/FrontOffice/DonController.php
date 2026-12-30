@@ -187,7 +187,7 @@ class FrontDonController
             $newDemId = DemandeDon::create($demData);
             ModerationAnalyzer::analyzeAndSave('demande', $newDemId, $demData, $hashes);
 
-            flash("Votre demande de don a été enregistrée. Elle sera visible publiquement dès sa validation par l'administrateur.");
+            flash("Votre demande de don a été enregistrée. Elle est en attente de confirmation.");
             redirect(url('front', 'demande', 'show', ['id' => $newDemId]));
         }
 
@@ -214,7 +214,7 @@ class FrontDonController
             );
         }
 
-        flash("Votre don a été enregistré. Il sera visible publiquement dès sa validation par l'administrateur.");
+        flash("Votre don a été enregistré. Il est en attente de confirmation.");
         redirect(url('front', 'don', 'show', ['id' => $newId]));
     }
 
@@ -380,7 +380,7 @@ class FrontDonController
     public function report(?int $id = null): void
     {
         if (!AuthContext::isAdmin()) {
-            flash('Action réservée à l\'administrateur.', 'error');
+            flash('Action non autorisée.', 'error');
             redirect(url('front', 'don'));
         }
         $this->mustPost();

@@ -7,6 +7,8 @@
  */
 
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/../views/shared/require_login.php';
+medlink_require_login();
 require_once __DIR__ . '/Models/Categorie.php';
 require_once __DIR__ . '/Models/DonPhoto.php';
 require_once __DIR__ . '/Models/DonHistorique.php';
@@ -25,7 +27,11 @@ $action = $_GET['action'] ?? 'index';
 $id     = isset($_GET['id']) ? (int)$_GET['id'] : null;
 
 // Protection Back Office si l'authentification centrale MEDLink est active avec un utilisateur non admin
-if ($zone === 'back' && AuthContext::isAuthenticated() && !AuthContext::isAdmin()) {
+if ($zone === 'back' && !AuthContext::isAuthenticated()) {
+    header('Location: ' . SITE_URL . '/views/FrontOffice/login.php');
+    exit;
+}
+if ($zone === 'back' && !AuthContext::isAdmin()) {
     http_response_code(403);
     echo '<h1>403 - Accès refusé</h1><p>Droits administrateur MEDLink requis.</p><a href="' . e(url('front', 'accueil')) . '">Retour au Front Office</a>';
     exit;
@@ -33,6 +39,7 @@ if ($zone === 'back' && AuthContext::isAuthenticated() && !AuthContext::isAdmin(
 
 // Exécution automatique côté serveur des expirations 24h et rappels de rendez-vous
 try {
+    Reservation::ensureValidationColumn();
     Reservation::processLifecycle();
     RendezVous::processReminders();
 } catch (Throwable $e) {
@@ -50,10 +57,11 @@ $routes = [
         'distribution' => ['create'],
         'rdv'          => ['index', 'book', 'addSlot', 'deleteSlot', 'updateStatut'],
         'messagerie'   => ['index', 'show', 'contactUser', 'contactAdmin', 'reply', 'updateStatut'],
-        'notification' => ['markRead'],
+        'notification' => ['index', 'markRead'],
         'chatbot'      => ['ask'],
     ],
     'back' => [
+        'validation' => ['index', 'decide'],
         'don'        => ['index', 'show', 'edit', 'update', 'delete', 'distribute'],
         'categorie'  => ['index', 'create', 'update', 'delete'],
         'moderation' => ['index', 'decide'],
@@ -79,6 +87,7 @@ $controllers = [
         'chatbot'      => ['Controllers/ChatbotController.php', 'ChatbotController'],
     ],
     'back' => [
+        'validation' => ['Controllers/BackOffice/ValidationController.php', 'BackValidationController'],
         'don'        => ['Controllers/BackOffice/DonController.php', 'BackDonController'],
         'categorie'  => ['Controllers/BackOffice/CategorieController.php', 'BackCategorieController'],
         'moderation' => ['Controllers/BackOffice/ModerationController.php', 'BackModerationController'],

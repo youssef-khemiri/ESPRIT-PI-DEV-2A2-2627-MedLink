@@ -111,6 +111,10 @@ class BackDonController
             $notifMsg .= ' Message admin : ' . $commentaire;
         }
 
+        if ($statut === 'accepte' && $ancienStatut === 'en_attente') {
+            Notification::publication('don', $id);
+        }
+
         $emailDest = trim((string)($don['email_donateur'] ?? ''));
         $mailRes = $emailDest !== ''
             ? Mailer::sendStatusNotification($emailDest, $don['titre'], $statut, $nouveauLabel, $commentaire)

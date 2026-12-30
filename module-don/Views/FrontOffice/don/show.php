@@ -34,6 +34,7 @@ foreach ($rdvs as $rv) {
 <div class="list-head">
     <div class="card-actions">
         <a class="btn btn-outline-teal btn-sm" href="<?= e(url('front', 'don')) ?>"><i class="fas fa-arrow-left"></i> <?= e(t('tab_all_dons')) ?></a>
+        <?php $partageDon = $don; include __DIR__ . '/_partage.php'; ?>
         <?php if ($isOwner): ?>
             <a class="btn btn-outline-teal btn-sm" href="<?= e(url('front', 'don', 'update', ['id' => $don['id_dons']])) ?>"><i class="fas fa-pen"></i> <?= e(t('btn_edit')) ?></a>
         <?php endif; ?>
@@ -108,7 +109,7 @@ foreach ($rdvs as $rv) {
                             <tr>
                                 <td><?= ($isOwner || $isClaimer) ? e($r['nom_beneficiaire']) : 'Bénéficiaire #' . (int)$r['id_reservation'] ?></td>
                                 <td><?= (int)$r['quantite_reservee'] ?></td>
-                                <td><span class="status-pill st-<?= e($r['statut'] === 'active' ? 'reserve' : ($r['statut'] === 'confirmee' ? 'distribue' : 'en_attente')) ?>"><?= e(Reservation::STATUTS[$r['statut']] ?? $r['statut']) ?></span></td>
+                                <td><span class="status-pill st-<?= e($r['statut'] === 'active' ? 'reserve' : ($r['statut'] === 'confirmee' ? 'distribue' : 'en_attente')) ?>"><?= e($r['statut'] === 'active' && $r['validation_admin'] === 'en_attente' ? 'En attente de confirmation' : (Reservation::STATUTS[$r['statut']] ?? $r['statut'])) ?></span></td>
                                 <td>
                                     <?php if ($r['statut'] === 'active'): ?>
                                         <span class="countdown-pill" data-countdown-end="<?= strtotime($r['date_expiration']) ?>"></span>
@@ -118,10 +119,12 @@ foreach ($rdvs as $rv) {
                                 </td>
                                 <td class="actions">
                                     <?php if ($r['statut'] === 'active' && ($isClaimer || $isOwner)): ?>
-                                        <form class="inline-form" method="post" action="<?= e(url('front', 'reservation', 'confirm', ['id' => $r['id_reservation']])) ?>">
+                                        <?php if ($r['validation_admin'] === 'confirmee'): ?>
+<form class="inline-form" method="post" action="<?= e(url('front', 'reservation', 'confirm', ['id' => $r['id_reservation']])) ?>">
                                             <?= csrf_field() ?>
                                             <button type="submit" class="btn btn-teal btn-sm"><?= e(t('btn_confirm_pickup')) ?></button>
                                         </form>
+<?php endif; ?>
                                         <form class="inline-form" method="post" action="<?= e(url('front', 'reservation', 'cancel', ['id' => $r['id_reservation']])) ?>">
                                             <?= csrf_field() ?>
                                             <button type="submit" class="btn btn-outline-coral btn-sm"><?= e(t('btn_cancel_res')) ?></button>
@@ -251,14 +254,6 @@ foreach ($rdvs as $rv) {
                             <td><span class="status-pill st-rdv-<?= e($rv['statut']) ?>"><?= e(tRdvStatut($rv['statut'])) ?></span></td>
                             <td class="actions">
                                 <?php if ($canActRdv && in_array($rv['statut'], ['en_attente', 'confirme'], true)): ?>
-                                    <?php if ($isOwner && $rv['statut'] === 'en_attente'): ?>
-                                    <form class="inline-form" method="post" action="<?= e(url('front', 'rdv', 'updateStatut', ['id' => $rv['id_rdv']])) ?>">
-                                        <?= csrf_field() ?>
-                                        <input type="hidden" name="redirect_to" value="don">
-                                        <input type="hidden" name="statut" value="confirme">
-                                        <button type="submit" class="btn btn-teal btn-sm">Confirmer</button>
-                                    </form>
-                                    <?php endif; ?>
                                     <form class="inline-form" method="post" action="<?= e(url('front', 'rdv', 'updateStatut', ['id' => $rv['id_rdv']])) ?>">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="redirect_to" value="don">

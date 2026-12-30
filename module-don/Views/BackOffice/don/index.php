@@ -322,13 +322,13 @@ document.addEventListener('DOMContentLoaded', function () {
                     {
                         label: 'Dons publiés',
                         data: parMois.map(function (r) { return r.count; }),
-                        backgroundColor: '#C58B65',
+                        backgroundColor: '#52857e',
                         borderRadius: 6
                     },
                     {
                         label: 'Demandes satisfaites',
                         data: parMois.map(function (r) { return r.demandes_satisfaites || 0; }),
-                        backgroundColor: '#173B3F',
+                        backgroundColor: '#233327',
                         borderRadius: 6
                     }
                 ]
@@ -358,7 +358,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         parStatut.refuse || 0,
                         parStatut.cloture || 0
                     ],
-                    backgroundColor: ['#E8A317', '#28a76a', '#3b82f6', '#8b5cf6', '#173B3F', '#C58B65', '#64748b'],
+                    backgroundColor: ['#E8A317', '#28a76a', '#3b82f6', '#9ab8a1', '#233327', '#52857e', '#6e8173'],
                     borderWidth: 2,
                     borderColor: '#ffffff'
                 }]
@@ -378,8 +378,8 @@ document.addEventListener('DOMContentLoaded', function () {
             data: {
                 labels: cats.map(function (c) { return c.nom_cat; }),
                 datasets: [
-                    { label: 'Dons', data: cats.map(function (c) { return c.nb_dons; }), backgroundColor: '#173B3F', borderRadius: 5 },
-                    { label: 'Demandes', data: cats.map(function (c) { return c.nb_demandes; }), backgroundColor: '#C58B65', borderRadius: 5 }
+                    { label: 'Dons', data: cats.map(function (c) { return c.nb_dons; }), backgroundColor: '#233327', borderRadius: 5 },
+                    { label: 'Demandes', data: cats.map(function (c) { return c.nb_demandes; }), backgroundColor: '#52857e', borderRadius: 5 }
                 ]
             },
             options: {
@@ -400,7 +400,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 datasets: [{
                     label: 'Activité (dons + demandes)',
                     data: villes.map(function (v) { return v.total; }),
-                    backgroundColor: '#C58B65',
+                    backgroundColor: '#52857e',
                     borderRadius: 6
                 }]
             },

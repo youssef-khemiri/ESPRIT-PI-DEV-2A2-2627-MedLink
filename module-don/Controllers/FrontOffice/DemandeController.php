@@ -224,8 +224,9 @@ class FrontDemandeController
         $newId  = DemandeDon::create($d);
         $hashes = $d['file_hash'] ? [$d['file_hash']] : [];
         ModerationAnalyzer::analyzeAndSave('demande', $newId, $d, $hashes);
+        Database::pdo()->prepare("UPDATE demandes_dons SET moderation_statut = 'en_attente_moderation' WHERE id_demande = ?")->execute([$newId]);
 
-        flash("Votre demande a été enregistrée. Elle sera visible publiquement dès sa validation par l'administrateur.");
+        flash("Votre demande a été enregistrée. Elle est en attente de confirmation.");
         redirect(url('front', 'demande', 'show', ['id' => $newId]));
     }
 
@@ -411,6 +412,11 @@ class FrontDemandeController
             redirect(url('front', 'demande', 'show', ['id' => $id]));
         }
 
+        if ($statut !== 'annulee' && ($old['moderation_statut'] ?? '') !== 'approuve') {
+            flash('Cette demande est en attente de confirmation.', 'error');
+            redirect(url('front', 'demande', 'show', ['id' => $id]));
+        }
+
         DemandeDon::updateStatut($id, $statut);
         flash('Statut de la demande mis à jour.');
         redirect(url('front', 'demande', 'show', ['id' => $id]));
@@ -500,7 +506,7 @@ class FrontDemandeController
     public function report(?int $id = null): void
     {
         if (!AuthContext::isAdmin()) {
-            flash('Action réservée à l\'administrateur.', 'error');
+            flash('Action non autorisée.', 'error');
             redirect(url('front', 'demande'));
         }
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {

@@ -2,7 +2,7 @@
 $hero = [
     'sub'   => t('nav_demandes'),
     'title' => 'Publier une demande',
-    'desc'  => "Complétez les étapes ci-dessous pour exprimer votre besoin médical. Votre demande sera visible publiquement dès sa validation par l'administrateur.",
+    'desc'  => "Complétez les étapes ci-dessous pour exprimer votre besoin médical. Après l'envoi, elle sera en attente de confirmation.",
 ];
 $d = $demande ?? [];
 $selectedCatId = (int)($d['id_cat'] ?? 0);
@@ -262,7 +262,7 @@ $typesBeneficiaire = [
                 <span class="step-circle">7</span>
                 <div>
                     <h2>Confirmation et publication</h2>
-                    <p>Vérifiez les informations avant d'envoyer votre demande à l'administrateur.</p>
+                    <p>Vérifiez les informations avant d'envoyer votre demande.</p>
                 </div>
             </header>
 
@@ -291,7 +291,7 @@ $typesBeneficiaire = [
                 <ul class="medlink-info-list">
                     <li><span><i class="far fa-calendar-alt"></i> Date</span><strong><?= e(date('d/m/Y')) ?> (auto)</strong></li>
                     <li><span><i class="fas fa-check-circle"></i> Statut initial</span><span class="status-pill st-dem-en_attente">En attente</span></li>
-                    <li><span><i class="fas fa-user-shield"></i> Validation</span><strong>Par l'administrateur</strong></li>
+                    <li><span><i class="fas fa-user-shield"></i> Validation</span><strong>En attente de confirmation</strong></li>
                     <li><span><i class="fas fa-lock"></i> Téléphone</span><strong>Protégé par défaut</strong></li>
                 </ul>
             </div>

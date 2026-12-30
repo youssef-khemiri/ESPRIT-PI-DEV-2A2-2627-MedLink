@@ -26,7 +26,17 @@ class BackDemandeController
             redirect(url('back', 'demande'));
         }
 
+        $avant = DemandeDon::find($id);
         DemandeDon::updateStatut($id, $statut);
+        if ($avant) {
+            $rejet = $statut === 'annulee';
+            if ($rejet ? $avant['statut'] !== 'annulee' : $avant['moderation_statut'] !== 'approuve') {
+                Notification::decision('demande', $id, !$rejet);
+                if (!$rejet) {
+                    Notification::publication('demande', $id);
+                }
+            }
+        }
         flash('Statut de la demande mis à jour.');
         redirect(url('back', 'demande'));
     }
@@ -42,6 +52,9 @@ class BackDemandeController
         $dem = DemandeDon::find($id);
         if ($dem && !empty($dem['photo'])) {
             Security::removeUploadedFile($dem['photo']);
+        }
+        if ($dem && $dem['statut'] !== 'annulee') {
+            Notification::decision('demande', $id, false);
         }
         DemandeDon::delete($id);
         flash('Demande supprimée.');

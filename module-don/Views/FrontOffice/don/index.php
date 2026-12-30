@@ -272,7 +272,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 searchMarker = L.marker(centerPoint).addTo(map).bindPopup(TXT.centerSet);
                 if (!isNaN(radius) && radius > 0) {
                     searchCircle = L.circle(centerPoint, {
-                        radius: radius * 1000, color: '#C58B65', fillColor: '#C58B65', fillOpacity: 0.08, weight: 1.5
+                        radius: radius * 1000, color: '#52857e', fillColor: '#52857e', fillOpacity: 0.08, weight: 1.5
                     }).addTo(map);
                     map.fitBounds(searchCircle.getBounds(), { padding: [20, 20] });
                 }
@@ -298,7 +298,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 var marker = L.circleMarker([lat, lng], {
                     radius: pt.urgent ? 10 : 8, color: '#ffffff', weight: 2,
-                    fillColor: pt.urgent ? '#C58B65' : '#173B3F', fillOpacity: 0.92
+                    fillColor: pt.urgent ? '#52857e' : '#233327', fillOpacity: 0.92
                 }).addTo(map);
 
                 var wrap = document.createElement('div');

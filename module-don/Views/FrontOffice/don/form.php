@@ -8,8 +8,8 @@ $hero = [
     'sub'   => $pubType === 'demande' ? t('nav_demandes') : t('nav_dons'),
     'title' => $label,
     'desc'  => $pubType === 'demande'
-        ? "Complétez les étapes ci-dessous pour publier votre besoin. Votre demande sera visible après validation par l'administrateur."
-        : "Complétez les étapes ci-dessous pour publier votre don. Il sera visible publiquement après validation par l'administrateur.",
+        ? "Complétez les étapes ci-dessous pour publier votre besoin. Après l'envoi, elle sera en attente de confirmation."
+        : "Complétez les étapes ci-dessous pour publier votre don. Après l'envoi, il sera en attente de confirmation.",
 ];
 $formAction = $isEdit
     ? url('front', 'don', 'update', ['id' => (int)($don['id_dons'] ?? 0)])

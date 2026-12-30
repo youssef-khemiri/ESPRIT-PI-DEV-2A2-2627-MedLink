@@ -59,13 +59,6 @@ $dons = $dons ?? [];
                     <td><span class="status-pill st-rdv-<?= e($rv['statut']) ?>"><?= e(tRdvStatut($rv['statut'])) ?></span></td>
                     <td class="actions">
                         <?php if ($canAct): ?>
-                            <?php if ($isDonor && $rv['statut'] === 'en_attente'): ?>
-                            <form class="inline-form" method="post" action="<?= e(url('front', 'rdv', 'updateStatut', ['id' => $rv['id_rdv']])) ?>">
-                                <?= csrf_field() ?>
-                                <input type="hidden" name="statut" value="confirme">
-                                <button type="submit" class="btn btn-teal btn-sm">Confirmer</button>
-                            </form>
-                            <?php endif; ?>
 
                             <?php if ($isDonor && $rv['statut'] === 'confirme'): ?>
                             <form class="inline-form" method="post" action="<?= e(url('front', 'rdv', 'updateStatut', ['id' => $rv['id_rdv']])) ?>">

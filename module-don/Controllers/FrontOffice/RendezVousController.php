@@ -142,6 +142,19 @@ class FrontRendezVousController
             redirect(url('front', 'rdv'));
         }
 
+        if (!AuthContext::isAdmin()) {
+            $moved = ($newDate !== '' && $newDate !== $rdv['date_rdv']) || ($newSlot !== '' && $newSlot !== $rdv['creneau_horaire']);
+            if ($moved && $statut !== 'annule') {
+                $statut = 'en_attente';
+            } elseif ($statut === 'confirme' && $rdv['statut'] !== 'confirme') {
+                flash('Ce rendez-vous est en attente de confirmation.', 'error');
+                redirect(url('front', 'rdv'));
+            } elseif (in_array($statut, ['termine', 'non_honore'], true) && $rdv['statut'] !== 'confirme') {
+                flash('Ce rendez-vous n\'est pas encore confirmé.', 'error');
+                redirect(url('front', 'rdv'));
+            }
+        }
+
         try {
             RendezVous::updateStatus($idRdv, $statut, AuthContext::actorSnapshot(), $newDate ?: null, $newSlot ?: null);
             flash('Rendez-vous mis à jour.');

@@ -11,6 +11,33 @@ class Reservation
         'annulee'   => 'Annulée',
     ];
 
+    /** Décision de l'administrateur, ajoutée à la table à la première visite. */
+    public static function ensureValidationColumn(): void
+    {
+        $pdo = Database::pdo();
+        if (!$pdo->query("SHOW COLUMNS FROM reservations LIKE 'validation_admin'")->fetch()) {
+            $pdo->exec("ALTER TABLE reservations ADD validation_admin ENUM('en_attente','confirmee','rejetee') NOT NULL DEFAULT 'en_attente'");
+        }
+    }
+
+    public static function decideByAdmin(int $idReservation, bool $ok, array $actor): void
+    {
+        if (!$ok) {
+            self::cancel($idReservation, $actor);   // libère la quantité
+            Database::pdo()->prepare("UPDATE reservations SET validation_admin = 'rejetee' WHERE id_reservation = ?")->execute([$idReservation]);
+            return;
+        }
+        // Les 24 h pour récupérer le don commencent à la confirmation.
+        $st = Database::pdo()->prepare(
+            "UPDATE reservations SET validation_admin = 'confirmee', date_expiration = DATE_ADD(NOW(), INTERVAL 24 HOUR), notifie_avant_expiration = 0
+             WHERE id_reservation = ? AND statut = 'active'"
+        );
+        $st->execute([$idReservation]);
+        if (!$st->rowCount()) {
+            throw new RuntimeException('Cette réservation n\'est plus active.');
+        }
+    }
+
     /**
      * Exécute côté serveur :
      * 1) Libération automatique des réservations expirées (> 24h)
@@ -249,6 +276,9 @@ class Reservation
             }
             if ($res['statut'] !== 'active') {
                 throw new RuntimeException('Cette réservation n\'est plus active.');
+            }
+            if (($res['validation_admin'] ?? '') !== 'confirmee') {
+                throw new RuntimeException('Cette réservation est en attente de confirmation.');
             }
             if (strtotime($res['date_expiration']) <= time()) {
                 throw new RuntimeException('Cette réservation a expiré.');

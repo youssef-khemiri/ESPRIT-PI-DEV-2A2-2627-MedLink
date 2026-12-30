@@ -100,6 +100,8 @@ $isOwner     = AuthContext::owns(
                 <?= e($canReserve ? t('btn_reserve') : t('btn_details')) ?>
             </a>
 
+            <?php $partageDon = $d; include __DIR__ . '/_partage.php'; ?>
+
             <?php if ($isOwner): ?>
                 <a class="btn btn-outline-teal btn-sm" href="<?= e(url('front', 'don', 'update', ['id' => $d['id_dons']])) ?>">
                     <i class="fas fa-pen"></i> <?= e(t('btn_edit')) ?>
