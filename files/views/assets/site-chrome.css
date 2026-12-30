@@ -1,0 +1,117 @@
+/* En-tête, sous-navigation et pied de page communs. Tout est en px et limité aux identifiants #mlc-*
+   pour que la feuille de style d'un module ne puisse rien changer à leurs dimensions. */
+
+body { margin: 0 !important; padding: 0 !important; }
+
+/* Annule les styles du module à l'intérieur de ces blocs (les icônes Font Awesome sont préservées). */
+#mlc-header *:where(:not(i):not(.notif-dropdown):not(.notif-dropdown *)), #mlc-subnav *:where(:not(i)), #mlc-footer *:where(:not(i)) { all: revert; box-sizing: border-box; }
+#mlc-header [hidden] { display: none !important; }
+/* Panneau de notifications du module Dons : garde les styles du module. */
+#mlc-header .notif-wrap { position: relative; display: block; width: 34px; height: 34px; }
+#mlc-header .notif-dropdown { position: absolute; top: 42px; right: 0; z-index: 1002; width: 320px; color: #1f2b22; }
+
+#mlc-header, #mlc-subnav, #mlc-footer {
+  display: block; width: 100%; margin: 0; box-sizing: border-box; text-align: start;
+  font-family: 'Geist', system-ui, sans-serif; font-size: 14px; font-weight: 400; line-height: 1.5; letter-spacing: normal;
+}
+#mlc-header a, #mlc-subnav a, #mlc-footer a { text-decoration: none; color: inherit; }
+#mlc-header .mlc-container, #mlc-subnav .mlc-container, #mlc-footer .mlc-container {
+  display: block; width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 24px;
+}
+#mlc-header i, #mlc-subnav i, #mlc-footer i { font-style: normal; line-height: 1; }
+
+/* ---------- En-tête ---------- */
+#mlc-header {
+  position: relative; z-index: 1000; color: #fff;
+  background: #0f110d;
+}
+#mlc-header .mlc-topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 77px; padding: 16px 0; border-bottom: 1px solid rgba(201,212,184,.18); }
+#mlc-header .mlc-logo { display: inline-flex; flex-shrink: 0; }
+#mlc-header .mlc-logo img { display: block; height: 44px; width: auto; }
+#mlc-header .mlc-topright { display: flex; align-items: center; flex-wrap: wrap; gap: 24px; }
+#mlc-header .mlc-contact { display: flex; align-items: center; gap: 11px; }
+#mlc-header .mlc-contact-icon { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex-shrink: 0; border: 1.5px solid #7fa8a3; border-radius: 50%; color: #7fa8a3; font-size: 14px; }
+#mlc-header .mlc-contact strong { display: block; font-size: 12.5px; font-weight: 600; line-height: 16px; color: #fff; }
+#mlc-header .mlc-contact div > span { display: block; font-size: 11.5px; line-height: 15px; color: #c9d4b8; }
+#mlc-header .mlc-controls { display: flex; align-items: center; gap: 10px; }
+#mlc-header .mlc-lang { display: inline-flex; gap: 2px; padding: 2px; background: rgba(255,255,255,.1); border: 1px solid rgba(201,212,184,.22); border-radius: 999px; }
+#mlc-header .mlc-lang-btn { width: 36px; height: 24px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: #c9d4b8; font: 600 11px/24px 'Geist', system-ui, sans-serif; cursor: pointer; }
+#mlc-header .mlc-lang-btn.mlc-on { background: #7fa8a3; color: #fff; }
+#mlc-header .mlc-bell { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border: 1px solid rgba(201,212,184,.22); border-radius: 50%; background: rgba(255,255,255,.1); color: #fff; font-size: 13px; cursor: pointer; }
+#mlc-header .mlc-badge { position: absolute; top: -4px; right: -4px; display: inline-flex; align-items: center; justify-content: center; min-width: 16px; height: 16px; padding: 0 3px; border: 2px solid #0f110d; border-radius: 999px; background: #f0e5c8; color: #0f110d; font-size: 9.5px; font-weight: 700; line-height: 1; }
+#mlc-header .mlc-badge[hidden] { display: none; }
+
+#mlc-header .mlc-navbar { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 60px; }
+#mlc-header .mlc-toggle { display: none; align-items: center; justify-content: center; width: 40px; height: 40px; border: 1px solid rgba(201,212,184,.28); border-radius: 8px; background: rgba(255,255,255,.12); color: #fff; font-size: 18px; cursor: pointer; }
+#mlc-header .mlc-collapse { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 20px; }
+#mlc-header .mlc-links { display: flex; align-items: center; gap: 28px; }
+#mlc-header .mlc-link { display: inline-flex; align-items: center; gap: 6px; height: 60px; padding: 0; border: 0; background: none; color: #c9d4b8; font: 600 14px/20px 'Geist', system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
+#mlc-header .mlc-link:hover, #mlc-header .mlc-link.mlc-on { color: #fff; }
+#mlc-header .mlc-link.mlc-on { box-shadow: inset 0 -2.5px 0 0 #7fa8a3; }
+#mlc-header .mlc-link i { font-size: 11px; }
+#mlc-header .mlc-drop { position: relative; }
+#mlc-header .mlc-menu { display: none; position: absolute; top: 100%; inset-inline-start: 0; z-index: 1001; width: 280px; padding: 6px 0; background: #fff; border: 1px solid #c9d4b8; border-top: 3px solid #7fa8a3; border-radius: 0 0 14px 14px; box-shadow: 0 18px 40px rgba(15,17,13,.18); }
+#mlc-header .mlc-drop:hover .mlc-menu, #mlc-header .mlc-drop.mlc-open .mlc-menu { display: block; }
+#mlc-header .mlc-menu a { display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 18px; color: #1f2b22; font-size: 13.5px; font-weight: 500; border-bottom: 1px solid #f0e5c8; }
+#mlc-header .mlc-menu a:hover { background: #f0e5c8; color: #0f110d; }
+#mlc-header .mlc-menu i { color: #7fa8a3; font-size: 10px; }
+#mlc-header .mlc-user { display: flex; align-items: center; gap: 12px; }
+#mlc-header .mlc-user form { display: block; margin: 0; }
+#mlc-header .mlc-pill { display: inline-flex; align-items: center; gap: 9px; height: 38px; padding: 0 14px 0 5px; border: 1px solid rgba(201,212,184,.28); border-radius: 999px; background: rgba(255,255,255,.14); color: #fff; font-size: 13px; font-weight: 600; white-space: nowrap; }
+#mlc-header .mlc-avatar { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: #7fa8a3; color: #fff; font-size: 12px; font-weight: 700; }
+#mlc-header .mlc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 38px; padding: 0 16px; border: 1.5px solid #7fa8a3; border-radius: 8px; background: #7fa8a3; color: #fff; font: 600 13px/1 'Geist', system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
+#mlc-header .mlc-btn:hover { background: #c9d4b8; border-color: #c9d4b8; }
+
+/* ---------- Sous-navigation des modules ---------- */
+#mlc-subnav { position: sticky; top: 0; z-index: 900; background: #fff; border-bottom: 1px solid #c9d4b8; box-shadow: 0 4px 14px rgba(15,17,13,.08); }
+html { scroll-padding-top: 70px; }
+/* overflow-x: hidden empêcherait la barre de rester collée en haut. */
+html, body { overflow-x: clip !important; }
+#mlc-subnav .mlc-container { max-width: none; padding-left: 6px; padding-right: 6px; display: flex; flex-wrap: nowrap; align-items: center; justify-content: safe center; gap: 5px; padding-top: 10px; padding-bottom: 10px; overflow-x: auto; scrollbar-width: thin; }
+#mlc-subnav a { display: inline-flex; flex-shrink: 0; align-items: center; gap: 6px; height: 38px; padding: 0 11px; border: 1px solid #c9d4b8; border-radius: 999px; background: #fff; color: #0f110d; font: 600 13px/1 'Geist', system-ui, sans-serif; white-space: nowrap; }
+#mlc-subnav a i { color: #7fa8a3; font-size: 13px; }
+#mlc-subnav a:hover { background: #f0e5c8; }
+#mlc-subnav a.is-active { background: #0f110d; border-color: #0f110d; color: #fff; }
+#mlc-subnav a.is-active i { color: #fff; }
+#mlc-subnav .mlc-count { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #7fa8a3; color: #fff; font-size: 11px; font-weight: 700; }
+
+/* ---------- Pied de page ---------- */
+#mlc-footer { margin-top: auto; padding: 64px 0 28px; background: #0f110d; color: #c9d4b8; border-top: 3px solid #f0e5c8; }
+#mlc-footer .mlc-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.1fr; gap: 36px; padding-bottom: 40px; border-bottom: 1px solid rgba(201,212,184,.18); }
+#mlc-footer .mlc-flogo { display: inline-flex; }
+#mlc-footer .mlc-flogo img { display: block; height: 44px; width: auto; }
+#mlc-footer p { display: block; max-width: 290px; margin: 16px 0 0; font-size: 14px; line-height: 23px; color: #f0e5c8; }
+#mlc-footer h4 { display: block; margin: 0 0 16px; font: 600 16px/22px 'Instrument Serif', Georgia, serif; color: #fff; }
+#mlc-footer ul { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+#mlc-footer li, #mlc-footer li a { display: flex; align-items: center; gap: 8px; font-size: 13.5px; line-height: 20px; color: #f0e5c8; }
+#mlc-footer li a:hover { color: #7fa8a3; }
+#mlc-footer li i { width: 15px; color: #7fa8a3; font-size: 12px; }
+#mlc-footer .mlc-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-top: 24px; font-size: 13px; }
+
+@media (max-width: 1120px) {
+  #mlc-header .mlc-topbar { flex-direction: column; align-items: flex-start; padding: 10px 0; }
+  #mlc-header .mlc-toggle { display: inline-flex; }
+  #mlc-header .mlc-collapse { display: none; position: absolute; top: 100%; left: 0; right: 0; z-index: 1001; flex-direction: column; align-items: flex-start; padding: 18px 24px 24px; background: #0f110d; }
+  #mlc-header .mlc-collapse.mlc-open { display: flex; }
+  #mlc-header .mlc-links { flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; }
+  #mlc-header .mlc-link { height: 40px; }
+  #mlc-header .mlc-menu { position: static; }
+  #mlc-header .mlc-drop:hover .mlc-menu { display: none; }
+  #mlc-header .mlc-drop.mlc-open .mlc-menu { display: block; }
+}
+@media (max-width: 980px) { #mlc-footer .mlc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 680px) { #mlc-footer .mlc-grid { grid-template-columns: 1fr; } }
+
+/* Menus longs (Nutrition : 9 entrées) : resserrés pour tenir sur une seule ligne. */
+@media (min-width: 1100px) {
+  #mlc-subnav a:first-child:nth-last-child(n+9), #mlc-subnav a:first-child:nth-last-child(n+9) ~ a { padding: 0 8px !important; font-size: 12px !important; gap: 4px !important; }
+}
+
+/* Accents clairs : texte sombre pour rester lisible. */
+#mlc-header .mlc-lang-btn.mlc-on, #mlc-header .mlc-btn, #mlc-header .mlc-avatar, #mlc-subnav .mlc-count { color: #0f110d; }
+#mlc-header .mlc-menu a:hover, #mlc-subnav a:hover { color: #0f110d; background: #eef1e6; }
+#mlc-header .mlc-menu i, #mlc-subnav a i { color: #3f6660; }
+#mlc-subnav a.is-active { background: #1f2b22; border-color: #1f2b22; color: #f0e5c8; }
+#mlc-subnav a.is-active i { color: #f0e5c8; }
+#mlc-footer h4 { font: 400 22px/26px 'Instrument Serif', Georgia, serif; color: #f0e5c8; }
+#mlc-header .mlc-logo img, #mlc-footer .mlc-flogo img { filter: hue-rotate(140deg) saturate(.7); }
