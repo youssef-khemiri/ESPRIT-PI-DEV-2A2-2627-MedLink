@@ -1,0 +1,17 @@
+/* Harpe en réalité augmentée — couleurs du thème MEDLINK. */
+.harpe { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr); gap:24px; box-sizing:border-box; width:min(1180px, calc(100% - 32px)); margin:40px auto 24px; padding:20px; border:1px solid rgba(201,212,184,.16); border-radius:18px; background:#171c15; color:#c9d4b8; }
+.harpe-stage { position:relative; direction:ltr; align-self:start; }
+.harpe-canvas { display:block; width:100%; aspect-ratio:4/3; border-radius:14px; background:#0f110d; touch-action:none; cursor:crosshair; }
+.harpe-tag { position:absolute; bottom:12px; padding:4px 10px; border-radius:999px; border:1px solid rgba(201,212,184,.3); background:rgba(15,17,13,.75); color:#f0e5c8; font-size:12px; pointer-events:none; }
+.harpe-low { left:12px; } .harpe-high { right:12px; }
+.harpe-panel { display:flex; flex-direction:column; align-items:flex-start; gap:14px; }
+.harpe-panel h2 { margin:0; font-size:clamp(28px,3vw,42px); line-height:1.05; color:#f0e5c8; }
+.harpe-panel p, .harpe-panel .eyebrow { margin:0; }
+.harpe-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.harpe-row strong { margin-inline-end:6px; color:#f0e5c8; font-weight:500; }
+.harpe-opt { padding:9px 16px; border-radius:8px; border:1px solid rgba(201,212,184,.3); background:transparent; color:#f0e5c8; cursor:pointer; }
+.harpe-opt[aria-pressed="true"] { background:#f0e5c8; border-color:#f0e5c8; color:#0f110d; }
+.harpe-cam { padding:12px 22px; border-radius:8px; border:0; background:#f0e5c8; color:#0f110d; font-weight:600; cursor:pointer; }
+.harpe-status { min-height:1.4em; color:#7fa8a3; }
+.harpe small { opacity:.75; }
+@media (max-width:860px) { .harpe { grid-template-columns:minmax(0,1fr); } }
