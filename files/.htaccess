@@ -1,5 +1,0 @@
-# Les scripts SQL (gestion_utilisateurs.sql contient le compte admin) et la documentation
-# ne doivent pas être téléchargeables depuis le navigateur. S'applique aussi aux sous-dossiers.
-<FilesMatch "\.(sql|md)$">
-    Require all denied
-</FilesMatch>
