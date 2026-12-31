@@ -42,6 +42,26 @@ Pour un compte utilisateur normal, utiliser **Créer un compte** sur la page de 
 
 ## Fonctions optionnelles
 
-- **IA de la nutrition** : copier `module-nutrition/config.local.example.php` en `config.local.php` et y mettre une clé Gemini. Sans clé, le reste du site fonctionne.
-- **E-mails** (module dons) : renseigner les réglages SMTP dans `module-don/config.php`.
+Aucune clé n'est fournie avec le projet. Les pages s'ouvrent sans clé, mais les fonctions d'IA ont chacune besoin de la leur :
+
+| Fonction | Réglage | Où le mettre |
+|----------|---------|--------------|
+| IA de la nutrition | `GEMINI_API_KEY` | `module-nutrition/config.local.php` (copie de `config.local.example.php`) |
+| Assistant (chatbot) du site | `GEMINI_API_KEY` | variable d'environnement |
+| IA des rendez-vous | `GEMINI_API_KEY` | variable d'environnement (ou Back Office) |
+| IA de l'assistance | `MEDLINK_AI_API_KEY` (clé Gemini) | variable d'environnement |
+| Chatbot de la marketplace | `MEDLINK_CHATBOT_API_KEY` | variable d'environnement |
+| IA de la santé mentale | `APPLE_AI_API_KEY` | `santementale/.env` (copie de `.env.example`) |
+
+Pour définir une variable d'environnement avec XAMPP, ajouter une ligne comme celle-ci dans `C:\xampp\apache\conf\httpd.conf`, puis redémarrer Apache :
+
+```
+SetEnv GEMINI_API_KEY "votre_cle"
+```
+
+Le dépôt est public : ne jamais y publier une clé.
+
+Autres réglages :
+
+- **E-mails** (module dons) : renseigner les réglages SMTP dans `module-don/config.php`, sans publier le mot de passe.
 - **Caméra** (jeux en réalité augmentée) : autoriser la caméra dans le navigateur.
