@@ -1,0 +1,12 @@
+RewriteEngine On
+
+# Le code, la configuration et le SQL ne doivent pas être accessibles depuis le navigateur.
+# (Views/assets reste public : css, js, img.)
+RewriteRule ^(Controllers|Models|_legacy)(/|$) - [F,L]
+RewriteRule ^Views/(FrontOffice|BackOffice|Shared)(/|$) - [F,L]
+RewriteRule ^(config(\.local|\.local\.example)?\.php|composer\.(json|lock|phar)|.*\.sql|README\.md)$ - [F,L]
+
+# Tout le reste passe par le routeur
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [QSA,L]

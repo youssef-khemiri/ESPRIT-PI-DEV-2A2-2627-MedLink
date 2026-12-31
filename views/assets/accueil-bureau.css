@@ -1,0 +1,123 @@
+/* Accueil : bureau médical, plongée dans l'écran, puis poste 3D et panneaux. */
+.md { --md-bg:#0f110d; --md-line:rgba(240,229,200,.18); --md-accent:#9fd0ca; --md-text:#f0e5c8; --md-pad:clamp(18px,2.2vw,34px);
+  background:var(--md-bg); color:var(--md-text); font-family:"Geist Mono",ui-monospace,monospace; text-transform:uppercase; }
+html body:has(.md), html body:has(.md) .fo-page { overflow:visible; overflow-x:clip; }
+.md *, .md *::before, .md *::after { box-sizing:border-box; }
+.md h1, .md h2, .md p { margin:0; color:inherit; }
+.md button { font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; text-transform:inherit; }
+
+/* Héros */
+.md-hero { position:relative; height:240vh; }
+.md-pin { position:sticky; top:0; height:100vh; overflow:hidden; background:#0b0d0a; }
+.md-photo { position:absolute; inset:0; will-change:transform; }
+.md-photo img { width:100%; height:100%; object-fit:cover; display:block; }
+.md-shade { position:absolute; inset:0; background:
+  linear-gradient(90deg,rgba(10,12,9,.82) 0%,rgba(10,12,9,.35) 42%,transparent 62%),
+  linear-gradient(0deg,rgba(10,12,9,.85) 0%,transparent 32%),
+  linear-gradient(180deg,rgba(10,12,9,.65) 0%,transparent 22%); }
+.md-enter { position:absolute; inset:0; width:100%; z-index:1; }
+.md .md-h1 { position:absolute; left:0; right:0; top:4vh; z-index:2; pointer-events:none; font:700 7.6vw/.96 "Geist Mono",monospace; letter-spacing:-.06em; }
+.md-h1 span { display:block; padding-inline-start:var(--md-pad); will-change:transform; }
+.md .md-corner { position:absolute; inset-inline-end:calc(var(--md-pad) + 12px); bottom:104px; z-index:2; font-size:max(11px,.86vw); line-height:1.5; pointer-events:none; max-width:30em; }
+.md .md-skip { position:absolute; inset-inline-start:var(--md-pad); bottom:44px; z-index:2; font-size:max(11px,.86vw); letter-spacing:.04em; padding-bottom:10px; border-bottom:1px solid rgba(240,229,200,.6); }
+.md .md-skip:hover, .md .md-scrolldown:hover { color:var(--md-accent); }
+.md-hint { position:fixed; left:0; top:0; z-index:90; margin:18px; padding:9px 14px; border:1px solid rgba(159,208,202,.7); border-radius:999px; background:rgba(15,17,13,.85); font:12px "Geist Mono",monospace; text-transform:uppercase; color:#f0e5c8; white-space:nowrap; pointer-events:none; opacity:0; transition:opacity .3s; }
+.md-hint.is-on { opacity:1; }
+
+/* Scène et panneaux */
+.md-stage-wrap { position:relative; }
+.md-stage { position:sticky; top:0; height:100vh; overflow:hidden; background:#10160f; }
+.md-bg { position:absolute; inset:-30px; background:url("accueil/bureau.jpg") center/cover; filter:blur(18px) brightness(.55) saturate(.95); }
+.md-lines { position:absolute; inset:0; background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 2px,transparent 2px 4px); }
+.md-about { position:absolute; inset:0; display:grid; place-items:center; padding:0 var(--md-pad); will-change:transform,opacity; }
+.md .md-about p { max-width:84vw; text-align:center; font-weight:500; font-size:3.4vw; line-height:1.08; letter-spacing:-.04em; text-shadow:0 0 .6em rgba(159,208,202,.35); }
+.md-about em { font-style:normal; color:var(--md-accent); }
+.md-scene { position:absolute; left:0; top:0; width:50%; height:100%; opacity:0; will-change:transform,opacity; }
+.md-scene canvas { display:block; width:100%; height:100%; }
+.md-scroll { position:relative; margin-top:-100vh; pointer-events:none; }
+.md-space { height:100vh; }
+.md-step { height:100vh; }
+.md-step:first-child { height:270vh; }
+.md-panel { position:sticky; top:0; height:100vh; width:50%; margin-inline-start:50%; background:var(--md-bg); border-inline-start:1px solid var(--md-line); padding:9vh calc(var(--md-pad) + 2px) 0 48px; pointer-events:auto; }
+.md-label { font-size:clamp(12px,1.2vw,17px); }
+.md-rule { position:relative; margin-top:18px; height:1px; background:var(--md-line); }
+.md-slashes { position:absolute; inset-inline-end:0; top:-11px; display:flex; gap:5px; background:var(--md-bg); padding-inline-start:14px; }
+.md-slashes i { width:clamp(14px,1.4vw,21px); height:clamp(15px,1.55vw,23px); border:2px solid var(--md-text); transform:skewX(-28deg); }
+.md-slashes i.on { background:var(--md-text); }
+.md .md-scrolldown { display:block; margin-inline-start:auto; margin-top:7vh; font-size:max(11px,.86vw); }
+.md-body { display:grid; grid-template-columns:4.3vw 1fr; margin-top:14px; border-top:1px solid var(--md-line); padding-top:6px; }
+.md-num { font-size:clamp(20px,2.3vw,33px); }
+.md .md-word { font:700 clamp(48px,10vw,190px)/.9 "Geist Mono",monospace; letter-spacing:-.07em; margin-top:4vh; white-space:nowrap; }
+.md .md-copy { margin-top:4.6vh; font-size:clamp(13px,1.45vw,21px); line-height:1.5; max-width:30em; }
+.md-go { display:inline-block; margin-top:4vh; padding:13px 22px; border:1px solid var(--md-accent); border-radius:999px; color:var(--md-text); text-decoration:none; font-size:max(11px,.86vw); }
+.md-go:hover { background:var(--md-accent); color:var(--md-bg); }
+
+/* Matériel médical */
+.md-credits { padding:clamp(70px,9vw,140px) 0; overflow:hidden; }
+.md .md-title { text-align:center; font:700 6.4vw/.95 "Geist Mono",monospace; letter-spacing:-.055em; padding:0 var(--md-pad); }
+.md-marquee { margin:clamp(28px,3vw,44px) var(--md-pad) 0; border-block:1px solid var(--md-line); overflow:hidden; height:46px; display:flex; align-items:center; direction:ltr; }
+.md-marquee div { display:flex; width:max-content; animation:md-run 30s linear infinite; }
+.md-marquee span { padding:0 2vw; white-space:nowrap; font-size:clamp(12px,1.1vw,16px); letter-spacing:.14em; }
+@keyframes md-run { to { transform:translateX(-50%); } }
+.md-cards { display:flex; gap:2.8vw; overflow-x:auto; padding:40px 29vw 10px; scroll-snap-type:x mandatory; scrollbar-width:none; cursor:grab; direction:ltr; }
+.md-cards::-webkit-scrollbar { display:none; }
+.md-cards.is-drag { cursor:grabbing; scroll-snap-type:none; }
+.md-card { flex:0 0 42vw; margin:0; scroll-snap-align:center; will-change:transform; }
+.md-card div { aspect-ratio:16/10; border-radius:12px; border:1px solid rgba(159,208,202,.4); background-repeat:no-repeat; background-position:center; background-size:cover; box-shadow:0 30px 60px -30px rgba(0,0,0,.8); }
+.md-card figcaption { margin-top:14px; font-size:max(11px,.86vw); letter-spacing:.06em; color:#a9b39c; }
+
+[dir="rtl"] .md, [dir="rtl"] .md * { letter-spacing:0 !important; }
+
+@media (max-width:990px) {
+  .md .md-h1 { font-size:11.4vw; top:5vh; }
+  .md .md-corner { inset-inline-start:var(--md-pad); inset-inline-end:var(--md-pad); bottom:100px; }
+  .md .md-about p { font-size:6.4vw; max-width:92vw; }
+  .md-scene { width:100%; height:50%; }
+  .md-panel { top:50vh; height:50vh; width:100%; margin:0; border:0; border-top:1px solid var(--md-line); padding:14px var(--md-pad) 0; }
+  .md-step { height:100vh; }
+  .md-step:first-child { height:270vh; }
+  .md .md-scrolldown { display:none; }
+  .md-rule { margin-top:10px; }
+  .md-body { grid-template-columns:10vw 1fr; margin-top:18px; }
+  .md .md-word { font-size:16vw; margin-top:1vh; }
+  .md .md-copy { margin-top:1.4vh; }
+  .md-go { margin-top:1.6vh; padding:9px 16px; }
+  .md .md-title { font-size:9vw; }
+  .md-cards { padding-inline:12vw; }
+  .md-card { flex-basis:76vw; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .md-hero { height:auto; }
+  .md-marquee div { animation:none; }
+}
+
+/* La scène attend sous le héros : elle apparaît au bout de la plongée dans l'écran. */
+.md-hero { z-index:2; pointer-events:none; }
+.md-pin { pointer-events:auto; }
+.md-stage-wrap { margin-top:-160vh; z-index:1; }
+.md-space { height:180vh; }
+[dir="rtl"] .md-stage-wrap { direction:ltr; }
+[dir="rtl"] .md-panel, [dir="rtl"] .md-about p { direction:rtl; }
+.md .md-card { flex-basis:32vw; }
+.md .md-cards { padding-inline:34vw; }
+@media (max-width:990px) { .md .md-card { flex-basis:76vw; } .md .md-cards { padding-inline:12vw; } }
+@media (prefers-reduced-motion:reduce) { .md-stage-wrap { margin-top:0; } .md-space { height:100vh; } }
+html body .md, html body .md h1, html body .md h2, html body .md p, html body .md a, html body .md button { font-family:"Geist Mono",ui-monospace,monospace !important; }
+html body[class] .md .md-h1, html body .md .md-h1 { font-weight:700 !important; }
+.md .md-corner { text-shadow:0 1px 10px #000, 0 0 4px #000; }
+.md-track { display:none; position:absolute; left:0; right:0; top:50%; bottom:0; direction:ltr; }
+@media (max-width:990px) {
+  .md-track .md-panel { flex:0 0 100%; position:relative; top:0; height:100%; transition:transform .5s cubic-bezier(.3,.7,.2,1); }
+}
+
+/* Matériel : petit « pop » au survol. On anime l'image, car le carrousel pilote déjà la transformation de la carte. */
+.md-card div { transition:translate .45s cubic-bezier(.34,1.56,.64,1), scale .45s cubic-bezier(.34,1.56,.64,1), box-shadow .35s, border-color .35s; }
+.md-card figcaption { transition:color .3s, translate .45s cubic-bezier(.34,1.56,.64,1); }
+@media (hover:hover) {
+  .md-card:hover div { translate:0 -14px; scale:1.05; border-color:#f0e5c8; box-shadow:0 38px 55px -22px rgba(0,0,0,.95), 0 0 34px -8px rgba(159,208,202,.55); }
+  .md-card:hover figcaption { color:#f0e5c8; translate:0 -4px; }
+}
+@media (prefers-reduced-motion:reduce) { .md-card div, .md-card figcaption { transition:none; } .md-card:hover div { translate:none; scale:none; } }
+
+/* Ordinateur holographique, posé sur la photo de l'accueil. */
+.md-holo { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
